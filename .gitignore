@@ -1,0 +1,10 @@
+# Jamais publié
+original/
+sauvegardes/
+app/_apercu/
+.tokenwise/
+.DS_Store
+*.local.json
+# Note et captures d'origine (applis de tiers, photos) : gardées sur le Mac
+docs/references/
+.omc/

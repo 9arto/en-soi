@@ -1,0 +1,49 @@
+# Publie le dossier app/ sur GitHub Pages à chaque envoi sur main,
+# SEULEMENT si tous les tests passent (sinon rien n'est publié, l'ancienne version reste en ligne).
+# Réglage du dépôt : Settings → Pages → Source = « GitHub Actions ».
+name: Publier l'appli
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de l'appli
+        run: |
+          set -e
+          # Toutes les suites tests/*_test.js (une nouvelle suite est prise automatiquement).
+          for t in tests/*_test.js; do echo "== $t"; node "$t"; done
+          find app -name '*.js' -not -path 'app/_apercu/*' -print0 | xargs -0 -n1 node --check
+
+  deploy:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+      - id: deployment
+        uses: actions/deploy-pages@v4

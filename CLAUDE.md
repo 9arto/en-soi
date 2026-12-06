@@ -1,0 +1,24 @@
+# En soi
+
+Journal de gratitude et d'humeur pour iPhone : 5 questions du soir, humeur du jour, bilan du mois.
+Pour Jérémy et ses proches, chacun sa copie, rien ne quitte le téléphone. Design premium rose pastel, sans emoji.
+
+Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appli-iphone` (règles, vérifications, leçons).
+
+## Règles
+- **Ne jamais modifier ni perdre les données des personnes qui utilisent l'appli.** Une mise à jour ne fait qu'ajouter ou convertir sans perte, testé sur des données existantes.
+- Copie datée dans `sauvegardes/` avant chaque modification. Ne jamais modifier `original/`.
+- Avant de dire « fini » et avant chaque publication : **toutes les vérifications de `docs/VERIFS.md`**.
+- Publier seulement quand Jérémy écrit « publie ».
+
+## Index
+- `app/` : l'appli (ouvrir `app/index.html`). Version 0.1.0.
+- `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
+- `tests/` : `node tests/base_test.js` (données, nombres, échappement). Toute suite `tests/*_test.js` est lancée avant publication.
+- `docs/CAHIER.md` : cahier des charges complet validé (écrans, ajouts, lots).
+- `docs/references/` : note et captures d'origine.
+- `docs/VERIFS.md` : vérifications avant publication.
+- `docs/REGLES.md` : conventions techniques propres à l'appli.
+- `docs/SUIVI.md` : avancement daté.
+- `docs/DECISIONS.md` : décisions prises.
+- `docs/QUESTIONS.md` : questions ouvertes.

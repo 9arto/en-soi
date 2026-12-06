@@ -1,0 +1,14 @@
+# Suivi
+
+## 06/12/2026 — v0.1.0
+- Fait : cadrage complet (`docs/CAHIER.md`), squelette depuis le modèle, captures rangées dans `docs/references/`.
+- Fait : maquettes 2 directions (A Poudre, B Nacre) × 7 écrans + 3 logos, `app/_apercu/maquettes.html` + captures PNG. Rendu vérifié sous WebKit, aucune erreur.
+- À corriger au codage : en B, texte blanc sur pastilles en dégradé pâle = contraste trop faible (foncer le dégradé).
+- Choisi : direction B, vouvoiement, logo spirale.
+- À faire : lots 1 à 6 (voir `docs/CAHIER.md` › Étapes).
+
+## 06/12/2026 — v0.2.0 (lot 1, non publié)
+- Fait : thème Nacre clair/sombre, barre d'onglets flottante, icône spirale ; Journal (5 questions, brouillon gardé à chaque lettre, mémo + affirmation du jour, Modifier, rattraper hier) ; Profil (prénom, accords, tu/vous, ton, anniversaire, ville météo, apparence, export) ; phrases d'accueil selon date/heure/météo/ton ; 288 + 70 affirmations écrites pour l'appli. Humeur et Mois : écran « bientôt ».
+- Testé : `tests/base_test.js` + `tests/journal_test.js` OK ; parcours WebKit (saisie, rechargement, brouillon, mémo, modifier, profil, tu/vous, météo Strasbourg) sans erreur ; audit 0 problème en clair/sombre × 390/375.
+- Pas testé : vrai iPhone (bande floue iOS 26, clavier « Suivant », texte agrandi, mode avion), export vers Fichiers.
+- À noter : 288 affirmations générales → une répétition après 288 jours (en ajouter ~80 pour couvrir l'année).

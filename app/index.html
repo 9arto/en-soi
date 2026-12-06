@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <!-- Sécurité (CSP) : seuls les fichiers de l'appli peuvent s'exécuter. Aucun script ni style écrit dans le HTML,
+       aucun onclick="…" : les boutons utilisent data-act (voir js/ui.js). Un service extérieur (API) = l'ajouter à connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>En soi</title>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1B1218" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFF7F8" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="En soi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Thème juste après le CSS : pas de flash de couleur au démarrage. -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main class="container" id="main"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div id="sheetBackdrop" class="sheet-backdrop">
+    <div class="sheet-panel" role="dialog" aria-modal="true"></div>
+  </div>
+  <!-- Ordre : données → outils → écrans → démarrage. -->
+  <script src="js/icons.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/voix.js"></script>
+  <script src="js/accueil.js"></script>
+  <script src="js/data/affirmations.js"></script>
+  <script src="js/tabs/journal.js"></script>
+  <script src="js/tabs/bientot.js"></script>
+  <script src="js/tabs/profil.js"></script>
+  <script src="js/update.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
