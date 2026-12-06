@@ -4,6 +4,7 @@ window.App = window.App || {};
 App.tabs = App.tabs || {};
 (() => {
   const H = () => App.HUMEUR;
+  const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   App.tabs.humeur = {
@@ -25,7 +26,7 @@ App.tabs = App.tabs || {};
       if (saved && saved.niveau && !this.editing) return h + this.card(saved);
 
       const p = App.voix.profile(), m = this.draft();
-      h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : 'Comment était hier ?')) + '</h1>';
+      h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : (day === yday() ? 'Comment était hier ?' : 'Comment était cette journée ?'))) + '</h1>';
       const chip = (id, label, on) => '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="humeur.tog" data-arg="' + id + '">' + esc(label) + '</button>';
       // Émotions
       h += '<section class="card mt-14"><h2 class="h2">Ma palette d\'émotions</h2>' + H().EMOTIONS.map((g) => '<div class="grp">' + g.titre + '</div><div class="chips">'

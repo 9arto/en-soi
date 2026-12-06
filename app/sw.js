@@ -3,12 +3,12 @@
    et ajouter tout nouveau fichier à la liste FILES.
    Images (dossier img/) : cache IMG séparé, gardé d'une version à l'autre (une mise à jour ne
    retélécharge que le code). Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'en-soi-v0.3.0';
+const VERSION = 'en-soi-v0.4.0';
 const IMG = 'en-soi-img-v1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/theme.js',
   'js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js',
-  'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/bientot.js', 'js/tabs/profil.js', 'js/update.js', 'js/app.js',
+  'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/stats.js', 'js/tabs/mois.js', 'js/tabs/profil.js', 'js/update.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 

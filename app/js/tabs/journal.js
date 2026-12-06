@@ -25,7 +25,7 @@ App.tabs = App.tabs || {};
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
         + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div>';
       if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>';
-      else h += '<h1 class="hello">' + t('Rattraper hier') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
+      else h += '<h1 class="hello">' + esc(entry ? 'Ce jour-là' : day === yesterday() ? 'Rattraper hier' : 'Rattraper ce jour') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
 
       if (entry && !this.editing) return h + this.memo(day, entry);
 
@@ -54,13 +54,26 @@ App.tabs = App.tabs || {};
       };
       const hu = App.db.day(day) && App.db.day(day).humeur, nv = hu && hu.niveau;
       const orb = nv ? '<button type="button" class="sph-link" aria-label="Voir mon humeur" data-act="go" data-arg="humeur"><span class="sph s30 lv-' + nv + '"></span></button>' : '';
-      return '<section class="card aff mt-14' + anim + '"><div class="kicker">Affirmation du jour</div>'
+      return '<section class="card aff mt-14' + anim + '"><div class="kicker">' + (day === App.ui.today() ? 'Affirmation du jour' : 'Affirmation de ce jour') + '</div>'
         + '<p class="aff-txt">« ' + esc(t(App.affirmations.forDay(day, this.douce(day)))) + ' »</p></section>'
         + '<section class="card' + anim + (anim ? ' reveal-2' : '') + '"><div class="memo-head"><h2 class="h2">Mon mémo</h2>' + orb + '</div>'
         + Q.map(sec).join('')
         + '<p class="muted center mt-14">' + esc(App.voix.phrase('saved', day)) + '</p>'
         + '<button type="button" class="btn-link btn-block" data-act="journal.edit">' + App.icon('pencil') + 'Modifier</button></section>'
-        + (nv ? '' : '<button type="button" class="btn-secondary btn-block" data-act="go" data-arg="humeur">' + App.icon('sun') + 'Noter mon humeur</button>');
+        + (nv ? '' : '<button type="button" class="btn-secondary btn-block" data-act="go" data-arg="humeur">' + App.icon('sun') + 'Noter mon humeur</button>')
+        + (day === App.ui.today() ? this.souvenirs(day).map((s) => '<section class="card souvenir"><div class="kicker">' + s.titre + '</div>'
+          + '<p class="souv-txt">' + esc(s.extrait) + '</p><button type="button" class="btn-link" data-act="mois.day" data-arg="' + s.iso + '">Relire ce jour' + App.icon('arrow-right') + '</button></section>').join('') : '');
+    },
+    /* Souvenirs : le même jour il y a un mois et il y a un an, s'il y a un journal écrit ce jour-là. */
+    souvenirs(day) {
+      const [a, m, d] = day.split('-').map(Number);
+      const meme = (an, mo) => { const x = new Date(an, mo, 1), der = new Date(an, mo + 1, 0).getDate(); x.setDate(Math.min(d, der)); return iso(x); };
+      return [['Il y a un mois', meme(a, m - 2)], ['Il y a un an', meme(a - 1, m - 1)]].map(([titre, k]) => {
+        const j = App.db.day(k) && App.db.day(k).journal;
+        if (!j) return null;
+        const extrait = ['gratitude', 'victoires', 'moi', 'fun', 'demain'].map((f) => (Array.isArray(j[f]) ? j[f] : [j[f]]).map((x) => (x || '').trim()).filter(Boolean)[0]).filter(Boolean)[0];
+        return extrait ? { titre, iso: k, extrait } : null;
+      }).filter(Boolean);
     },
     /* Affirmation douce si la journée (ou la veille) a été notée 3 ou moins. */
     douce(day) {

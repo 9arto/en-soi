@@ -18,3 +18,8 @@
 - Fait : onglet Humeur (20 émotions accordées, 18 sujets, sommeil 1–5, énergie 1–5, jauge 10 niveaux en 2 rangées de 5 pour des zones ≥ 44 px, brouillon gardé), carte « spectre lumineux » (halo + sphère de la couleur du niveau, allumage animé), Modifier. Journal : sphère du jour sur le mémo (touchable), bouton « Noter mon humeur », affirmation douce si le jour ou la veille ≤ 3.
 - Testé : 3 suites Node OK ; WebKit avec données d'un utilisateur v0.2.0 (journal conservé), sélection, brouillon après rechargement, carte, affirmation douce, clair + sombre, audit 0 problème × 4 passes, aucune erreur de console.
 - Pas testé : vrai iPhone.
+
+## 06/12/2026 — v0.4.0 (lot 3 Mois, non publié)
+- Fait : onglet Mois (calendrier lundi → dimanche, sphère du niveau par jour, cercle plein = journal écrit sans humeur, mois précédents, pas de mois futur ; toucher un jour ouvre son mémo ou permet de le rattraper). Statistiques : humeur moyenne + sphère, jours notés, courbe du mois, top 3 des sujets en % des jours notés, répartition des émotions + les plus fréquentes, « les jours avec X » (≥ 3 jours, écart ≥ 0,5), sommeil bonne / mauvaise nuit (≥ 2 jours de chaque). Journal : souvenirs « il y a un mois / un an » sous le mémo du jour, titres « Ce jour-là » / « Rattraper ce jour » pour les jours passés.
+- Testé : 4 suites Node OK (dont `tests/mois_test.js` : calculs, 31 mars → 28 février, échappement, pas de mois futur) ; WebKit avec 6 semaines de données, clair + sombre, audit 0 problème × 4 passes (après correction : cases du calendrier 44 px à 375 de large, contraste des jours futurs), aucune erreur de console.
+- Pas testé : vrai iPhone.

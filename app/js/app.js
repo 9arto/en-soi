@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.3.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.4.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois'];
 App.current = 'journal';
 App.render = function () {
@@ -18,7 +18,9 @@ window.AUDIT_SCREENS = [
   ['Journal rempli', () => { App.tabs.journal.editing = false; App.go('journal'); }],
   ['Humeur à remplir', () => { App.tabs.humeur.editing = true; App.go('humeur'); }],
   ['Humeur : carte', () => { App.tabs.humeur.editing = false; App.go('humeur'); }],
-  ['Mois', () => App.go('mois')],
+  ['Mois', () => { App.tabs.mois.annee = null; App.go('mois'); }],
+  ['Mois précédent', () => App.actions['mois.nav']('-1')],
+  ['Jour passé (journal)', () => { const d = new Date(); d.setDate(d.getDate() - 3); App.actions['mois.day'](d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }],
   ['Profil', () => App.tabs.profil.open()]
 ];
 
