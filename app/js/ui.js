@@ -65,10 +65,16 @@ if (typeof document !== 'undefined') (() => {
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (y0 == null) return;
-    dy = Math.max(0, e.touches[0].clientY - y0);
+    const d = e.touches[0].clientY - y0;
+    // Le doigt monte : on laisse le contenu défiler normalement.
+    if (d < 0 && !dy) { y0 = null; return; }
+    // Le doigt descend : seule la fenêtre bouge. preventDefault bloque le rebond d'iOS, qui sinon tirait
+    // le contenu vers le bas DANS la fenêtre et laissait un grand vide au-dessus (06/12/2026).
+    e.preventDefault();
+    dy = Math.max(0, d);
     panel.style.transition = 'none';
     panel.style.transform = 'translateY(' + dy + 'px)';
-  }, { passive: true });
+  }, { passive: false });
   document.addEventListener('touchend', () => {
     if (y0 == null) return;
     panel.style.transition = ''; panel.style.transform = '';

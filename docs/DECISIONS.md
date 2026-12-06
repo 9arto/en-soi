@@ -17,3 +17,5 @@
 - **06/12/2026 — Voix de l'appli réglable dans le Profil** : tutoiement / vouvoiement (vouvoiement par défaut) et ton (Chaleureux par défaut, Apaisant, Motivant). Les questions du journal et les affirmations restent à la 1re personne ; le ton change les phrases d'accueil, d'encouragement et les messages.
 - **06/12/2026 — Jauge en 2 rangées de 5** (1 rangée de 10 = boutons trop petits pour le doigt). Affirmation douce le jour même ou le lendemain d'une note ≤ 3.
 - **06/12/2026 — Statistiques prudentes** : un lien « les jours avec X » n'apparaît qu'avec ≥ 3 jours concernés et un écart ≥ 0,5 point ; sommeil ↔ humeur seulement avec ≥ 2 bonnes et ≥ 2 mauvaises nuits. Mention « des tendances, pas des certitudes ». Sujets en % des jours notés (pas des sélections).
+- **06/12/2026 — Accueil guidé avancé** (prévu au lot 5) à la demande de Jérémy. Montré seulement si aucun prénom et accueil jamais terminé (`profile.onboarded`).
+- **06/12/2026 — Message 3114** si les 2 dernières journées notées (sur 7 jours) sont à 2 ou moins ; lien d'appel direct ; toujours accessible en bas du Profil. Respiration + pot à bonheurs proposés dès qu'une journée est à 4 ou moins.

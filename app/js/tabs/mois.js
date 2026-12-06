@@ -36,7 +36,10 @@ App.tabs = App.tabs || {};
 
       // Statistiques
       const S = App.stats.month(days, A, M);
-      if (!S.n) return h + '<section class="card center"><p class="muted">' + esc(t('Notez {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
+      const nPot = App.soin.pot(today).length;
+      const pot = nPot ? '<section class="card pot-entree"><div><div class="kicker">Pot à bonheurs</div><p class="muted mt-8">' + nPot + (nPot > 1 ? ' petits bonheurs gardés' : ' petit bonheur gardé') + '</p></div>'
+        + '<button type="button" class="btn-secondary" data-act="soin.pot">Piocher</button></section>' : '';
+      if (!S.n) return h + pot + '<section class="card center"><p class="muted">' + esc(t('Notez {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
       h += '<section class="card stat-moy"><div><div class="kicker">Humeur moyenne</div><div class="big">' + fmt1(S.moyenne) + '<span class="sur"> / 10</span></div>'
         + '<div class="muted">' + S.n + (S.n > 1 ? ' jours notés' : ' jour noté') + ' ce mois-ci</div></div>'
         + '<span class="sph s56 lv-' + Math.round(S.moyenne) + '" aria-hidden="true"></span></section>';
@@ -66,7 +69,7 @@ App.tabs = App.tabs || {};
           + (S.sommeil ? '<p class="lien">' + App.icon('moon') + '<span>Après une bonne nuit : <b>' + fmt1(S.sommeil.bon) + '</b> · après une mauvaise : <b>' + fmt1(S.sommeil.mal) + '</b></span></p>' : '')
           + '<p class="muted mt-8">Des tendances de votre mois, pas des certitudes.</p></section>';
       }
-      return h;
+      return h + pot;
     }
   };
 
