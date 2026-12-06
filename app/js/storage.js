@@ -8,6 +8,9 @@
          + humeur: { niveau 1–10|null, emotions[ids], aspects[ids], sommeil 0–5, energie 0–5, savedAt } (0 = non renseigné)
      drafts: { 'AAAA-MM-JJ': { …même forme que journal, en cours de saisie } },
      moodDrafts: { 'AAAA-MM-JJ': { …même forme que humeur, en cours de saisie } },
+     perso: { emotions: [{ id 'p…', label, famille }], aspects: [{ id 'p…', label }], masques: [ids] }  (ajouté v0.6.0),
+     bienfait: { 'AAAA-MM-JJ': { id, r 'oui'|'non' } }, exportSnooze (ajoutés v0.6.0),
+     profile.onboarded, profile.ambiance rose|peche|lavande (ajoutés v0.5.0 / v0.6.0),
      lastExport, schemaVersion } */
 window.App = window.App || {};
 (() => {
@@ -48,6 +51,7 @@ window.App = window.App || {};
       p.ton = ['chaleureux', 'apaisant', 'motivant'].includes(p.ton) ? p.ton : 'chaleureux';
       p.anniv = /^\d{2}-\d{2}$/.test(p.anniv) ? p.anniv : '';
       p.ville = p.ville && typeof p.ville.lat === 'number' && typeof p.ville.lon === 'number' ? p.ville : null;
+      p.ambiance = ['rose', 'peche', 'lavande'].includes(p.ambiance) ? p.ambiance : 'rose';
       d.profile = p;
       const days = {};
       if (d.days && typeof d.days === 'object') for (const k of Object.keys(d.days)) {
@@ -64,6 +68,17 @@ window.App = window.App || {};
       if (d.moodDrafts && typeof d.moodDrafts === 'object') for (const k of Object.keys(d.moodDrafts)) if (ISO.test(k)) md[k] = humeur(d.moodDrafts[k]);
       d.moodDrafts = md;
       d.lastExport = typeof d.lastExport === 'number' ? d.lastExport : 0;
+      d.exportSnooze = typeof d.exportSnooze === 'number' ? d.exportSnooze : 0;
+      // Émotions et sujets ajoutés par la personne (jamais supprimés : seulement masqués).
+      const ps = d.perso && typeof d.perso === 'object' ? Object.assign({}, d.perso) : {};
+      const item = (x) => x && typeof x === 'object' && /^p[a-z0-9]+$/.test(x.id) && str(x.label).trim();
+      ps.emotions = (Array.isArray(ps.emotions) ? ps.emotions : []).filter((x) => item(x) && ['agreable', 'desagreable', 'neutre'].includes(x.famille));
+      ps.aspects = (Array.isArray(ps.aspects) ? ps.aspects : []).filter(item);
+      ps.masques = ids(ps.masques);
+      d.perso = ps;
+      const bf = {};
+      if (d.bienfait && typeof d.bienfait === 'object') for (const k of Object.keys(d.bienfait)) if (ISO.test(k) && d.bienfait[k] && typeof d.bienfait[k] === 'object') bf[k] = d.bienfait[k];
+      d.bienfait = bf;
       d.schemaVersion = App.db.SCHEMA;
       return d;
     },
@@ -99,6 +114,25 @@ window.App = window.App || {};
     },
     /* Une saisie compte si au moins un champ est rempli. */
     filled(j) { j = journal(j); return [...j.victoires, ...j.gratitude, j.moi, j.fun, j.demain].some((v) => v.trim()); },
+    /* Restaure une sauvegarde EN AJOUTANT : rien n'est supprimé. Pour un même jour, la version la plus récente
+       (savedAt) de chaque partie gagne. Une copie des données d'avant est gardée (clé KEY_avant_import).
+       Renvoie le nombre de journées ajoutées ou mises à jour, ou -1 si le fichier n'est pas une sauvegarde En soi. */
+    fusion(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !(raw.days || raw.profile)) return -1;
+      try { localStorage.setItem(this.KEY + '_avant_import', JSON.stringify(this.data)); } catch (e) {}
+      const inc = this.normalize(raw), d = this.data;
+      let n = 0;
+      for (const k of Object.keys(inc.days)) {
+        const a = d.days[k] || {}, b = inc.days[k], out = Object.assign({}, a);
+        let ch = false;
+        for (const s of ['journal', 'humeur']) if (b[s] && (!a[s] || (b[s].savedAt || 0) > (a[s].savedAt || 0))) { out[s] = b[s]; ch = true; }
+        if (ch) { d.days[k] = out; n++; }
+      }
+      if (!d.profile.name && inc.profile.name) d.profile = Object.assign({}, inc.profile, { onboarded: true });
+      for (const f of ['emotions', 'aspects']) inc.perso[f].forEach((x) => { if (!d.perso[f].some((y) => y.id === x.id)) d.perso[f].push(x); });
+      this.save();
+      return n;
+    },
     /* Export JSON (sauvegarde). Retirer ici toute clé API ou donnée intime. */
     exportJSON() { const d = Object.assign({}, this.data); delete d.apiKey; return JSON.stringify(d, null, 2); }
   };

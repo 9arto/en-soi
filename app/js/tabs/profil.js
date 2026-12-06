@@ -28,9 +28,14 @@ App.tabs = App.tabs || {};
           : '<div class="pair"><input type="text" id="pVille" placeholder="Votre ville" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>'
             + '<p class="muted mt-8">Facultatif. Seule la ville est envoyée au service météo, jamais votre journal.</p>')
         + '</div>'
+        + '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
+          + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
         + '<div class="sheet-sec"><h3>Apparence</h3>' + seg('Apparence', 'theme', App.theme.LABELS, App.theme.get()) + '</div>'
         + '<div class="sheet-sec"><h3>Sauvegarde</h3><p class="muted">Vos données restent sur ce téléphone. Exportez-les de temps en temps.</p>'
-        + '<button type="button" class="btn-secondary btn-block" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button></div>'
+        + '<p class="muted mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
+        + '<button type="button" class="btn-secondary btn-block mt-8" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
+        + '<label class="btn-secondary btn-block mt-8">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
+        + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p></div>'
         + '<div class="sheet-sec">' + App.soin.aideCard(true) + '</div>'
         + '<p class="muted center mt-20">En soi · version ' + App.VERSION + '<br>Météo : Open-Meteo.com (CC BY 4.0)</p>';
     },
@@ -45,7 +50,7 @@ App.tabs = App.tabs || {};
     set(arg) {
       const [k, v] = String(arg).split(':');
       if (k === 'theme') App.theme.set(v);
-      else { App.db.data.profile[k] = v; App.db.save(); }
+      else { App.db.data.profile[k] = v; App.db.save(); if (k === 'ambiance') App.ambiance.apply(v); }
       this.refresh();
     },
     ville() {
@@ -58,11 +63,36 @@ App.tabs = App.tabs || {};
         this.refresh();
       }).catch(() => App.ui.toast('Pas de connexion : réessayez plus tard.'));
     },
-    exportData() {
-      const blob = new Blob([App.db.exportJSON()], { type: 'application/json' });
+    derniere() {
+      const t = App.db.data.lastExport;
+      if (!t) return 'Aucune sauvegarde pour l\'instant.';
+      const j = Math.floor((Date.now() - t) / 864e5);
+      return 'Dernière sauvegarde : ' + (j < 1 ? 'aujourd\'hui' : j === 1 ? 'hier' : 'il y a ' + j + ' jours') + '.';
+    },
+    /* iPhone : feuille de partage (« Enregistrer dans Fichiers ») ; sinon téléchargement. */
+    async exportData() {
+      const nom = 'en-soi-' + App.ui.today() + '.json', json = App.db.exportJSON();
+      const fait = () => { App.db.data.lastExport = Date.now(); App.db.save(); App.ui.toast('Sauvegarde prête.'); if (document.querySelector('.sheet-panel #pName')) this.refresh(); else App.render(); };
+      try {
+        const file = new File([json], nom, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde En soi' }); fait(); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'en-soi-' + App.ui.today() + '.json'; a.click();
-      App.db.data.lastExport = Date.now(); App.db.save();
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = nom; a.click();
+      fait();
+    },
+    importer(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        let raw = null; try { raw = JSON.parse(r.result); } catch (e) {}
+        const n = App.db.fusion(raw);
+        if (n < 0) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
+        App.ambiance.apply(App.db.data.profile.ambiance);
+        App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ce fichier.');
+        this.refresh();
+      };
+      r.readAsText(file);
     }
   };
 
@@ -74,6 +104,7 @@ App.tabs = App.tabs || {};
 
   if (typeof document !== 'undefined') document.addEventListener('change', (e) => {
     const id = e.target && e.target.id, p = App.db.data.profile;
+    if (id === 'pImport') { App.tabs.profil.importer(e.target.files && e.target.files[0]); e.target.value = ''; }
     if (id === 'pName') { p.name = e.target.value.trim().slice(0, 40); App.db.save(); App.render(); }
     if (id === 'pAnnivJ' || id === 'pAnnivM') {
       const j = +document.getElementById('pAnnivJ').value, m = +document.getElementById('pAnnivM').value;

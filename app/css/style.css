@@ -283,3 +283,32 @@ a.btn-primary { text-decoration: none; }
 @keyframes souffle { 0% { transform: scale(.72); } 50% { transform: scale(1.18); } 100% { transform: scale(.72); } }
 .br-t { font-family: var(--serif); font-size: 24px; line-height: 1.35; text-align: center; min-height: 66px; margin: 0; max-width: 320px; }
 [hidden] { display: none !important; }
+
+/* ---------- Ambiances de couleur (Profil) : rose = valeurs de :root ; pêche et lavande ici.
+   Dans des blocs prefers-color-scheme pour que js/theme.js les active avec le bon thème. ---------- */
+@media (prefers-color-scheme: dark) {
+  html[data-ambiance="peche"] { --bg: #1D1512; --glow-1: rgba(238, 150, 110, .26); --glow-2: rgba(244, 190, 140, .16); --glow-3: rgba(214, 110, 140, .16);
+    --accent: #F6B394; --accent-text: #F6B394; --btn-1: #A8492F; --btn-2: #B05A35; --btn-shadow: rgba(168, 73, 47, .45);
+    --sheet: #261B17; --tabbar: rgba(42, 30, 26, .72); }
+  html[data-ambiance="lavande"] { --bg: #16131D; --glow-1: rgba(140, 118, 224, .28); --glow-2: rgba(190, 150, 230, .16); --glow-3: rgba(214, 92, 140, .14);
+    --accent: #C3B2F5; --accent-text: #C3B2F5; --btn-1: #6E55B8; --btn-2: #8A5AAE; --btn-shadow: rgba(110, 85, 184, .45);
+    --sheet: #1F1A28; --tabbar: rgba(32, 28, 44, .72); }
+}
+@media (prefers-color-scheme: light) {
+  html[data-ambiance="peche"] { --bg: #FFF8F3; --glow-1: #FFDCCB; --glow-2: #FFE9D2; --glow-3: #FFE0E6;
+    --chip: rgba(255, 238, 226, .9); --chip-line: rgba(168, 73, 47, .16); --line: rgba(168, 73, 47, .15); --card-shadow: rgba(168, 73, 47, .16);
+    --accent: #A8492F; --accent-text: #9C4329; --btn-1: #A8492F; --btn-2: #B05A35; --btn-shadow: rgba(168, 73, 47, .36); --sheet: #FFF9F5; }
+  html[data-ambiance="lavande"] { --bg: #F9F7FF; --glow-1: #E6DEFF; --glow-2: #F3E2FA; --glow-3: #FFE3EC;
+    --chip: rgba(240, 234, 255, .9); --chip-line: rgba(110, 85, 184, .16); --line: rgba(110, 85, 184, .15); --card-shadow: rgba(110, 85, 184, .16);
+    --accent: #6E55B8; --accent-text: #6650B0; --btn-1: #6E55B8; --btn-2: #8A5AAE; --btn-shadow: rgba(110, 85, 184, .36); --sheet: #FBF9FF; }
+}
+.amb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.amb button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 10px 4px; border-radius: 16px; border: 1px solid var(--chip-line); background: var(--chip); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; }
+.amb button.active { border: 2px solid var(--accent); }
+.amb-dot { width: 30px; height: 30px; border-radius: 50%; }
+.amb-rose { background: linear-gradient(135deg, #F7B6C8, #B4466C); } .amb-peche { background: linear-gradient(135deg, #FBCDB2, #B05A35); } .amb-lavande { background: linear-gradient(135deg, #D6CBFA, #6E55B8); }
+.chip-add { border-style: dashed; color: var(--accent-text); }
+.chip.off { border-style: dashed; background: none; color: var(--text-2); }
+.file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bienfait-btns { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.bienfait { margin-top: 14px; }

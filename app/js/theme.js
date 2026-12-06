@@ -41,4 +41,13 @@ window.App = window.App || {};
     }
   };
   App.theme.apply();
+  /* Ambiance de couleur (rose / pêche / lavande), lue dans le profil enregistré. */
+  App.ambiance = {
+    LABELS: { rose: 'Rose', peche: 'Pêche', lavande: 'Lavande' },
+    apply(v) {
+      if (!v) { try { v = (JSON.parse(localStorage.getItem('en-soi_data') || '{}').profile || {}).ambiance; } catch (e) {} }
+      document.documentElement.dataset.ambiance = ['peche', 'lavande'].includes(v) ? v : 'rose';
+    }
+  };
+  App.ambiance.apply();
 })();

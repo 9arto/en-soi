@@ -35,11 +35,37 @@ App.HUMEUR = {
   SOMMEIL: ['Très mal dormi', 'Mal dormi', 'Moyen', 'Bien dormi', 'Très bien dormi'],
   ENERGIE: ['À plat', 'Fatigue', 'Correcte', 'En forme', 'Pleine forme'],
   /* Libellé d'un identifiant (émotion ou sujet), accordé. */
+  perso() { return (App.db && App.db.data && App.db.data.perso) || { emotions: [], aspects: [], masques: [] }; },
   label(id) {
     for (const g of this.EMOTIONS) for (const [k, l] of g.items) if (k === id) return App.voix.t(l);
     for (const g of this.ASPECTS) for (const [k, l] of g) if (k === id) return l;
-    return id;
+    const p = this.perso(), x = p.emotions.find((e) => e.id === id) || p.aspects.find((e) => e.id === id);
+    return x ? x.label : id; // texte de la personne : jamais passé par t() (il peut contenir { } [ ])
   },
   /* Famille d'une émotion : agreable / desagreable / neutre. */
-  famille(id) { for (const g of this.EMOTIONS) if (g.items.some((x) => x[0] === id)) return g.id; return null; }
+  famille(id) {
+    for (const g of this.EMOTIONS) if (g.items.some((x) => x[0] === id)) return g.id;
+    const x = this.perso().emotions.find((e) => e.id === id);
+    return x ? x.famille : null;
+  },
+  estEmotion(id) { return !!this.famille(id); },
+  /* Nombre d'utilisations de chaque choix (journées enregistrées) : sert à trier. */
+  usages() {
+    const c = {}, days = (App.db && App.db.data && App.db.data.days) || {};
+    Object.keys(days).forEach((k) => { const h = days[k].humeur; if (h) [...(h.emotions || []), ...(h.aspects || [])].forEach((id) => { c[id] = (c[id] || 0) + 1; }); });
+    return c;
+  },
+  /* Listes affichées : choix de base + ajoutés, triés par usage (les plus utilisés d'abord), sans les masqués
+     (sauf s'ils sont cochés dans `garder`). tous = true : tout, masqués compris (écran « Gérer »).
+     Rend [{ id, titre, items: [[id, libellé déjà accordé]] }]. */
+  groupes(type, garder, tous) {
+    const p = this.perso(), u = this.usages(), keep = garder || [];
+    const prep = (items) => items.map((x, i) => [x[0], x[1], i]).filter((x) => tous || !p.masques.includes(x[0]) || keep.includes(x[0]))
+      .sort((a, b) => (u[b[0]] || 0) - (u[a[0]] || 0) || a[2] - b[2]).map((x) => [x[0], x[1]]);
+    if (type === 'emotions') return this.EMOTIONS.map((g) => ({ id: g.id, titre: g.titre,
+      items: prep([...g.items.map(([k, l]) => [k, App.voix.t(l)]), ...p.emotions.filter((e) => e.famille === g.id).map((e) => [e.id, e.label])]) }));
+    const gs = this.ASPECTS.map((g, i) => ({ id: 'a' + i, titre: '', items: prep(g) }));
+    if (p.aspects.length) gs.push({ id: 'perso', titre: 'Mes sujets', items: prep(p.aspects.map((e) => [e.id, e.label])) });
+    return gs;
+  }
 };

@@ -30,11 +30,14 @@ App.tabs = App.tabs || {};
       h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : (day === yday() ? 'Comment était hier ?' : 'Comment était cette journée ?'))) + '</h1>';
       const chip = (id, label, on) => '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="humeur.tog" data-arg="' + id + '">' + esc(label) + '</button>';
       // Émotions
-      h += '<section class="card mt-14"><h2 class="h2">Ma palette d\'émotions</h2>' + H().EMOTIONS.map((g) => '<div class="grp">' + g.titre + '</div><div class="chips">'
-        + g.items.map(([id, l]) => chip(id, t(l), m.emotions.includes(id))).join('') + '</div>').join('') + '</section>';
+      const plus = (arg, quoi) => '<button type="button" class="chip chip-add" aria-label="Ajouter ' + quoi + '" data-act="humeur.ajout" data-arg="' + arg + '">+ Ajouter</button>';
+      h += '<section class="card mt-14"><h2 class="h2">Ma palette d\'émotions</h2>' + H().groupes('emotions', m.emotions).map((g) => '<div class="grp">' + g.titre + '</div><div class="chips">'
+        + g.items.map(([id, l]) => chip(id, l, m.emotions.includes(id))).join('') + plus('e:' + g.id, 'une émotion ' + g.titre.toLowerCase()) + '</div>').join('') + '</section>';
       // Ce qui affecte
       h += '<section class="card"><h2 class="h2">' + esc(t('Ce qui m\'a le plus [affectée|affecté|affecté·e] aujourd\'hui')) + '</h2>'
-        + H().ASPECTS.map((g) => '<div class="chips chips-grp">' + g.map(([id, l]) => chip(id, l, m.aspects.includes(id))).join('') + '</div>').join('') + '</section>';
+        + H().groupes('aspects', m.aspects).map((g, i, all) => (g.titre ? '<div class="grp">' + g.titre + '</div>' : '') + '<div class="chips chips-grp">' + g.items.map(([id, l]) => chip(id, l, m.aspects.includes(id))).join('')
+          + (i === all.length - 1 ? plus('a', 'un sujet') : '') + '</div>').join('')
+        + '<button type="button" class="btn-link mt-8" data-act="humeur.gerer">Masquer ou retrouver des choix</button></section>';
       // Sommeil et énergie
       const scale = (k, ico, titre, labels) => '<div class="scale-head"><span class="h2 scale-t">' + App.icon(ico) + titre + '</span><span class="muted">' + esc(m[k] ? labels[m[k] - 1] : '') + '</span></div>'
         + '<div class="scale5" role="group" aria-label="' + titre + '">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" class="' + (m[k] === n ? 'on' : '') + '" aria-pressed="' + (m[k] === n)
@@ -97,6 +100,56 @@ App.tabs = App.tabs || {};
   App.actions['humeur.note'] = (arg) => { const [k, n] = arg.split(':'), m = App.tabs.humeur.draft(); m[k] = m[k] === +n ? 0 : +n; store(); App.render(); };
   App.actions['humeur.niveau'] = (n) => { App.tabs.humeur.draft().niveau = +n; store(); App.render(); };
   App.actions['humeur.save'] = () => App.tabs.humeur.save();
+  /* Ajouter une émotion (dans sa famille) ou un sujet. */
+  App.actions['humeur.ajout'] = (arg) => {
+    const [k, fam] = arg.split(':'), emo = k === 'e', esc = App.ui.esc;
+    const FAM = { agreable: 'Agréable', desagreable: 'Désagréable', neutre: 'Neutre' };
+    App.ui.openSheet(App.ui.sheetHead(emo ? 'Ajouter une émotion' : 'Ajouter un sujet')
+      + '<label for="ajoutTxt">' + (emo ? 'Émotion' : 'Sujet') + '</label><input type="text" id="ajoutTxt" maxlength="30" enterkeyhint="done" placeholder="' + (emo ? 'Par exemple : Apaisé' : 'Par exemple : Musique') + '">'
+      + (emo ? '<div class="sheet-sec"><h3>Famille</h3><div class="segmented" role="group" aria-label="Famille">' + Object.keys(FAM).map((f) => '<button type="button" class="' + (f === fam ? 'active' : '')
+        + '" aria-pressed="' + (f === fam) + '" data-act="humeur.fam" data-arg="' + f + '">' + esc(FAM[f]) + '</button>').join('') + '</div></div>' : '')
+      + '<button type="button" class="btn-primary btn-block mt-20" data-act="humeur.ajouter" data-arg="' + (emo ? 'e:' + fam : 'a') + '">' + App.icon('check') + 'Ajouter</button>', { tall: true });
+  };
+  App.actions['humeur.fam'] = (f, el) => {
+    el.parentNode.querySelectorAll('button').forEach((b) => { const on = b === el; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    document.querySelector('[data-act="humeur.ajouter"]').dataset.arg = 'e:' + f;
+  };
+  App.actions['humeur.ajouter'] = (arg) => {
+    const [k, fam] = arg.split(':'), emo = k === 'e', el = document.getElementById('ajoutTxt');
+    const label = (el && el.value || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (!label) { App.ui.toast('Écrivez d\'abord un mot.'); return; }
+    const P = App.db.data.perso, H = App.HUMEUR, m = App.tabs.humeur.draft(), champ = emo ? 'emotions' : 'aspects';
+    // Déjà là (même libellé, accents et majuscules compris) : on le réaffiche et on le coche au lieu de doubler.
+    const same = (s) => s.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const exist = H.groupes(champ, null, true).flatMap((g) => g.items).find(([, l]) => same(l) === same(label));
+    const id = exist ? exist[0] : 'p' + Date.now().toString(36);
+    if (!exist) P[champ].push(emo ? { id, label, famille: fam } : { id, label });
+    P.masques = P.masques.filter((x) => x !== id);
+    if (!m[champ].includes(id)) m[champ].push(id);
+    App.db.save(); App.ui.closeSheet(); App.render();
+    App.ui.toast(exist ? '« ' + label + ' » était déjà là : il est coché.' : '« ' + label + ' » ajouté.');
+  };
+  /* Masquer ou réafficher des choix (rien n'est supprimé : l'historique garde ses libellés). */
+  App.actions['humeur.gerer'] = () => {
+    const H = App.HUMEUR, P = App.db.data.perso, esc = App.ui.esc;
+    const bloc = (titre, gs) => '<div class="sheet-sec"><h3>' + titre + '</h3>' + gs.map((g) => (g.titre ? '<div class="grp">' + esc(g.titre) + '</div>' : '') + '<div class="chips chips-grp">'
+      + g.items.map(([id, l]) => { const on = !P.masques.includes(id); return '<button type="button" class="chip' + (on ? '' : ' off') + '" aria-pressed="' + on + '" data-act="humeur.masque" data-arg="' + id + '">' + esc(l) + '</button>'; }).join('') + '</div>').join('') + '</div>';
+    App.ui.openSheet(App.ui.sheetHead('Mes choix') + '<p class="muted">Touchez un choix pour le masquer ou le réafficher. Rien n\'est effacé de vos journées.</p>'
+      + bloc('Émotions', H.groupes('emotions', null, true)) + bloc('Ce qui m\'affecte', H.groupes('aspects', null, true)), { tall: true });
+  };
+  App.actions['humeur.masque'] = (id, el) => {
+    const P = App.db.data.perso, i = P.masques.indexOf(id);
+    if (i >= 0) P.masques.splice(i, 1); else P.masques.push(id);
+    App.db.save();
+    el.classList.toggle('off', i < 0); el.setAttribute('aria-pressed', String(i >= 0));
+    App.render();
+  };
   App.actions['humeur.edit'] = () => { const t = App.tabs.humeur, d = t.day(); delete App.db.data.moodDrafts[d]; t.editing = true; App.render(); window.scrollTo(0, 0); };
   App.actions['humeur.cancel'] = () => { const t = App.tabs.humeur; delete App.db.data.moodDrafts[t.day()]; store(); t.editing = false; App.render(); };
 })();
+if (typeof document !== 'undefined') document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target || e.target.id !== 'ajoutTxt') return;
+  e.preventDefault();
+  const b = document.querySelector('[data-act="humeur.ajouter"]');
+  if (b) App.actions['humeur.ajouter'](b.dataset.arg);
+});
