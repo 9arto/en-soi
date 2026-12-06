@@ -15,3 +15,4 @@
 - **06/12/2026 — Vouvoiement** dans toute l'appli (questions du journal restent à la 1re personne).
 - **06/12/2026 — Logo : rose en spirale tracée** (rose ancien sur crème, 1re version de la piste 1), pas la version à pétales pleins.
 - **06/12/2026 — Voix de l'appli réglable dans le Profil** : tutoiement / vouvoiement (vouvoiement par défaut) et ton (Chaleureux par défaut, Apaisant, Motivant). Les questions du journal et les affirmations restent à la 1re personne ; le ton change les phrases d'accueil, d'encouragement et les messages.
+- **06/12/2026 — Jauge en 2 rangées de 5** (1 rangée de 10 = boutons trop petits pour le doigt). Affirmation douce le jour même ou le lendemain d'une note ≤ 3.

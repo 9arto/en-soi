@@ -13,3 +13,8 @@
 - Pas testé : vrai iPhone (bande floue iOS 26, clavier « Suivant », texte agrandi, mode avion), export vers Fichiers.
 - À noter : 288 affirmations générales → une répétition après 288 jours (en ajouter ~80 pour couvrir l'année).
 - Publié le 06/12/2026 : https://9arto.github.io/en-soi/ (dépôt public 9arto/en-soi, action verte, sw.js en ligne = v0.2.0). `docs/references/` gardé hors du dépôt.
+
+## 06/12/2026 — v0.3.0 (lot 2 Humeur, non publié)
+- Fait : onglet Humeur (20 émotions accordées, 18 sujets, sommeil 1–5, énergie 1–5, jauge 10 niveaux en 2 rangées de 5 pour des zones ≥ 44 px, brouillon gardé), carte « spectre lumineux » (halo + sphère de la couleur du niveau, allumage animé), Modifier. Journal : sphère du jour sur le mémo (touchable), bouton « Noter mon humeur », affirmation douce si le jour ou la veille ≤ 3.
+- Testé : 3 suites Node OK ; WebKit avec données d'un utilisateur v0.2.0 (journal conservé), sélection, brouillon après rechargement, carte, affirmation douce, clair + sombre, audit 0 problème × 4 passes, aucune erreur de console.
+- Pas testé : vrai iPhone.

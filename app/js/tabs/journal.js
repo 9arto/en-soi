@@ -52,12 +52,20 @@ App.tabs = App.tabs || {};
         const v = (Array.isArray(j[q.k]) ? j[q.k] : [j[q.k]]).map((x) => (x || '').trim()).filter(Boolean);
         return v.length ? '<div class="memo-sec"><div class="memo-t">' + esc(t(q.t)) + '</div><div class="memo-v">' + v.map(esc).join('<span class="sep">·</span>') + '</div></div>' : '';
       };
+      const hu = App.db.day(day) && App.db.day(day).humeur, nv = hu && hu.niveau;
+      const orb = nv ? '<button type="button" class="sph-link" aria-label="Voir mon humeur" data-act="go" data-arg="humeur"><span class="sph s30 lv-' + nv + '"></span></button>' : '';
       return '<section class="card aff mt-14' + anim + '"><div class="kicker">Affirmation du jour</div>'
-        + '<p class="aff-txt">« ' + esc(t(App.affirmations.forDay(day))) + ' »</p></section>'
-        + '<section class="card' + anim + (anim ? ' reveal-2' : '') + '"><div class="memo-head"><h2 class="h2">Mon mémo</h2></div>'
+        + '<p class="aff-txt">« ' + esc(t(App.affirmations.forDay(day, this.douce(day)))) + ' »</p></section>'
+        + '<section class="card' + anim + (anim ? ' reveal-2' : '') + '"><div class="memo-head"><h2 class="h2">Mon mémo</h2>' + orb + '</div>'
         + Q.map(sec).join('')
         + '<p class="muted center mt-14">' + esc(App.voix.phrase('saved', day)) + '</p>'
-        + '<button type="button" class="btn-link btn-block" data-act="journal.edit">' + App.icon('pencil') + 'Modifier</button></section>';
+        + '<button type="button" class="btn-link btn-block" data-act="journal.edit">' + App.icon('pencil') + 'Modifier</button></section>'
+        + (nv ? '' : '<button type="button" class="btn-secondary btn-block" data-act="go" data-arg="humeur">' + App.icon('sun') + 'Noter mon humeur</button>');
+    },
+    /* Affirmation douce si la journée (ou la veille) a été notée 3 ou moins. */
+    douce(day) {
+      const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - 1);
+      return [day, iso(d)].some((k) => { const h = App.db.day(k) && App.db.day(k).humeur; return !!(h && h.niveau && h.niveau <= 3); });
     },
     /* Lit le formulaire affiché. */
     read() {
