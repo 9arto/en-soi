@@ -42,7 +42,10 @@ App.tabs = App.tabs || {};
       const scale = (k, ico, titre, labels) => '<div class="scale-head"><span class="h2 scale-t">' + App.icon(ico) + titre + '</span><span class="muted">' + esc(m[k] ? labels[m[k] - 1] : '') + '</span></div>'
         + '<div class="scale5" role="group" aria-label="' + titre + '">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" class="' + (m[k] === n ? 'on' : '') + '" aria-pressed="' + (m[k] === n)
           + '" aria-label="' + titre + ' ' + n + ' sur 5 : ' + labels[n - 1] + '" data-act="humeur.note" data-arg="' + k + ':' + n + '">' + n + '</button>').join('') + '</div>';
-      h += '<section class="card">' + scale('sommeil', 'moon', 'Sommeil', H().SOMMEIL) + '<div class="mt-14"></div>' + scale('energie', 'zap', 'Énergie', H().ENERGIE) + '</section>';
+      const S = App.sante, vals = [m.sommeilH ? S.heures(m.sommeilH) + ' de sommeil' : '', m.pas != null ? S.pas(m.pas) : ''].filter(Boolean).join(' · ');
+      const sante = S.actif() || vals ? '<div class="sante-row">' + (vals ? '<span class="muted">' + App.icon('heart') + esc(vals) + '</span>' : '<span class="muted">Santé : rien de collé</span>')
+        + '<button type="button" class="btn-link" data-act="sante.coller">' + App.icon('clipboard') + 'Coller depuis Santé</button></div>' : '';
+      h += '<section class="card">' + sante + scale('sommeil', 'moon', 'Sommeil', H().SOMMEIL) + '<div class="mt-14"></div>' + scale('energie', 'zap', 'Énergie', H().ENERGIE) + '</section>';
       // Jauge
       const nv = m.niveau, N = H().NIVEAUX;
       h += '<section class="card"><h2 class="h2">Comment était ma journée ?</h2><div class="gauge" role="group" aria-label="Note de la journée sur 10">'
@@ -66,8 +69,9 @@ App.tabs = App.tabs || {};
         + '<h1 class="hello spec-t">' + esc(N[n][0]) + '</h1><p class="lead">' + esc(t(N[n][1])) + '</p>';
       if (m.emotions.length) h += '<div class="spec-sep"></div><div class="kicker">Émotions</div><div class="tags">' + tags(m.emotions) + '</div>';
       if (m.aspects.length) h += '<div class="kicker mt-14">' + esc(t('Ce qui m\'a [affectée|affecté|affecté·e]')) + '</div><div class="tags">' + tags(m.aspects) + '</div>';
-      if (m.sommeil || m.energie) h += '<div class="spec-foot">'
-        + (m.sommeil ? '<span>' + App.icon('moon') + esc(H().SOMMEIL[m.sommeil - 1]) + '</span>' : '')
+      if (m.sommeil || m.energie || m.pas != null) h += '<div class="spec-foot">'
+        + (m.sommeil ? '<span>' + App.icon('moon') + esc(H().SOMMEIL[m.sommeil - 1] + (m.sommeilH ? ' (' + App.sante.heures(m.sommeilH) + ')' : '')) + '</span>' : '')
+        + (m.pas != null ? '<span>' + App.icon('footprints') + esc(App.sante.pas(m.pas)) + '</span>' : '')
         + (m.energie ? '<span>' + App.icon('zap') + esc(H().ENERGIE[m.energie - 1]) + '</span>' : '') + '</div>';
       return h + '<button type="button" class="btn-link btn-block mt-14" data-act="humeur.edit">' + App.icon('pencil') + 'Modifier</button></section>';
     },

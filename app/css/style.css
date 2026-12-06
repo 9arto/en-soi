@@ -312,3 +312,10 @@ a.btn-primary { text-decoration: none; }
 .file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .bienfait-btns { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
 .bienfait { margin-top: 14px; }
+.sante-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.sante-row .muted { display: inline-flex; align-items: center; gap: 6px; }
+.sante-row .muted .ico { width: 18px; height: 18px; color: var(--accent-text); }
+.guide { padding-left: 20px; margin: 6px 0 0; }
+.guide li { margin: 0 0 10px; line-height: 1.45; font-size: 16px; }
+.guide code, .sheet-sec code { font: 15px ui-monospace, Menlo, monospace; background: var(--chip); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+textarea { min-height: 64px; resize: vertical; }

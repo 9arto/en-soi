@@ -33,6 +33,9 @@ window.App = window.App || {};
     o.niveau = note(o.niveau, 10) || null;
     o.emotions = ids(o.emotions); o.aspects = ids(o.aspects);
     o.sommeil = note(o.sommeil, 5); o.energie = note(o.energie, 5);
+    // Venus de Santé (v0.7.0) : heures de sommeil et nombre de pas, ou absents.
+    if (!(typeof o.sommeilH === 'number' && o.sommeilH > 0 && o.sommeilH <= 24)) delete o.sommeilH;
+    if (!(Number.isInteger(o.pas) && o.pas >= 0 && o.pas <= 200000)) delete o.pas;
     return o;
   };
 
