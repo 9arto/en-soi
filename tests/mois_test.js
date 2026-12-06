@@ -1,6 +1,6 @@
 // Tests du lot 3 : statistiques du mois, écran Mois, souvenirs. Lancer : node tests/mois_test.js
 const path = require('path');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 App.db.load();

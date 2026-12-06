@@ -29,7 +29,7 @@ App.stats = {
   moy(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; },
   month(days, annee, mois) {
     const J = this.jours(days, annee, mois), n = J.length;
-    const res = { n, moyenne: this.moy(J.map((j) => j.h.niveau)), courbe: J.map((j) => [+j.iso.slice(8), j.h.niveau]), aspects: [], emotions: { agreable: 0, desagreable: 0, neutre: 0, total: 0 }, topEmotions: [], liens: [], sommeil: null };
+    const res = { n, moyenne: this.moy(J.map((j) => j.h.niveau)), courbe: J.map((j) => [+j.iso.slice(8), j.h.niveau]), aspects: [], emotions: { agreable: 0, desagreable: 0, neutre: 0, total: 0 }, topEmotions: [], liens: [], sommeil: null, pas: null };
     if (!n) return res;
     // Sujets : part des jours
     const cpt = {};
@@ -50,6 +50,12 @@ App.stats = {
     // Sommeil : humeur après une bonne nuit (4–5) / une mauvaise nuit (1–2)
     const bon = J.filter((j) => j.h.sommeil >= 4).map((j) => j.h.niveau), mal = J.filter((j) => j.h.sommeil && j.h.sommeil <= 2).map((j) => j.h.niveau);
     if (bon.length >= 2 && mal.length >= 2) res.sommeil = { bon: this.moy(bon), mal: this.moy(mal) };
+    // Pas : moitié la plus active du mois contre la moins active (≥ 4 jours avec des pas, écart ≥ 0,5)
+    const P = J.filter((j) => typeof j.h.pas === 'number').sort((a, b) => a.h.pas - b.h.pas);
+    if (P.length >= 4) {
+      const k = Math.floor(P.length / 2), bas = this.moy(P.slice(0, k).map((j) => j.h.niveau)), haut = this.moy(P.slice(P.length - k).map((j) => j.h.niveau));
+      if (Math.abs(haut - bas) >= 0.5) res.pas = { haut, bas, seuil: P[P.length - k].h.pas };
+    }
     return res;
   }
 };

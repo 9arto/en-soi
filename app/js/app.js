@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.6.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.7.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois'];
 App.current = 'journal';
 App.render = function () {
@@ -28,6 +28,8 @@ window.AUDIT_SCREENS = [
   ['Profil', () => App.tabs.profil.open()],
   ['Ajouter une émotion', () => { App.ui.closeSheet(); App.go('humeur'); App.actions['humeur.ajout']('e:agreable'); }],
   ['Mes choix', () => { App.ui.closeSheet(); App.actions['humeur.gerer'](); }],
+  ['Guide Raccourci', () => { App.ui.closeSheet(); App.sante.guide(); }],
+  ['Coller depuis Santé', () => { App.ui.closeSheet(); App.db.data.profile.sante = true; App.tabs.humeur.editing = true; App.go('humeur'); App.actions['sante.coller'](); }],
   ['Respiration', () => { App.ui.closeSheet(); App.soin.respirer(); }],
   ['Pot à bonheurs', () => { App.ui.closeSheet(); App.actions['soin.pot'](); }],
   ['Accueil 1', () => { App.ui.closeSheet(); App.bienvenue.actif = true; App.bienvenue.etape = 0; App.render(); }],

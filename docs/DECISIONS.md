@@ -22,3 +22,4 @@
 - **06/12/2026 — Choix personnels jamais supprimés**, seulement masqués (les anciennes journées gardent leurs libellés). Un ajout qui existe déjà est réaffiché et coché au lieu d'être doublé.
 - **06/12/2026 — Restauration = fusion** : rien n'est effacé ; pour un même jour, la version la plus récente de chaque partie (journal, humeur) gagne ; profil repris seulement si le téléphone n'a pas de prénom ; copie des données d'avant gardée dans le téléphone.
 - **06/12/2026 — « Ce qui me fait du bien »** : un jour sur deux, seulement si un sujet est lié à au moins +1 point d'humeur (≥ 3 jours avec et ≥ 3 sans, 60 derniers jours) ; « Non merci » écarte ce sujet 14 jours.
+- **06/12/2026 — Santé par copier-coller** (et non par l'adresse de l'appli) : un Raccourci ouvre Safari, pas l'appli installée, et leurs données sont séparées. Le rappel du soir est la notification du Raccourci (pas de notification de l'appli : il faudrait un serveur).

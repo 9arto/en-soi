@@ -28,6 +28,9 @@ App.tabs = App.tabs || {};
           : '<div class="pair"><input type="text" id="pVille" placeholder="Votre ville" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>'
             + '<p class="muted mt-8">Facultatif. Seule la ville est envoyée au service météo, jamais votre journal.</p>')
         + '</div>'
+        + '<div class="sheet-sec"><h3>Rappel et Santé</h3><p class="muted">Un Raccourci iPhone vous rappelle votre journal le soir et prépare votre sommeil et vos pas.</p>'
+        + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">' + App.icon('heart') + 'Installer le Raccourci</button>'
+        + '<div class="mt-14"></div>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Bouton Santé affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'
         + '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
           + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
         + '<div class="sheet-sec"><h3>Apparence</h3>' + seg('Apparence', 'theme', App.theme.LABELS, App.theme.get()) + '</div>'
@@ -50,6 +53,7 @@ App.tabs = App.tabs || {};
     set(arg) {
       const [k, v] = String(arg).split(':');
       if (k === 'theme') App.theme.set(v);
+      else if (k === 'sante') { App.db.data.profile.sante = v === 'oui'; App.db.save(); }
       else { App.db.data.profile[k] = v; App.db.save(); if (k === 'ambiance') App.ambiance.apply(v); }
       this.refresh();
     },

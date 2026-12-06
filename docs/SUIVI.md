@@ -37,3 +37,9 @@
 - Testé : 6 suites Node OK (nouvelle `tests/perso_test.js` : données v0.5.0 gardées, tri, masques, libellés perso non transformés et échappés, suggestion, rappel, restauration) ; WebKit : ajout, doublon, masque, carte, ambiance gardée après relance, export → restauration sur une appli vide (31 journées, profil, ambiance, choix perso) ; suggestion + rappel affichés et masqués après réponse ; audit 0 problème × 3 ambiances × 2 thèmes × 2 tailles ; parcours des lots 3 et 4 relancés sans régression ; aucune erreur de console.
 - Pas testé : vrai iPhone (feuille de partage « Enregistrer dans Fichiers », choix du fichier à restaurer).
 - Reste du cahier : affirmations favorites (non fait), ~80 affirmations à ajouter, lot 6 (Raccourci iOS : rappel + Santé).
+
+## 06/12/2026 — v0.7.0 (lot 6 Raccourci + Santé) — publié avec v0.5.0 et v0.6.0
+- Vérifié sur le web : un Raccourci ne peut pas ouvrir l'appli installée avec des données (il ouvre Safari, données séparées). Choix : le Raccourci copie « EN SOI;sommeil=…;pas=… », l'appli le colle.
+- Fait : `js/sante.js` (lecture du texte, heures / h:mm / minutes / secondes, note de sommeil proposée), bouton « Coller depuis Santé » dans Humeur (affiché après réglage ou 1er collage), champ à coller si iOS refuse le presse-papiers, heures + pas sur la carte, ligne « jours les plus actifs » dans Mois, guide pas à pas dans Profil › Rappel et Santé et `docs/RACCOURCI.md`.
+- Testé : 7 suites Node OK (nouvelle `tests/sante_test.js`) ; WebKit : guide, collage direct, collage à la main, mauvais texte refusé, carte, clair + sombre, audit 0 problème × 4 ; parcours des lots 3, 4, 5 relancés sans régression.
+- Pas testé : le Raccourci lui-même sur l'iPhone (intitulés, unité du sommeil), la bulle « Coller » d'iOS.

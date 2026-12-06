@@ -63,11 +63,12 @@ App.tabs = App.tabs || {};
           + '<div class="emo-leg"><span><i class="lg f-agreable"></i>Agréables ' + p('agreable') + ' %</span><span><i class="lg f-neutre"></i>Neutres ' + p('neutre') + ' %</span><span><i class="lg f-desagreable"></i>Désagréables ' + p('desagreable') + ' %</span></div>'
           + (S.topEmotions.length ? '<div class="tags tags-l">' + S.topEmotions.map((e) => '<span class="tag">' + esc(App.HUMEUR.label(e.id)) + ' · ' + e.fois + '</span>').join('') + '</div>' : '') + '</section>';
       }
-      if (S.liens.length || S.sommeil) {
+      if (S.liens.length || S.sommeil || S.pas) {
         h += '<section class="card"><div class="kicker">' + esc(t('Ce qui {te|vous} fait du bien')) + '</div>'
           + S.liens.map((l) => '<p class="lien"><span class="sph s30 lv-' + Math.round(l.moyenne) + '" aria-hidden="true"></span><span>Les jours avec <b>' + esc(App.HUMEUR.label(l.id)) + '</b> : '
             + fmt1(l.moyenne) + ' de moyenne (' + (l.ecart > 0 ? '+' : '') + fmt1(l.ecart) + ')</span></p>').join('')
           + (S.sommeil ? '<p class="lien">' + App.icon('moon') + '<span>Après une bonne nuit : <b>' + fmt1(S.sommeil.bon) + '</b> · après une mauvaise : <b>' + fmt1(S.sommeil.mal) + '</b></span></p>' : '')
+          + (S.pas ? '<p class="lien">' + App.icon('footprints') + '<span>Les jours les plus actifs (' + esc(App.sante.pas(S.pas.seuil)) + ' et plus) : <b>' + fmt1(S.pas.haut) + '</b> · les moins actifs : <b>' + fmt1(S.pas.bas) + '</b></span></p>' : '')
           + '<p class="muted mt-8">Des tendances de votre mois, pas des certitudes.</p></section>';
       }
       return h + pot;
