@@ -20,10 +20,11 @@ App.tabs = App.tabs || {};
     render() {
       const esc = App.ui.esc, t = (s) => App.voix.t(s), day = this.day(), isToday = day === App.ui.today();
       const saved = App.db.day(day) && App.db.day(day).humeur;
-      let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
-        + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div>';
+      let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div><div class="head-btns">'
+        + '<button type="button" class="btn-round" aria-label="Respirer une minute" data-act="soin.respirer">' + App.icon('wind') + '</button>'
+        + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div></div>';
       if (!isToday) h += '<button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
-      if (saved && saved.niveau && !this.editing) return h + this.card(saved);
+      if (saved && saved.niveau && !this.editing) return h + this.card(saved) + this.soutien(day, saved);
 
       const p = App.voix.profile(), m = this.draft();
       h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : (day === yday() ? 'Comment était hier ?' : 'Comment était cette journée ?'))) + '</h1>';
@@ -66,6 +67,16 @@ App.tabs = App.tabs || {};
         + (m.sommeil ? '<span>' + App.icon('moon') + esc(H().SOMMEIL[m.sommeil - 1]) + '</span>' : '')
         + (m.energie ? '<span>' + App.icon('zap') + esc(H().ENERGIE[m.energie - 1]) + '</span>' : '') + '</div>';
       return h + '<button type="button" class="btn-link btn-block mt-14" data-act="humeur.edit">' + App.icon('pencil') + 'Modifier</button></section>';
+    },
+    /* Journée difficile (≤ 4) : 3114 si besoin, respiration, pot à bonheurs. */
+    soutien(day, m) {
+      if (m.niveau > 4) return '';
+      const t = (s) => App.voix.t(s);
+      return (App.soin.aide(day) ? App.soin.aideCard() : '')
+        + '<section class="card"><div class="kicker">' + App.ui.esc(t('Pour {toi|vous}, maintenant')) + '</div>'
+        + '<p class="muted mt-8">Une minute à respirer avec la sphère, ça peut faire du bien.</p>'
+        + '<button type="button" class="btn-secondary btn-block mt-14" data-act="soin.respirer">' + App.icon('wind') + 'Respirer une minute</button></section>'
+        + App.soin.potCard(day);
     },
     save() {
       const day = this.day();

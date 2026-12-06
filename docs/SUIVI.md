@@ -24,3 +24,10 @@
 - Testé : 4 suites Node OK (dont `tests/mois_test.js` : calculs, 31 mars → 28 février, échappement, pas de mois futur) ; WebKit avec 6 semaines de données, clair + sombre, audit 0 problème × 4 passes (après correction : cases du calendrier 44 px à 375 de large, contraste des jours futurs), aucune erreur de console.
 - Pas testé : vrai iPhone.
 - Publié le 06/12/2026 : action verte, sw.js en ligne = v0.4.0, onglet Mois ouvert sur le site en ligne sans erreur de console.
+
+## 06/12/2026 — v0.5.0 (lot 4 + accueil guidé, non publié)
+- Corrigé : glisser le Profil vers le bas laissait un grand vide en haut de la fenêtre (rebond iOS du contenu en plus du glissement). Correction aussi reportée dans le modèle du skill.
+- Fait : accueil guidé à la 1re ouverture (avancé du lot 5) : présentation, prénom, accords avec exemple, tu/vous + ton avec exemple, récapitulatif des 3 onglets. Affiché si pas de prénom et accueil jamais terminé ; ne touche qu'au profil.
+- Fait (lot 4) : respiration guidée 1 min (sphère 5 s / 5 s, « Inspirez / Expirez », compte à rebours), bouton dans l'en-tête de l'onglet Humeur + proposée les jours ≤ 4 ; pot à bonheurs (victoires et gratitudes des autres jours, même tirage dans la journée, « Un autre ») sur la carte Humeur des jours ≤ 4 et dans l'onglet Mois (« Piocher ») ; message 3114 (lien d'appel direct, 15/112) si les 2 dernières journées notées sur 7 jours sont ≤ 2, et toujours présent en bas du Profil.
+- Testé : 5 suites Node OK (nouvelle `tests/soin_test.js`) ; WebKit avec des données sans prénom (cas de Jérémy) : accueil complet, données conservées, plus d'accueil après relance, 3114 + pot, respiration jusqu'au bout (horloge accélérée), glisser du Profil (la fenêtre suit le doigt, le contenu ne rebondit pas, fermeture) ; audit 0 problème × 4 passes ; aucune erreur de console.
+- Pas testé : vrai iPhone (geste de glisser réel, appel tel:3114).

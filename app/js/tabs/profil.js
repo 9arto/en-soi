@@ -31,6 +31,7 @@ App.tabs = App.tabs || {};
         + '<div class="sheet-sec"><h3>Apparence</h3>' + seg('Apparence', 'theme', App.theme.LABELS, App.theme.get()) + '</div>'
         + '<div class="sheet-sec"><h3>Sauvegarde</h3><p class="muted">Vos données restent sur ce téléphone. Exportez-les de temps en temps.</p>'
         + '<button type="button" class="btn-secondary btn-block" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button></div>'
+        + '<div class="sheet-sec">' + App.soin.aideCard(true) + '</div>'
         + '<p class="muted center mt-20">En soi · version ' + App.VERSION + '<br>Météo : Open-Meteo.com (CC BY 4.0)</p>';
     },
     open() { App.ui.openSheet(this.html(), { tall: true }); },
