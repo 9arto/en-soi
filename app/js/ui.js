@@ -1,0 +1,78 @@
+/* En soi — outils d'affichage. */
+window.App = window.App || {};
+/* Actions des boutons. La CSP interdit onclick="…" : un bouton porte data-act="nom" (et data-arg="valeur"),
+   et chaque écran enregistre ses actions : App.actions['today.add'] = (arg, el, event) => { … }. */
+App.actions = App.actions || {};
+App.ui = {
+  /* Tout texte venant de l'utilisateur passe par esc() avant d'aller dans le HTML. */
+  esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+  /* Lit un nombre tapé à la française (« 1,25 ») ; null si vide ou invalide. */
+  num(v) { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; },
+  /* Affiche un nombre : 2 décimales max, virgule (1,25 reste 1,25). */
+  fmtNum(n, dec) { if (n == null || !isFinite(n)) return '–'; const f = Math.pow(10, dec == null ? 2 : dec); return String(Math.round(n * f) / f).replace('.', ','); },
+  today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+
+  /* Fenêtre du bas. opts.fit = hauteur fixe sans défilement ; opts.tall = peut monter jusque sous la bande du haut. */
+  openSheet(html, opts) {
+    opts = opts || {};
+    const bd = document.getElementById('sheetBackdrop'), panel = bd.querySelector('.sheet-panel');
+    panel.className = 'sheet-panel' + (opts.fit ? ' sheet-fit' : '') + (opts.tall ? ' sheet-tall' : '');
+    panel.innerHTML = '<div class="sheet-grip" aria-hidden="true"></div>' + html;
+    panel.style.transform = '';
+    bd.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  },
+  closeSheet() {
+    const bd = typeof document !== 'undefined' && document.getElementById('sheetBackdrop');
+    if (!bd || !bd.classList.contains('open')) return;
+    bd.classList.remove('open');
+    document.body.style.overflow = '';
+  },
+  /* En-tête de fenêtre : titre + bouton fermer (aria-label obligatoire sur un bouton à icône seule). */
+  sheetHead(title) {
+    return '<div class="sheet-head"><h2>' + this.esc(title) + '</h2><button type="button" class="btn-icon" aria-label="Fermer" data-act="ui.close">' + App.icon('x') + '</button></div>';
+  },
+  toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'update-bar show'; t.setAttribute('role', 'status');
+    t.innerHTML = '<div class="update-txt">' + this.esc(msg) + '</div>';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+  }
+};
+
+App.actions['ui.close'] = () => App.ui.closeSheet();
+
+/* Un seul écouteur pour toute l'appli : un toucher sur [data-act] lance l'action enregistrée. */
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
+  const bd = document.getElementById('sheetBackdrop');
+  if (e.target === bd) { App.ui.closeSheet(); return; } // toucher à côté de la fenêtre = fermer
+  const el = e.target.closest && e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = App.actions[el.dataset.act];
+  if (fn) fn(el.dataset.arg, el, e);
+  else console.error('Action inconnue : ' + el.dataset.act); // repéré par les tests (erreur de console)
+});
+
+/* Glisser la fenêtre du bas vers le bas pour la fermer (quand son contenu est tout en haut).
+   Ajouter la classe no-swipe à une zone qui doit garder le geste (curseur, carte…). */
+if (typeof document !== 'undefined') (() => {
+  let y0 = null, dy = 0, panel = null;
+  document.addEventListener('touchstart', (e) => {
+    panel = e.target.closest && e.target.closest('.sheet-panel');
+    if (!panel || e.target.closest('.no-swipe, input, textarea, select, canvas') || panel.scrollTop > 0) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    panel.style.transition = 'none';
+    panel.style.transform = 'translateY(' + dy + 'px)';
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (y0 == null) return;
+    panel.style.transition = ''; panel.style.transform = '';
+    if (dy > 90) App.ui.closeSheet();
+    y0 = null;
+  });
+})();
