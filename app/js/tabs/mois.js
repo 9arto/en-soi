@@ -4,6 +4,7 @@ window.App = window.App || {};
 App.tabs = App.tabs || {};
 (() => {
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   const pad = (n) => String(n).padStart(2, '0');
   const fmt1 = (x) => App.ui.fmtNum(x, 1);
   const bar = (pct, cls) => '<svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="m-bg" width="100" height="8" rx="4"/><rect class="' + (cls || 'm-fg') + '" width="' + Math.max(2, pct) + '" height="8" rx="4"/></svg>';
@@ -48,7 +49,7 @@ App.tabs = App.tabs || {};
         h += '<section class="card"><div class="kicker">Au fil du mois</div><svg class="courbe" viewBox="0 0 300 90" role="img" aria-label="Courbe de l\'humeur du mois">'
           + '<polyline class="crb" points="' + S.courbe.map(([d, v]) => X(d) + ',' + Y(v)).join(' ') + '"/>'
           + S.courbe.map(([d, v]) => '<circle class="pt lv-' + v + '" cx="' + X(d) + '" cy="' + Y(v) + '" r="4"/>').join('') + '</svg>'
-          + '<div class="courbe-ax muted"><span>1 ' + MOIS[M].slice(0, 4) + '.</span><span>' + (estCeMois ? 'aujourd\'hui' : nb + ' ' + MOIS[M].slice(0, 4) + '.') + '</span></div></section>';
+          + '<div class="courbe-ax muted"><span>1 ' + COURT[M] + '</span><span>' + (estCeMois ? 'aujourd\'hui' : nb + ' ' + COURT[M]) + '</span></div></section>';
       }
       if (S.aspects.length) h += '<section class="card"><div class="kicker">Ce qui m\'affecte le plus</div>'
         + S.aspects.map((a) => '<div class="stat-row"><span class="stat-l">' + esc(App.HUMEUR.label(a.id)) + '</span>' + bar(a.pct) + '<span class="stat-v">' + a.pct + ' %</span></div>').join('')

@@ -8,5 +8,6 @@ module.exports = function load(files) {
   vm.createContext(ctx);
   const base = path.join(__dirname, '..', 'app');
   files.forEach((f) => vm.runInContext(fs.readFileSync(path.join(base, f), 'utf8'), ctx, { filename: f }));
+  Object.defineProperty(ctx.App, '_bac', { value: ctx }); // accès au localStorage simulé dans les tests
   return ctx.App;
 };

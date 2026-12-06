@@ -57,6 +57,42 @@ window.App = window.App || {};
         + '<button type="button" class="btn-link" data-act="soin.autre" data-arg="' + day + '">Un autre</button></section>';
     },
 
+    /* ---------- « Ce qui me fait du bien » : suggestion un jour sur deux, tirée des meilleures journées ---------- */
+    bienfait(day) {
+      const D = App.db.data;
+      if (D.bienfait[day] || App.voix.dayNum(day) % 2) return null;
+      // Un sujet refusé (« Non merci ») n'est plus proposé pendant 14 jours.
+      const refus = Object.keys(D.bienfait).filter((k) => D.bienfait[k].r === 'non' && k > iso(new Date(new Date(day + 'T12:00:00').getTime() - 14 * 864e5))).map((k) => D.bienfait[k].id);
+      const L = App.stats.bienfaits(D.days, day, 60).filter((b) => !refus.includes(b.id));
+      return L.length ? L[App.voix.dayNum(day) % Math.min(L.length, 3)] : null;
+    },
+    bienfaitCard(day) {
+      const b = this.bienfait(day);
+      if (!b) return '';
+      const esc = App.ui.esc, t = (s) => App.voix.t(s), f = (x) => App.ui.fmtNum(x, 1);
+      return '<section class="card bienfait"><div class="kicker">' + esc(t('Ce qui {te|vous} fait du bien')) + '</div>'
+        + '<p class="mt-8">' + esc(t('Les jours avec')) + ' <b>' + esc(App.HUMEUR.label(b.id)) + '</b>, ' + esc(t('{ton|votre} humeur est en moyenne de ')) + f(b.avec)
+        + ' (' + f(b.sans) + ' les autres jours). ' + esc(t('Et si {tu en gardais|vous en gardiez} un peu pour aujourd\'hui ?')) + '</p>'
+        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="soin.bienfait" data-arg="oui:' + b.id + '">Pourquoi pas</button>'
+        + '<button type="button" class="btn-link" data-act="soin.bienfait" data-arg="non:' + b.id + '">Non merci</button></div></section>';
+    },
+
+    /* ---------- Rappel de sauvegarde : plus de 14 jours sans export (au moins 3 journées écrites) ---------- */
+    rappel(maintenant) {
+      const D = App.db.data, now = maintenant || Date.now(), ks = Object.keys(D.days).sort();
+      if (ks.length < 3 || now - D.exportSnooze < 3 * 864e5) return false;
+      const ref = D.lastExport || Date.parse(ks[0] + 'T12:00:00');
+      return now - ref > 14 * 864e5;
+    },
+    rappelCard() {
+      if (!this.rappel()) return '';
+      const t = (s) => App.voix.t(s), D = App.db.data;
+      return '<section class="card rappel"><div class="kicker">Sauvegarde</div><p class="mt-8">' + App.ui.esc(t('{Tes|Vos} souvenirs ne sont que sur ce téléphone. '
+        + (D.lastExport ? 'La dernière sauvegarde date de plus de 2 semaines.' : '{Fais|Faites} une première sauvegarde, pour ne rien perdre.'))) + '</p>'
+        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="profil.export">' + App.icon('download') + 'Sauvegarder</button>'
+        + '<button type="button" class="btn-link" data-act="soin.plusTard">Plus tard</button></div></section>';
+    },
+
     /* ---------- Respiration guidée ---------- */
     respirer() {
       const t = (s) => App.voix.t(s);
@@ -91,6 +127,12 @@ window.App = window.App || {};
   };
 
   App.actions['soin.respirer'] = () => App.soin.respirer();
+  App.actions['soin.bienfait'] = (arg) => {
+    const [r, id] = arg.split(':');
+    App.db.data.bienfait[App.ui.today()] = { id, r }; App.db.save(); App.render();
+    if (r === 'oui') App.ui.toast('Belle idée.');
+  };
+  App.actions['soin.plusTard'] = () => { App.db.data.exportSnooze = Date.now(); App.db.save(); App.render(); };
   App.actions['soin.go'] = () => App.soin.go();
   App.actions['soin.autre'] = (day) => {
     App.soin.piocher(day, true);

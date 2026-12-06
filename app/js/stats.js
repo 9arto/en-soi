@@ -9,6 +9,23 @@ App.stats = {
     const pre = annee + '-' + String(mois + 1).padStart(2, '0') + '-';
     return Object.keys(days).filter((k) => k.startsWith(pre) && days[k].humeur && days[k].humeur.niveau).sort().map((iso) => ({ iso, h: days[iso].humeur }));
   },
+  /* Sujets associés à de meilleures journées sur les `jours` derniers jours jusqu'à `fin` :
+     ≥ 3 jours avec ET ≥ 3 jours sans, écart ≥ 1 point. Trié du plus fort au plus faible. */
+  bienfaits(days, fin, jours) {
+    const d = new Date(fin + 'T12:00:00'), J = [];
+    for (let i = 0; i < (jours || 60); i++) {
+      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), h = days[k] && days[k].humeur;
+      if (h && h.niveau) J.push(h);
+      d.setDate(d.getDate() - 1);
+    }
+    const ids = new Set(); J.forEach((h) => h.aspects.forEach((a) => ids.add(a)));
+    return [...ids].map((id) => {
+      const avec = J.filter((h) => h.aspects.includes(id)).map((h) => h.niveau), sans = J.filter((h) => !h.aspects.includes(id)).map((h) => h.niveau);
+      if (avec.length < this.MIN || sans.length < this.MIN) return null;
+      const a = this.moy(avec), s = this.moy(sans);
+      return a - s >= 1 ? { id, avec: a, sans: s, ecart: a - s, jours: avec.length } : null;
+    }).filter(Boolean).sort((x, y) => y.ecart - x.ecart || x.id.localeCompare(y.id));
+  },
   moy(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; },
   month(days, annee, mois) {
     const J = this.jours(days, annee, mois), n = J.length;

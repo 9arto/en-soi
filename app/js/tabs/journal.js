@@ -24,7 +24,7 @@ App.tabs = App.tabs || {};
       const entry = App.db.day(day) && App.db.day(day).journal;
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
         + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div>';
-      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>';
+      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.soin.bienfaitCard(day);
       else h += '<h1 class="hello">' + esc(entry ? 'Ce jour-là' : day === yesterday() ? 'Rattraper hier' : 'Rattraper ce jour') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
 
       if (entry && !this.editing) return h + this.memo(day, entry);
@@ -61,6 +61,7 @@ App.tabs = App.tabs || {};
         + '<p class="muted center mt-14">' + esc(App.voix.phrase('saved', day)) + '</p>'
         + '<button type="button" class="btn-link btn-block" data-act="journal.edit">' + App.icon('pencil') + 'Modifier</button></section>'
         + (nv ? '' : '<button type="button" class="btn-secondary btn-block" data-act="go" data-arg="humeur">' + App.icon('sun') + 'Noter mon humeur</button>')
+        + (day === App.ui.today() ? App.soin.rappelCard() : '')
         + (day === App.ui.today() ? this.souvenirs(day).map((s) => '<section class="card souvenir"><div class="kicker">' + s.titre + '</div>'
           + '<p class="souv-txt">' + esc(s.extrait) + '</p><button type="button" class="btn-link" data-act="mois.day" data-arg="' + s.iso + '">Relire ce jour' + App.icon('arrow-right') + '</button></section>').join('') : '');
     },
