@@ -25,14 +25,14 @@
 - Pas testé : vrai iPhone.
 - Publié le 06/12/2026 : action verte, sw.js en ligne = v0.4.0, onglet Mois ouvert sur le site en ligne sans erreur de console.
 
-## 06/12/2026 — v0.5.0 (lot 4 + accueil guidé, non publié)
+## 06/12/2026 — v0.5.0 (lot 4 + accueil guidé, publié avec v0.7.0)
 - Corrigé : glisser le Profil vers le bas laissait un grand vide en haut de la fenêtre (rebond iOS du contenu en plus du glissement). Correction aussi reportée dans le modèle du skill.
 - Fait : accueil guidé à la 1re ouverture (avancé du lot 5) : présentation, prénom, accords avec exemple, tu/vous + ton avec exemple, récapitulatif des 3 onglets. Affiché si pas de prénom et accueil jamais terminé ; ne touche qu'au profil.
 - Fait (lot 4) : respiration guidée 1 min (sphère 5 s / 5 s, « Inspirez / Expirez », compte à rebours), bouton dans l'en-tête de l'onglet Humeur + proposée les jours ≤ 4 ; pot à bonheurs (victoires et gratitudes des autres jours, même tirage dans la journée, « Un autre ») sur la carte Humeur des jours ≤ 4 et dans l'onglet Mois (« Piocher ») ; message 3114 (lien d'appel direct, 15/112) si les 2 dernières journées notées sur 7 jours sont ≤ 2, et toujours présent en bas du Profil.
 - Testé : 5 suites Node OK (nouvelle `tests/soin_test.js`) ; WebKit avec des données sans prénom (cas de Jérémy) : accueil complet, données conservées, plus d'accueil après relance, 3114 + pot, respiration jusqu'au bout (horloge accélérée), glisser du Profil (la fenêtre suit le doigt, le contenu ne rebondit pas, fermeture) ; audit 0 problème × 4 passes ; aucune erreur de console.
 - Pas testé : vrai iPhone (geste de glisser réel, appel tel:3114).
 
-## 06/12/2026 — v0.6.0 (lot 5, non publié)
+## 06/12/2026 — v0.6.0 (lot 5, publié avec v0.7.0)
 - Fait : émotions et sujets personnels (« + Ajouter » dans chaque famille et pour les sujets, doublon = réaffiché et coché), « Masquer ou retrouver des choix » (rien n'est effacé), tri par fréquence d'usage ; 3 ambiances (Rose, Pêche, Lavande) dans le Profil, appliquées dès l'ouverture, en clair et en sombre ; « Ce qui me fait du bien » (un jour sur deux sur le Journal, sujet lié à +1 point d'humeur sur 60 jours, « Pourquoi pas » / « Non merci » = écarté 14 jours) ; rappel de sauvegarde après 14 jours (« Plus tard » = 3 jours) ; export par la feuille de partage d'iPhone ; restauration d'une sauvegarde (ajoute sans rien effacer, copie des données d'avant gardée).
 - Testé : 6 suites Node OK (nouvelle `tests/perso_test.js` : données v0.5.0 gardées, tri, masques, libellés perso non transformés et échappés, suggestion, rappel, restauration) ; WebKit : ajout, doublon, masque, carte, ambiance gardée après relance, export → restauration sur une appli vide (31 journées, profil, ambiance, choix perso) ; suggestion + rappel affichés et masqués après réponse ; audit 0 problème × 3 ambiances × 2 thèmes × 2 tailles ; parcours des lots 3 et 4 relancés sans régression ; aucune erreur de console.
 - Pas testé : vrai iPhone (feuille de partage « Enregistrer dans Fichiers », choix du fichier à restaurer).
@@ -43,3 +43,4 @@
 - Fait : `js/sante.js` (lecture du texte, heures / h:mm / minutes / secondes, note de sommeil proposée), bouton « Coller depuis Santé » dans Humeur (affiché après réglage ou 1er collage), champ à coller si iOS refuse le presse-papiers, heures + pas sur la carte, ligne « jours les plus actifs » dans Mois, guide pas à pas dans Profil › Rappel et Santé et `docs/RACCOURCI.md`.
 - Testé : 7 suites Node OK (nouvelle `tests/sante_test.js`) ; WebKit : guide, collage direct, collage à la main, mauvais texte refusé, carte, clair + sombre, audit 0 problème × 4 ; parcours des lots 3, 4, 5 relancés sans régression.
 - Pas testé : le Raccourci lui-même sur l'iPhone (intitulés, unité du sommeil), la bulle « Coller » d'iOS.
+- Publié le 06/12/2026 : action verte, sw.js en ligne = v0.7.0, site en ligne ouvert sans erreur (accueil guidé, Profil › Rappel et Santé).
