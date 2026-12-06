@@ -9,7 +9,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - **Ne jamais modifier ni perdre les données des personnes qui utilisent l'appli.** Une mise à jour ne fait qu'ajouter ou convertir sans perte, testé sur des données existantes.
 - Copie datée dans `sauvegardes/` avant chaque modification. Ne jamais modifier `original/`.
 - Avant de dire « fini » et avant chaque publication : **toutes les vérifications de `docs/VERIFS.md`**.
-- Publier seulement quand Jérémy écrit « publie ».
+- Publier seulement quand Jérémy écrit « publie » (envoi direct sur main → https://9arto.github.io/en-soi/).
 
 ## Index
 - `app/` : l'appli (ouvrir `app/index.html`). Version 0.1.0.

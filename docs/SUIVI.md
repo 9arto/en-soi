@@ -7,8 +7,9 @@
 - Choisi : direction B, vouvoiement, logo spirale.
 - À faire : lots 1 à 6 (voir `docs/CAHIER.md` › Étapes).
 
-## 06/12/2026 — v0.2.0 (lot 1, non publié)
+## 06/12/2026 — v0.2.0 (lot 1, publié)
 - Fait : thème Nacre clair/sombre, barre d'onglets flottante, icône spirale ; Journal (5 questions, brouillon gardé à chaque lettre, mémo + affirmation du jour, Modifier, rattraper hier) ; Profil (prénom, accords, tu/vous, ton, anniversaire, ville météo, apparence, export) ; phrases d'accueil selon date/heure/météo/ton ; 288 + 70 affirmations écrites pour l'appli. Humeur et Mois : écran « bientôt ».
 - Testé : `tests/base_test.js` + `tests/journal_test.js` OK ; parcours WebKit (saisie, rechargement, brouillon, mémo, modifier, profil, tu/vous, météo Strasbourg) sans erreur ; audit 0 problème en clair/sombre × 390/375.
 - Pas testé : vrai iPhone (bande floue iOS 26, clavier « Suivant », texte agrandi, mode avion), export vers Fichiers.
 - À noter : 288 affirmations générales → une répétition après 288 jours (en ajouter ~80 pour couvrir l'année).
+- Publié le 06/12/2026 : https://9arto.github.io/en-soi/ (dépôt public 9arto/en-soi, action verte, sw.js en ligne = v0.2.0). `docs/references/` gardé hors du dépôt.
