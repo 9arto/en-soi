@@ -5,7 +5,9 @@
    Forme (schéma 1) :
    { profile: { name, accord f|m|n, adresse vous|tu, ton chaleureux|apaisant|motivant, anniv 'MM-JJ', ville {name,lat,lon}|null },
      days: { 'AAAA-MM-JJ': { journal: { victoires[3], gratitude[3], moi, fun, demain, savedAt } } },
+         + humeur: { niveau 1–10|null, emotions[ids], aspects[ids], sommeil 0–5, energie 0–5, savedAt } (0 = non renseigné)
      drafts: { 'AAAA-MM-JJ': { …même forme que journal, en cours de saisie } },
+     moodDrafts: { 'AAAA-MM-JJ': { …même forme que humeur, en cours de saisie } },
      lastExport, schemaVersion } */
 window.App = window.App || {};
 (() => {
@@ -20,11 +22,22 @@ window.App = window.App || {};
     return o;
   };
 
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const note = (v, max) => (Number.isInteger(v) && v >= 1 && v <= max ? v : 0);
+  /* Une humeur propre. Garde les champs inconnus. */
+  const humeur = (h) => {
+    const o = h && typeof h === 'object' ? Object.assign({}, h) : {};
+    o.niveau = note(o.niveau, 10) || null;
+    o.emotions = ids(o.emotions); o.aspects = ids(o.aspects);
+    o.sommeil = note(o.sommeil, 5); o.energie = note(o.energie, 5);
+    return o;
+  };
+
   App.db = {
     KEY: 'en-soi_data',
     SCHEMA: 1,
     data: null,
-    journal,
+    journal, humeur,
     /* Nettoie / convertit des données lues (anciennes versions, import). Garde tout ce qu'elle ne connaît pas. */
     normalize(raw) {
       const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.assign({}, raw) : {};
@@ -41,11 +54,15 @@ window.App = window.App || {};
         if (!ISO.test(k) || !d.days[k] || typeof d.days[k] !== 'object') continue;
         days[k] = Object.assign({}, d.days[k]);
         if (days[k].journal) days[k].journal = journal(days[k].journal);
+        if (days[k].humeur) days[k].humeur = humeur(days[k].humeur);
       }
       d.days = days;
       const drafts = {};
       if (d.drafts && typeof d.drafts === 'object') for (const k of Object.keys(d.drafts)) if (ISO.test(k)) drafts[k] = journal(d.drafts[k]);
       d.drafts = drafts;
+      const md = {};
+      if (d.moodDrafts && typeof d.moodDrafts === 'object') for (const k of Object.keys(d.moodDrafts)) if (ISO.test(k)) md[k] = humeur(d.moodDrafts[k]);
+      d.moodDrafts = md;
       d.lastExport = typeof d.lastExport === 'number' ? d.lastExport : 0;
       d.schemaVersion = App.db.SCHEMA;
       return d;
@@ -69,6 +86,16 @@ window.App = window.App || {};
       d.journal = Object.assign(journal(j), { savedAt: Date.now() });
       delete this.data.drafts[iso];
       this.save();
+    },
+    /* Enregistre l'humeur d'un jour (niveau obligatoire) et efface son brouillon. */
+    saveHumeur(iso, h) {
+      h = humeur(h);
+      if (!h.niveau) return false;
+      const d = this.data.days[iso] = Object.assign({}, this.data.days[iso]);
+      d.humeur = Object.assign(h, { savedAt: Date.now() });
+      delete this.data.moodDrafts[iso];
+      this.save();
+      return true;
     },
     /* Une saisie compte si au moins un champ est rempli. */
     filled(j) { j = journal(j); return [...j.victoires, ...j.gratitude, j.moi, j.fun, j.demain].some((v) => v.trim()); },

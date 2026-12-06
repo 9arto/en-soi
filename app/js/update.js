@@ -6,7 +6,7 @@ window.App = window.App || {};
 App.update = {
   reg: null,
   /* À adapter : renvoyer true si une activité est en cours (séance, saisie…) pour rassurer dans le bandeau. */
-  busy() { return !!document.querySelector('#journalForm'); },
+  busy() { return !!document.querySelector('#journalForm, [data-act="humeur.save"]'); },
   init() {
     if (!('serviceWorker' in navigator)) return;
     const sw = navigator.serviceWorker;
