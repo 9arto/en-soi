@@ -49,3 +49,4 @@
 - Fait : arrivée sur un écran en cascade, rebond de l'onglet, boutons qui s'enfoncent, « pop » des choix, puces du journal qui s'allument, paillettes + affirmation mot à mot après « Garder ma journée », reflet qui tourne sur les grandes sphères, jauge qui change de couleur en douceur, halo de la carte qui respire, calendrier en vague, courbe qui se dessine, barres qui se remplissent, moyenne qui compte.
 - Testé : 7 suites Node OK ; WebKit : parcours lots 3 à 6 sans régression, audit 0 problème (clair/sombre, 390/375, 3 ambiances) ; test animations (entrée seulement au changement d'écran, jauge mise à jour sur place, état final visible) avec et sans « Réduire les animations ».
 - Pas testé : fluidité réelle sur l'iPhone (batterie, saccades).
+- Publié le 07/12/2026 : action verte, sw.js en ligne = v0.8.0, site en ligne ouvert sans erreur.
