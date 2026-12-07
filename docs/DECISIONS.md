@@ -27,3 +27,5 @@
 - **07/12/2026 — Plan lots 7-8 validé** : lot 7 = affirmations favorites, affirmations personnelles, lettre à soi-même ; lot 8 = « Mon année » (bouton Mois | Année dans l'onglet Mois, toucher une ligne = ouvrir le mois), lettre du mois (Journal du 1er au 7, puis relisible dans Mois ; pas de lettre sous 5 jours notés ; ton chaleureux et factuel), recherche (loupe dans Mois).
 - **07/12/2026 — Affirmations personnelles** : un jour sur trois si au moins une existe, sinon celles de l'appli.
 - **07/12/2026 — Lettre à soi-même vraiment scellée** (1, 3, 6 mois ou 1 an) : pas d'ouverture anticipée, suppression possible. Elle reste lisible dans le fichier de sauvegarde (dit dans l'appli).
+- **07/12/2026 — Lettre du mois sans filtre** : elle dit les faits, y compris une émotion désagréable si c'est la plus fréquente (choix « chaleureux et factuel ») ; les sujets ajoutés par la personne gardent leur écriture (prénoms).
+- **07/12/2026 — « Mon année » en mosaïque** (choix de Jérémy parmi Mosaïque / Tapis / Semaines) : 12 petits calendriers en 3 colonnes, cases carrées un peu plus grandes et serrées, moyenne du mois à 1 décimale. Remplace la vue en lignes.

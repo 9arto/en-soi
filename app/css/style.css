@@ -89,7 +89,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 button:disabled { opacity: .5; }
 
 /* Champs : 16 px minimum, sinon l'iPhone zoome. */
-input[type=text], textarea, select {
+input[type=text], input[type=search], textarea, select {
   width: 100%; font-size: 16px; line-height: 1.3; font-family: inherit; color: var(--text); background: var(--chip);
   border: 1px solid var(--chip-line); border-radius: 14px; padding: 12px; min-height: 48px; }
 ::placeholder { color: var(--ph); opacity: 1; }
@@ -481,3 +481,44 @@ p.mot-t { font-family: var(--serif); font-style: italic; font-size: 17px; }
 .lettre-arr { text-align: center; }
 .card.lettre { font-family: var(--serif); font-size: 18px; line-height: 1.55; white-space: normal; margin-top: 10px; }
 .mot-b .aff-fav { position: static; }
+
+/* ---------- Lot 8 : Mon année, lettre du mois, recherche (07/12/2026) ---------- */
+.vue-seg { margin: 4px 0 12px; }
+.an { padding: 12px 10px; }
+.mos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; }
+.an-l { display: block; align-self: start; width: 100%; padding: 0; border: 0; background: none; color: var(--text); border-radius: 10px; text-align: left; font: inherit; }
+.an-l.futur { opacity: 1; }
+.mos-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; line-height: 1.2; font-weight: 600; color: var(--text-2); margin: 0 1px 3px; }
+.mos-h b { color: var(--text); font-variant-numeric: tabular-nums; }
+.mos-m { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.5px; }
+.t { display: block; aspect-ratio: 1; border-radius: 3.5px; background: var(--chip); }
+.t.v { background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .5) 0 18%, transparent 60%), var(--c); }
+.t.f { background: transparent; box-shadow: inset 0 0 0 1px var(--chip-line); }
+.t.x { background: transparent; }
+.legende { display: flex; gap: 3px; align-items: center; justify-content: center; margin-top: 14px; font-size: 12px; color: var(--text-2); }
+.legende .t { width: 12px; }
+.legende span { margin: 0 4px; }
+#main.enter .an-l { animation: monte .45s cubic-bezier(.2, .8, .2, 1) both; }
+#main.enter .an-l:nth-child(1) { animation-delay: 155ms; }
+#main.enter .an-l:nth-child(2) { animation-delay: 190ms; }
+#main.enter .an-l:nth-child(3) { animation-delay: 225ms; }
+#main.enter .an-l:nth-child(4) { animation-delay: 260ms; }
+#main.enter .an-l:nth-child(5) { animation-delay: 295ms; }
+#main.enter .an-l:nth-child(6) { animation-delay: 330ms; }
+#main.enter .an-l:nth-child(7) { animation-delay: 365ms; }
+#main.enter .an-l:nth-child(8) { animation-delay: 400ms; }
+#main.enter .an-l:nth-child(9) { animation-delay: 435ms; }
+#main.enter .an-l:nth-child(10) { animation-delay: 470ms; }
+#main.enter .an-l:nth-child(11) { animation-delay: 505ms; }
+#main.enter .an-l:nth-child(12) { animation-delay: 540ms; }
+.card.lettre p { margin: 0 0 12px; }
+.card.lettre p:last-child { margin-bottom: 0; }
+.lm-vic { padding: 12px 14px; border-radius: 14px; background: var(--chip); font-style: italic; }
+.lm-vic .kicker { display: block; margin-bottom: 4px; font-style: normal; font: 600 12px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: .12em; }
+.ch-res { margin-top: 12px; }
+.ch-r { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: inherit; }
+.ch-d { font-size: 13px; font-weight: 600; color: var(--accent-text); }
+.ch-d::first-letter { text-transform: uppercase; }
+.ch-t { font-size: 15px; line-height: 1.4; }
+.ch-t mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+input[type=search] { -webkit-appearance: none; appearance: none; }
