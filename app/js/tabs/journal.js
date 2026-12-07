@@ -38,7 +38,7 @@ App.tabs = App.tabs || {};
       const j = App.db.journal(App.db.data.drafts[day] || entry || {});
       h += '<form id="journalForm" autocomplete="off">' + Q.map((q, qi) => '<div class="jq"><h2 class="h2" id="q' + qi + '">' + esc(t(q.q)) + '</h2>'
         + Array.from({ length: q.n }, (_, i) => '<div class="bul"><span class="dot" aria-hidden="true"></span><input type="text" enterkeyhint="next" aria-labelledby="q' + qi + '"'
-          + ' data-f="' + q.k + (q.n > 1 ? '.' + i : '') + '" value="' + esc(val(j, q.k, i)) + '"' + (i === 0 ? ' placeholder="Écrire…"' : '') + '></div>').join('')
+          + ' data-f="' + q.k + (q.n > 1 ? '.' + i : '') + '" value="' + esc(val(j, q.k, i)) + '"' + ' placeholder="' + (i === 0 ? 'Écrire…' : ' ') + '"></div>').join('')
         + '</div>').join('') + '</form>'
         + '<button type="button" class="btn-primary btn-block journal-save" data-act="journal.save">' + App.icon('check') + 'Garder ma journée</button>'
         + (this.editing ? '<button type="button" class="btn-link btn-block mt-8" data-act="journal.cancel">Annuler</button>' : '');
@@ -54,8 +54,11 @@ App.tabs = App.tabs || {};
       };
       const hu = App.db.day(day) && App.db.day(day).humeur, nv = hu && hu.niveau;
       const orb = nv ? '<button type="button" class="sph-link" aria-label="Voir mon humeur" data-act="go" data-arg="humeur"><span class="sph s30 lv-' + nv + '"></span></button>' : '';
-      return '<section class="card aff mt-14' + anim + '"><div class="kicker">' + (day === App.ui.today() ? 'Affirmation du jour' : 'Affirmation de ce jour') + '</div>'
-        + '<p class="aff-txt">« ' + esc(t(App.affirmations.forDay(day, this.douce(day)))) + ' »</p></section>'
+      // Journée tout juste gardée : paillettes nacrées, puis l'affirmation s'écrit mot à mot.
+      const aff = esc(t(App.affirmations.forDay(day, this.douce(day))));
+      return '<section class="card aff mt-14' + anim + '">' + (anim ? '<div class="paillettes" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>' : '')
+        + '<div class="kicker">' + (day === App.ui.today() ? 'Affirmation du jour' : 'Affirmation de ce jour') + '</div>'
+        + '<p class="aff-txt' + (anim ? ' ecrit' : '') + '">« ' + (anim ? aff.split(' ').map((w) => '<span class="w">' + w + '</span>').join(' ') : aff) + ' »</p></section>'
         + '<section class="card' + anim + (anim ? ' reveal-2' : '') + '"><div class="memo-head"><h2 class="h2">Mon mémo</h2>' + orb + '</div>'
         + Q.map(sec).join('')
         + '<p class="muted center mt-14">' + esc(App.voix.phrase('saved', day)) + '</p>'

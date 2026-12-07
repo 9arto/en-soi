@@ -100,9 +100,20 @@ App.tabs = App.tabs || {};
     store();
     // Bascule directe (pas de redessin : l'écran ne saute pas).
     el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', String(i < 0));
+    if (i < 0) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   };
   App.actions['humeur.note'] = (arg) => { const [k, n] = arg.split(':'), m = App.tabs.humeur.draft(); m[k] = m[k] === +n ? 0 : +n; store(); App.render(); };
-  App.actions['humeur.niveau'] = (n) => { App.tabs.humeur.draft().niveau = +n; store(); App.render(); };
+  /* Changer de niveau : mise à jour sur place, pour que la sphère passe en douceur d'une couleur à l'autre. */
+  App.actions['humeur.niveau'] = (n) => {
+    n = +n; App.tabs.humeur.draft().niveau = n; store();
+    const info = document.querySelector('.gauge-info'), N = App.HUMEUR.NIVEAUX;
+    if (!info) { App.render(); return; }
+    document.querySelectorAll('.gauge .g').forEach((b) => { const on = +b.dataset.arg === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const s = info.querySelector('.sph'); s.className = 'sph lv-' + n;
+    info.querySelector('.gauge-t').textContent = N[n][0];
+    info.querySelector('.muted').textContent = App.voix.t(N[n][1]);
+    const tx = info.querySelector('div:last-child'); tx.classList.remove('fondu'); void tx.offsetWidth; tx.classList.add('fondu');
+  };
   App.actions['humeur.save'] = () => App.tabs.humeur.save();
   /* Ajouter une émotion (dans sa famille) ou un sujet. */
   App.actions['humeur.ajout'] = (arg) => {

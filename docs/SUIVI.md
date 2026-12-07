@@ -44,3 +44,8 @@
 - Testé : 7 suites Node OK (nouvelle `tests/sante_test.js`) ; WebKit : guide, collage direct, collage à la main, mauvais texte refusé, carte, clair + sombre, audit 0 problème × 4 ; parcours des lots 3, 4, 5 relancés sans régression.
 - Pas testé : le Raccourci lui-même sur l'iPhone (intitulés, unité du sommeil), la bulle « Coller » d'iOS.
 - Publié le 06/12/2026 : action verte, sw.js en ligne = v0.7.0, site en ligne ouvert sans erreur (accueil guidé, Profil › Rappel et Santé).
+
+## 07/12/2026 — v0.8.0 : animations (niveau B), en local, pas publié
+- Fait : arrivée sur un écran en cascade, rebond de l'onglet, boutons qui s'enfoncent, « pop » des choix, puces du journal qui s'allument, paillettes + affirmation mot à mot après « Garder ma journée », reflet qui tourne sur les grandes sphères, jauge qui change de couleur en douceur, halo de la carte qui respire, calendrier en vague, courbe qui se dessine, barres qui se remplissent, moyenne qui compte.
+- Testé : 7 suites Node OK ; WebKit : parcours lots 3 à 6 sans régression, audit 0 problème (clair/sombre, 390/375, 3 ambiances) ; test animations (entrée seulement au changement d'écran, jauge mise à jour sur place, état final visible) avec et sans « Réduire les animations ».
+- Pas testé : fluidité réelle sur l'iPhone (batterie, saccades).

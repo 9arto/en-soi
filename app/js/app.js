@@ -1,19 +1,37 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.7.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.8.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois'];
 App.current = 'journal';
+/* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
+   (cocher un choix ne doit pas tout refaire bouger). Réglage iPhone « Réduire les animations » respecté (CSS + calme()). */
+App._entree = true;
+App.calme = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+App.entrer = function (main) {
+  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
+  clearTimeout(App._te); App._te = setTimeout(() => main.classList.remove('enter'), 1600);
+  // La moyenne du mois compte jusqu'à sa valeur.
+  const n = main.querySelector('.big-n[data-v]');
+  if (n && !App.calme()) {
+    const fin = +n.dataset.v, t0 = performance.now();
+    const pas = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); n.textContent = App.ui.fmtNum(fin * e, 1); if (k < 1 && n.isConnected) requestAnimationFrame(pas); };
+    n.textContent = '0'; requestAnimationFrame(pas);
+  }
+};
 App.render = function () {
+  const main = document.getElementById('main'), entree = App._entree;
+  App._entree = false;
   // Première ouverture : accueil guidé en plein écran, sans barre d'onglets.
   const onb = App.bienvenue && App.bienvenue.actif;
   document.body.classList.toggle('onb-on', !!onb);
-  if (onb) { document.getElementById('main').innerHTML = App.bienvenue.render(); document.getElementById('tabbar').innerHTML = ''; return; }
+  if (onb) { main.innerHTML = App.bienvenue.render(); document.getElementById('tabbar').innerHTML = ''; if (entree) App.entrer(main); return; }
   const t = App.tabs[App.current];
-  document.getElementById('main').innerHTML = t.render();
-  document.getElementById('tabbar').innerHTML = App.TABS.map((k) => '<button type="button" class="' + (k === App.current ? 'active' : '') + '"'
+  main.innerHTML = t.render();
+  if (entree) App.entrer(main);
+  document.getElementById('tabbar').innerHTML = App.TABS.map((k) => '<button type="button" class="' + (k === App.current ? 'active' + (entree ? ' bump' : '') : '') + '"'
     + (k === App.current ? ' aria-current="page"' : '') + ' data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + App.tabs[k].title + '</button>').join('');
 };
-App.go = function (tab) { App.current = tab; App.render(); window.scrollTo(0, 0); };
+App.go = function (tab) { App.current = tab; App._entree = true; App.render(); window.scrollTo(0, 0); };
 App.actions.go = (tab) => App.go(tab);
 
 /* Écrans et fenêtres passés à l'audit (outil app/_apercu/audit.js, non publié). Ajouter chaque nouvel écran ici. */

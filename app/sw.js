@@ -3,7 +3,7 @@
    et ajouter tout nouveau fichier à la liste FILES.
    Images (dossier img/) : cache IMG séparé, gardé d'une version à l'autre (une mise à jour ne
    retélécharge que le code). Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'en-soi-v0.7.0';
+const VERSION = 'en-soi-v0.8.0';
 const IMG = 'en-soi-img-v1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/theme.js',

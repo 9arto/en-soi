@@ -41,13 +41,13 @@ App.tabs = App.tabs || {};
       const pot = nPot ? '<section class="card pot-entree"><div><div class="kicker">Pot à bonheurs</div><p class="muted mt-8">' + nPot + (nPot > 1 ? ' petits bonheurs gardés' : ' petit bonheur gardé') + '</p></div>'
         + '<button type="button" class="btn-secondary" data-act="soin.pot">Piocher</button></section>' : '';
       if (!S.n) return h + pot + '<section class="card center"><p class="muted">' + esc(t('Notez {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
-      h += '<section class="card stat-moy"><div><div class="kicker">Humeur moyenne</div><div class="big">' + fmt1(S.moyenne) + '<span class="sur"> / 10</span></div>'
+      h += '<section class="card stat-moy"><div><div class="kicker">Humeur moyenne</div><div class="big"><span class="big-n" data-v="' + S.moyenne.toFixed(3) + '">' + fmt1(S.moyenne) + '</span><span class="sur"> / 10</span></div>'
         + '<div class="muted">' + S.n + (S.n > 1 ? ' jours notés' : ' jour noté') + ' ce mois-ci</div></div>'
         + '<span class="sph s56 lv-' + Math.round(S.moyenne) + '" aria-hidden="true"></span></section>';
       if (S.courbe.length >= 2) {
         const fin = estCeMois ? now.getDate() : nb, X = (d) => ((d - 1) / Math.max(1, fin - 1) * 292 + 4).toFixed(1), Y = (v) => (84 - (v - 1) / 9 * 76).toFixed(1);
         h += '<section class="card"><div class="kicker">Au fil du mois</div><svg class="courbe" viewBox="0 0 300 90" role="img" aria-label="Courbe de l\'humeur du mois">'
-          + '<polyline class="crb" points="' + S.courbe.map(([d, v]) => X(d) + ',' + Y(v)).join(' ') + '"/>'
+          + '<polyline class="crb" pathLength="1" points="' + S.courbe.map(([d, v]) => X(d) + ',' + Y(v)).join(' ') + '"/>'
           + S.courbe.map(([d, v]) => '<circle class="pt lv-' + v + '" cx="' + X(d) + '" cy="' + Y(v) + '" r="4"/>').join('') + '</svg>'
           + '<div class="courbe-ax muted"><span>1 ' + COURT[M] + '</span><span>' + (estCeMois ? 'aujourd\'hui' : nb + ' ' + COURT[M]) + '</span></div></section>';
       }
@@ -78,7 +78,7 @@ App.tabs = App.tabs || {};
   App.actions['mois.nav'] = (d) => {
     const m = App.tabs.mois, x = new Date(m.annee, m.mois + +d, 1), now = new Date();
     if (x > now) return;
-    m.annee = x.getFullYear(); m.mois = x.getMonth(); App.render();
+    m.annee = x.getFullYear(); m.mois = x.getMonth(); App._entree = true; App.render();
   };
   App.actions['mois.day'] = (iso) => {
     App.tabs.journal.date = iso === App.ui.today() ? null : iso;
