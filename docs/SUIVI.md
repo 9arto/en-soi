@@ -56,3 +56,4 @@
 - Données : `perso.affirmations`, `perso.favoris`, `lettres` ajoutés vides aux anciennes données ; suppression = marque « sup » ; restauration fusionne (plus récent gagne, lettre lue reste lue).
 - Testé : 8 suites Node (nouvelle `tests/mots_test.js` : anciennes données intactes, rotation, favorites, échappement, lettres scellées, fusion) ; WebKit clair + sombre (cœur, lettre, liste, persistance), audit 0 problème × 4 (écrans ajoutés à l'audit).
 - Parcours des lots 3 à 6 et des animations relancés : aucune régression, audits vides.
+- Publié le 07/12/2026 (1er envoi en échec côté GitHub « artifact introuvable », relancé : vert). sw.js en ligne = v0.9.0, site ouvert sans erreur.
