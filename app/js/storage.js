@@ -12,6 +12,7 @@
      bienfait: { 'AAAA-MM-JJ': { id, r 'oui'|'non' } }, exportSnooze (ajoutés v0.6.0),
      perso.affirmations [{ id 'a…', txt, maj, sup? }], perso.favoris [{ cle, maj, sup? }],
      lettres [{ id 'l…', txt, ecrit, ouvre 'AAAA-MM-JJ', lue, maj, sup? }] (ajoutés v0.9.0, voir js/mots.js),
+     lettresMois { 'AAAA-MM': date de lecture } (ajouté v0.10.0, voir js/recul.js),
      profile.onboarded, profile.ambiance rose|peche|lavande (ajoutés v0.5.0 / v0.6.0),
      lastExport, schemaVersion } */
 window.App = window.App || {};
@@ -86,6 +87,9 @@ window.App = window.App || {};
       ps.affirmations = obj(ps.affirmations).filter((x) => /^a[a-z0-9]+$/.test(x.id) && (x.sup || str(x.txt).trim())).map((x) => Object.assign({}, x, { maj: num(x.maj) }));
       ps.favoris = obj(ps.favoris).filter((x) => str(x.cle)).map((x) => Object.assign({}, x, { maj: num(x.maj) }));
       d.perso = ps;
+      const lm = {};
+      if (d.lettresMois && typeof d.lettresMois === 'object') for (const k of Object.keys(d.lettresMois)) if (/^\d{4}-\d{2}$/.test(k)) lm[k] = num(d.lettresMois[k]);
+      d.lettresMois = lm;
       d.lettres = obj(d.lettres).filter((x) => /^l[a-z0-9]+$/.test(x.id) && ISO.test(x.ouvre) && (x.sup || str(x.txt).trim()))
         .map((x) => Object.assign({}, x, { ecrit: num(x.ecrit), lue: num(x.lue), maj: num(x.maj) }));
       const bf = {};
@@ -148,6 +152,7 @@ window.App = window.App || {};
         if (i < 0) A.push(x);
         else { const lue = Math.max(A[i].lue || 0, x.lue || 0); if (x.maj > A[i].maj) A[i] = x; if (lue) A[i].lue = lue; }
       });
+      for (const k of Object.keys(inc.lettresMois)) d.lettresMois[k] = Math.max(d.lettresMois[k] || 0, inc.lettresMois[k]);
       mele(d.perso.affirmations, inc.perso.affirmations, 'id'); mele(d.perso.favoris, inc.perso.favoris, 'cle'); mele(d.lettres, inc.lettres, 'id');
       this.save();
       return n;

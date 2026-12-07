@@ -24,7 +24,7 @@ App.tabs = App.tabs || {};
       const entry = App.db.day(day) && App.db.day(day).journal;
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
         + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div>';
-      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + App.soin.bienfaitCard(day);
+      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + App.recul.lettreCarte(day) + App.soin.bienfaitCard(day);
       else h += '<h1 class="hello">' + esc(entry ? 'Ce jour-là' : day === yesterday() ? 'Rattraper hier' : 'Rattraper ce jour') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
 
       if (entry && !this.editing) return h + this.memo(day, entry);

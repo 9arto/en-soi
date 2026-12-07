@@ -11,15 +11,20 @@ App.tabs = App.tabs || {};
 
   App.tabs.mois = {
     title: 'Mois', icon: 'calendar',
-    annee: null, mois: null,
+    annee: null, mois: null, vue: 'mois', an: null,
     render() {
       const esc = App.ui.esc, t = (s) => App.voix.t(s), now = new Date();
       if (this.annee == null) { this.annee = now.getFullYear(); this.mois = now.getMonth(); }
+      if (this.an == null) this.an = now.getFullYear();
       const A = this.annee, M = this.mois, days = App.db.data.days, today = App.ui.today();
-      const estCeMois = A === now.getFullYear() && M === now.getMonth();
-      let h = '<div class="screen-head"><div class="kicker">Mon mois</div>'
-        + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div>'
-        + '<div class="month-nav"><button type="button" class="btn-round" aria-label="Mois précédent" data-act="mois.nav" data-arg="-1">' + App.icon('chevron-left') + '</button>'
+      const estCeMois = A === now.getFullYear() && M === now.getMonth(), vueAn = this.vue === 'annee';
+      let h = '<div class="screen-head"><div class="kicker">' + (vueAn ? 'Mon année' : 'Mon mois') + '</div><div class="head-btns">'
+        + '<button type="button" class="btn-round" aria-label="Chercher dans mon journal" data-act="recul.chercher">' + App.icon('search') + '</button>'
+        + '<button type="button" class="btn-round" aria-label="Profil" data-act="profil.open">' + App.icon('user') + '</button></div></div>'
+        + '<div class="segmented vue-seg" role="group" aria-label="Vue">' + [['mois', 'Mois'], ['annee', 'Année']].map(([k, l]) => '<button type="button" class="' + (this.vue === k ? 'active' : '')
+          + '" aria-pressed="' + (this.vue === k) + '" data-act="mois.vue" data-arg="' + k + '">' + l + '</button>').join('') + '</div>';
+      if (vueAn) return h + App.recul.vueAnnee(this.an);
+      h += '<div class="month-nav"><button type="button" class="btn-round" aria-label="Mois précédent" data-act="mois.nav" data-arg="-1">' + App.icon('chevron-left') + '</button>'
         + '<h1 class="month-t">' + MOIS[M] + ' ' + A + '</h1>'
         + '<button type="button" class="btn-round" aria-label="Mois suivant" data-act="mois.nav" data-arg="1"' + (estCeMois ? ' disabled' : '') + '>' + App.icon('chevron-right') + '</button></div>';
 
@@ -43,7 +48,7 @@ App.tabs = App.tabs || {};
       if (!S.n) return h + pot + '<section class="card center"><p class="muted">' + esc(t('Notez {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
       h += '<section class="card stat-moy"><div><div class="kicker">Humeur moyenne</div><div class="big"><span class="big-n" data-v="' + S.moyenne.toFixed(3) + '">' + fmt1(S.moyenne) + '</span><span class="sur"> / 10</span></div>'
         + '<div class="muted">' + S.n + (S.n > 1 ? ' jours notés' : ' jour noté') + ' ce mois-ci</div></div>'
-        + '<span class="sph s56 lv-' + Math.round(S.moyenne) + '" aria-hidden="true"></span></section>';
+        + '<span class="sph s56 lv-' + Math.round(S.moyenne) + '" aria-hidden="true"></span></section>' + App.recul.lettreLien(A, M);
       if (S.courbe.length >= 2) {
         const fin = estCeMois ? now.getDate() : nb, X = (d) => ((d - 1) / Math.max(1, fin - 1) * 292 + 4).toFixed(1), Y = (v) => (84 - (v - 1) / 9 * 76).toFixed(1);
         h += '<section class="card"><div class="kicker">Au fil du mois</div><svg class="courbe" viewBox="0 0 300 90" role="img" aria-label="Courbe de l\'humeur du mois">'
@@ -78,7 +83,7 @@ App.tabs = App.tabs || {};
   App.actions['mois.nav'] = (d) => {
     const m = App.tabs.mois, x = new Date(m.annee, m.mois + +d, 1), now = new Date();
     if (x > now) return;
-    m.annee = x.getFullYear(); m.mois = x.getMonth(); App._entree = true; App.render();
+    m.annee = x.getFullYear(); m.mois = x.getMonth(); m.an = m.annee; App._entree = true; App.render();
   };
   App.actions['mois.day'] = (iso) => {
     App.tabs.journal.date = iso === App.ui.today() ? null : iso;
