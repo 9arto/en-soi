@@ -1,6 +1,6 @@
 // Tests du lot 1 : voix (tu/vous, accords, ton), accueil, affirmations, journal. Lancer : node tests/journal_test.js
 const path = require('path');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/tabs/journal.js', 'js/stats.js', 'js/tabs/soin.js', 'js/sante.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/tabs/journal.js', 'js/stats.js', 'js/tabs/soin.js', 'js/sante.js', 'js/mots.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const P = (o) => Object.assign({ name: '', accord: 'f', adresse: 'vous', ton: 'chaleureux', anniv: '', ville: null }, o);

@@ -10,6 +10,8 @@
      moodDrafts: { 'AAAA-MM-JJ': { …même forme que humeur, en cours de saisie } },
      perso: { emotions: [{ id 'p…', label, famille }], aspects: [{ id 'p…', label }], masques: [ids] }  (ajouté v0.6.0),
      bienfait: { 'AAAA-MM-JJ': { id, r 'oui'|'non' } }, exportSnooze (ajoutés v0.6.0),
+     perso.affirmations [{ id 'a…', txt, maj, sup? }], perso.favoris [{ cle, maj, sup? }],
+     lettres [{ id 'l…', txt, ecrit, ouvre 'AAAA-MM-JJ', lue, maj, sup? }] (ajoutés v0.9.0, voir js/mots.js),
      profile.onboarded, profile.ambiance rose|peche|lavande (ajoutés v0.5.0 / v0.6.0),
      lastExport, schemaVersion } */
 window.App = window.App || {};
@@ -78,7 +80,14 @@ window.App = window.App || {};
       ps.emotions = (Array.isArray(ps.emotions) ? ps.emotions : []).filter((x) => item(x) && ['agreable', 'desagreable', 'neutre'].includes(x.famille));
       ps.aspects = (Array.isArray(ps.aspects) ? ps.aspects : []).filter(item);
       ps.masques = ids(ps.masques);
+      // Lot 7 : une suppression est gardée comme marque « sup » (pour qu'une restauration ne la fasse pas revenir).
+      const num = (v) => (typeof v === 'number' && v >= 0 ? v : 0);
+      const obj = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+      ps.affirmations = obj(ps.affirmations).filter((x) => /^a[a-z0-9]+$/.test(x.id) && (x.sup || str(x.txt).trim())).map((x) => Object.assign({}, x, { maj: num(x.maj) }));
+      ps.favoris = obj(ps.favoris).filter((x) => str(x.cle)).map((x) => Object.assign({}, x, { maj: num(x.maj) }));
       d.perso = ps;
+      d.lettres = obj(d.lettres).filter((x) => /^l[a-z0-9]+$/.test(x.id) && ISO.test(x.ouvre) && (x.sup || str(x.txt).trim()))
+        .map((x) => Object.assign({}, x, { ecrit: num(x.ecrit), lue: num(x.lue), maj: num(x.maj) }));
       const bf = {};
       if (d.bienfait && typeof d.bienfait === 'object') for (const k of Object.keys(d.bienfait)) if (ISO.test(k) && d.bienfait[k] && typeof d.bienfait[k] === 'object') bf[k] = d.bienfait[k];
       d.bienfait = bf;
@@ -133,6 +142,13 @@ window.App = window.App || {};
       }
       if (!d.profile.name && inc.profile.name) d.profile = Object.assign({}, inc.profile, { onboarded: true });
       for (const f of ['emotions', 'aspects']) inc.perso[f].forEach((x) => { if (!d.perso[f].some((y) => y.id === x.id)) d.perso[f].push(x); });
+      // Affirmations, favorites, lettres : par identifiant, la plus récente (maj) gagne ; une lettre lue d'un côté reste lue.
+      const mele = (A, B, cle) => B.forEach((x) => {
+        const i = A.findIndex((y) => y[cle] === x[cle]);
+        if (i < 0) A.push(x);
+        else { const lue = Math.max(A[i].lue || 0, x.lue || 0); if (x.maj > A[i].maj) A[i] = x; if (lue) A[i].lue = lue; }
+      });
+      mele(d.perso.affirmations, inc.perso.affirmations, 'id'); mele(d.perso.favoris, inc.perso.favoris, 'cle'); mele(d.lettres, inc.lettres, 'id');
       this.save();
       return n;
     },

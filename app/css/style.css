@@ -465,3 +465,19 @@ textarea { min-height: 64px; resize: vertical; }
 /* 13. Barres qui se remplissent */
 #main.enter .m-fg, #main.enter .emo-bar rect { transform-box: fill-box; transform-origin: left center; animation: barre .9s .35s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes barre { from { transform: scaleX(0); } to { transform: none; } }
+
+/* ---------- Lot 7 : favorites, mes affirmations, lettres (07/12/2026) ---------- */
+.aff-fav { position: absolute; top: 6px; right: 6px; background: none; border: 0; padding: 0; -webkit-appearance: none; appearance: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--text-2); transition: transform .14s ease, color .2s; }
+.aff-fav .ico { width: 20px; height: 20px; }
+.aff-fav.on { color: var(--accent); }
+.aff-fav.on .ico { fill: currentColor; }
+.aff-fav:active { transform: scale(.9); }
+.aff-fav.pop { animation: pop .34s cubic-bezier(.3, 1.6, .5, 1); }
+.mot-l { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mot-l:last-of-type { border-bottom: 0; }
+.mot-t { flex: 1; margin: 0; }
+p.mot-t { font-family: var(--serif); font-style: italic; font-size: 17px; }
+.mot-b { display: flex; gap: 6px; flex: none; }
+.lettre-arr { text-align: center; }
+.card.lettre { font-family: var(--serif); font-size: 18px; line-height: 1.55; white-space: normal; margin-top: 10px; }
+.mot-b .aff-fav { position: static; }
