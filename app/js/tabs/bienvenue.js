@@ -41,13 +41,13 @@ window.App = window.App || {};
     lireNom() { const el = document.getElementById('onbName'); if (el) { App.db.data.profile.name = el.value.trim().slice(0, 40); App.db.save(); } }
   };
 
-  const go = (n) => { const b = App.bienvenue; b.lireNom(); b.etape = Math.max(0, Math.min(N, n)); App.render(); window.scrollTo(0, 0); };
+  const go = (n) => { const b = App.bienvenue; b.lireNom(); b.etape = Math.max(0, Math.min(N, n)); App._entree = true; App.render(); window.scrollTo(0, 0); };
   App.actions['bienvenue.suite'] = () => go(App.bienvenue.etape + 1);
   App.actions['bienvenue.retour'] = () => go(App.bienvenue.etape - 1);
   App.actions['bienvenue.set'] = (arg) => { const [k, v] = arg.split(':'); App.db.data.profile[k] = v; App.db.save(); App.render(); };
   App.actions['bienvenue.fin'] = () => {
     const b = App.bienvenue; App.db.data.profile.onboarded = true; App.db.save();
-    b.actif = false; App.current = 'journal'; App.render(); window.scrollTo(0, 0);
+    b.actif = false; App.current = 'journal'; App._entree = true; App.render(); window.scrollTo(0, 0);
   };
   if (typeof document !== 'undefined') document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target && e.target.id === 'onbName') { e.preventDefault(); App.actions['bienvenue.suite'](); }

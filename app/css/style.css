@@ -126,7 +126,7 @@ label { display: block; font-size: 14px; color: var(--text-2); margin: 12px 0 6p
 /* Sphère lumineuse (dessin original) — couleur = niveau d'humeur, via la classe lv-1 … lv-10 */
 .sph { --c: #F5B4C4; --s: 40px; width: var(--s); height: var(--s); border-radius: 50%; position: relative; flex: none;
   background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .95) 0 9%, transparent 26%),
+    radial-gradient(circle at var(--hx, 34%) var(--hy, 28%), rgba(255, 255, 255, .95) 0 9%, transparent 26%),
     radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 55%, white) 0 30%, var(--c) 62%, color-mix(in srgb, var(--c) 82%, #6a3550) 100%);
   box-shadow: 0 0 calc(var(--s) * .35) color-mix(in srgb, var(--c) 70%, transparent); }
 .sph::after { content: ''; position: absolute; inset: calc(var(--s) * -.12); border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); opacity: .7; }
@@ -205,7 +205,7 @@ label { display: block; font-size: 14px; color: var(--text-2); margin: 12px 0 6p
 .btn-secondary::after, .segmented button::after, .chip::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* Profil */
 .pair { display: flex; gap: 10px; align-items: center; }
@@ -319,3 +319,149 @@ a.btn-primary { text-decoration: none; }
 .guide li { margin: 0 0 10px; line-height: 1.45; font-size: 16px; }
 .guide code, .sheet-sec code { font: 15px ui-monospace, Menlo, monospace; background: var(--chip); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
 textarea { min-height: 64px; resize: vertical; }
+
+
+/* ---------- Animations (niveau B, 06/12/2026) ----------
+   Seulement transform / opacity (fluide sur iPhone). Tout s'arrête avec « Réduire les animations » (règle reduce plus haut).
+   Aucun élément n'est invisible SANS animation : l'état final = l'état normal. */
+@property --c { syntax: '<color>'; inherits: true; initial-value: #F5B4C4; }
+@property --hx { syntax: '<percentage>'; inherits: false; initial-value: 34%; }
+@property --hy { syntax: '<percentage>'; inherits: false; initial-value: 28%; }
+@keyframes monte { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+/* 1–2. Arrivée sur un écran : les blocs montent en cascade */
+#main.enter > * { animation: monte .5s cubic-bezier(.2, .8, .2, 1) both; }
+#main.enter > :nth-child(2) { animation-delay: 45ms; }
+#main.enter > :nth-child(3) { animation-delay: 90ms; }
+#main.enter > :nth-child(4) { animation-delay: 135ms; }
+#main.enter > :nth-child(5) { animation-delay: 180ms; }
+#main.enter > :nth-child(6) { animation-delay: 225ms; }
+#main.enter > :nth-child(7) { animation-delay: 270ms; }
+#main.enter > :nth-child(8) { animation-delay: 315ms; }
+#main.enter > :nth-child(9) { animation-delay: 360ms; }
+#main.enter > :nth-child(10) { animation-delay: 405ms; }
+#main.enter > :nth-child(11) { animation-delay: 450ms; }
+#main.enter > :nth-child(n+12) { animation-delay: 500ms; }
+/* 3. Retour au toucher */
+.btn-primary, .btn-secondary, .btn-round, .btn-link, .chip, .g, .scale5 button, .segmented button, .amb button, .tabbar button, .cal-d, .sph-link { transition: transform .14s ease, background-color .2s, box-shadow .2s; }
+.btn-primary:active, .btn-secondary:active, .btn-round:active, .btn-link:active, .chip:active, .g:active, .scale5 button:active, .segmented button:active, .amb button:active, .tabbar button:active, .cal-d:active, .sph-link:active { transform: scale(.95); }
+.chip.pop { animation: pop .34s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+/* 4. Onglet choisi : petit rebond de l'icône */
+.tabbar button.bump .ico { animation: rebond .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes rebond { 0% { transform: scale(.7) translateY(3px); } 100% { transform: none; } }
+/* 6. Puces du journal qui s'allument quand la ligne est remplie */
+.bul .dot { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .35s; }
+.bul:has(input:not(:placeholder-shown)) .dot { transform: scale(1.7); box-shadow: 0 0 8px var(--accent); }
+/* 7. Journée gardée : paillettes nacrées + affirmation mot à mot */
+.aff { position: relative; }
+.paillettes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.paillettes i { position: absolute; bottom: 12%; width: 7px; height: 7px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #FFFFFF 0 30%, var(--accent) 70%); box-shadow: 0 0 8px var(--accent); animation: paillette 1.4s ease-out both; }
+@keyframes paillette { 0% { opacity: 0; transform: translateY(0) scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90px) scale(1); } }
+.paillettes i:nth-child(1) { left: 43%; animation-delay: 83ms; }
+.paillettes i:nth-child(2) { left: 80%; animation-delay: 166ms; }
+.paillettes i:nth-child(3) { left: 29%; animation-delay: 249ms; }
+.paillettes i:nth-child(4) { left: 66%; animation-delay: 332ms; }
+.paillettes i:nth-child(5) { left: 15%; animation-delay: 415ms; }
+.paillettes i:nth-child(6) { left: 52%; animation-delay: 498ms; }
+.paillettes i:nth-child(7) { left: 89%; animation-delay: 81ms; }
+.paillettes i:nth-child(8) { left: 38%; animation-delay: 164ms; }
+.paillettes i:nth-child(9) { left: 75%; animation-delay: 247ms; }
+.paillettes i:nth-child(10) { left: 24%; animation-delay: 330ms; }
+.paillettes i:nth-child(11) { left: 61%; animation-delay: 413ms; }
+.paillettes i:nth-child(12) { left: 10%; animation-delay: 496ms; }
+.paillettes i:nth-child(3n) { width: 5px; height: 5px; } .paillettes i:nth-child(4n) { width: 9px; height: 9px; }
+.aff-txt.ecrit .w { display: inline-block; animation: mot .5s ease-out both; }
+@keyframes mot { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.aff-txt.ecrit .w:nth-child(1) { animation-delay: 520ms; }
+.aff-txt.ecrit .w:nth-child(2) { animation-delay: 590ms; }
+.aff-txt.ecrit .w:nth-child(3) { animation-delay: 660ms; }
+.aff-txt.ecrit .w:nth-child(4) { animation-delay: 730ms; }
+.aff-txt.ecrit .w:nth-child(5) { animation-delay: 800ms; }
+.aff-txt.ecrit .w:nth-child(6) { animation-delay: 870ms; }
+.aff-txt.ecrit .w:nth-child(7) { animation-delay: 940ms; }
+.aff-txt.ecrit .w:nth-child(8) { animation-delay: 1010ms; }
+.aff-txt.ecrit .w:nth-child(9) { animation-delay: 1080ms; }
+.aff-txt.ecrit .w:nth-child(10) { animation-delay: 1150ms; }
+.aff-txt.ecrit .w:nth-child(11) { animation-delay: 1220ms; }
+.aff-txt.ecrit .w:nth-child(12) { animation-delay: 1290ms; }
+.aff-txt.ecrit .w:nth-child(13) { animation-delay: 1360ms; }
+.aff-txt.ecrit .w:nth-child(14) { animation-delay: 1430ms; }
+.aff-txt.ecrit .w:nth-child(15) { animation-delay: 1500ms; }
+.aff-txt.ecrit .w:nth-child(16) { animation-delay: 1570ms; }
+.aff-txt.ecrit .w:nth-child(17) { animation-delay: 1640ms; }
+.aff-txt.ecrit .w:nth-child(18) { animation-delay: 1710ms; }
+.aff-txt.ecrit .w:nth-child(19) { animation-delay: 1780ms; }
+.aff-txt.ecrit .w:nth-child(20) { animation-delay: 1850ms; }
+.aff-txt.ecrit .w:nth-child(21) { animation-delay: 1920ms; }
+.aff-txt.ecrit .w:nth-child(22) { animation-delay: 1990ms; }
+.aff-txt.ecrit .w:nth-child(23) { animation-delay: 2060ms; }
+.aff-txt.ecrit .w:nth-child(24) { animation-delay: 2130ms; }
+.aff-txt.ecrit .w:nth-child(25) { animation-delay: 2200ms; }
+.aff-txt.ecrit .w:nth-child(26) { animation-delay: 2270ms; }
+.aff-txt.ecrit .w:nth-child(27) { animation-delay: 2340ms; }
+.aff-txt.ecrit .w:nth-child(28) { animation-delay: 2410ms; }
+.aff-txt.ecrit .w:nth-child(29) { animation-delay: 2480ms; }
+.aff-txt.ecrit .w:nth-child(30) { animation-delay: 2550ms; }
+.aff-txt.ecrit .w:nth-child(n+31) { animation-delay: 2.6s; }
+/* 8. Reflet nacré qui tourne doucement sur les grandes sphères */
+.sph { transition: --c .6s ease; }
+@keyframes reflet { 0%, 100% { --hx: 34%; --hy: 28%; } 33% { --hx: 43%; --hy: 23%; } 66% { --hx: 28%; --hy: 35%; } }
+.sph.s150, .sph.s96, .sph.s56, .gauge-info .sph, .onb-sph { animation: reflet 9s ease-in-out infinite; }
+.orb.lit .sph { animation: lit 1.1s cubic-bezier(.2, .8, .2, 1) both, reflet 9s 1.1s ease-in-out infinite; }
+.br-sph.br-on { animation: souffle 10s ease-in-out infinite, reflet 9s ease-in-out infinite; }
+/* 9. Jauge : texte du niveau qui se fond */
+.fondu { animation: apparait .45s ease both; }
+/* 10. Carte du jour : le halo respire */
+.spec .sph.s150::before { animation: halo 6s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.07); opacity: 1; } }
+/* 11. Mois : les sphères du calendrier apparaissent en vague */
+@keyframes bulle { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+#main.enter .cal .sph, #main.enter .cal .cal-empty { animation: bulle .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+#main.enter .cal > :nth-child(8) > :last-child { animation-delay: 150ms; }
+#main.enter .cal > :nth-child(9) > :last-child { animation-delay: 166ms; }
+#main.enter .cal > :nth-child(10) > :last-child { animation-delay: 182ms; }
+#main.enter .cal > :nth-child(11) > :last-child { animation-delay: 198ms; }
+#main.enter .cal > :nth-child(12) > :last-child { animation-delay: 214ms; }
+#main.enter .cal > :nth-child(13) > :last-child { animation-delay: 230ms; }
+#main.enter .cal > :nth-child(14) > :last-child { animation-delay: 246ms; }
+#main.enter .cal > :nth-child(15) > :last-child { animation-delay: 262ms; }
+#main.enter .cal > :nth-child(16) > :last-child { animation-delay: 278ms; }
+#main.enter .cal > :nth-child(17) > :last-child { animation-delay: 294ms; }
+#main.enter .cal > :nth-child(18) > :last-child { animation-delay: 310ms; }
+#main.enter .cal > :nth-child(19) > :last-child { animation-delay: 326ms; }
+#main.enter .cal > :nth-child(20) > :last-child { animation-delay: 342ms; }
+#main.enter .cal > :nth-child(21) > :last-child { animation-delay: 358ms; }
+#main.enter .cal > :nth-child(22) > :last-child { animation-delay: 374ms; }
+#main.enter .cal > :nth-child(23) > :last-child { animation-delay: 390ms; }
+#main.enter .cal > :nth-child(24) > :last-child { animation-delay: 406ms; }
+#main.enter .cal > :nth-child(25) > :last-child { animation-delay: 422ms; }
+#main.enter .cal > :nth-child(26) > :last-child { animation-delay: 438ms; }
+#main.enter .cal > :nth-child(27) > :last-child { animation-delay: 454ms; }
+#main.enter .cal > :nth-child(28) > :last-child { animation-delay: 470ms; }
+#main.enter .cal > :nth-child(29) > :last-child { animation-delay: 486ms; }
+#main.enter .cal > :nth-child(30) > :last-child { animation-delay: 502ms; }
+#main.enter .cal > :nth-child(31) > :last-child { animation-delay: 518ms; }
+#main.enter .cal > :nth-child(32) > :last-child { animation-delay: 534ms; }
+#main.enter .cal > :nth-child(33) > :last-child { animation-delay: 550ms; }
+#main.enter .cal > :nth-child(34) > :last-child { animation-delay: 566ms; }
+#main.enter .cal > :nth-child(35) > :last-child { animation-delay: 582ms; }
+#main.enter .cal > :nth-child(36) > :last-child { animation-delay: 598ms; }
+#main.enter .cal > :nth-child(37) > :last-child { animation-delay: 614ms; }
+#main.enter .cal > :nth-child(38) > :last-child { animation-delay: 630ms; }
+#main.enter .cal > :nth-child(39) > :last-child { animation-delay: 646ms; }
+#main.enter .cal > :nth-child(40) > :last-child { animation-delay: 662ms; }
+#main.enter .cal > :nth-child(41) > :last-child { animation-delay: 678ms; }
+#main.enter .cal > :nth-child(42) > :last-child { animation-delay: 694ms; }
+#main.enter .cal > :nth-child(43) > :last-child { animation-delay: 710ms; }
+#main.enter .cal > :nth-child(44) > :last-child { animation-delay: 726ms; }
+#main.enter .cal > :nth-child(45) > :last-child { animation-delay: 742ms; }
+#main.enter .cal { animation: none; }
+/* 12. Courbe qui se dessine, puis ses points */
+#main.enter .crb { stroke-dasharray: 1; animation: trace 1.1s .35s ease-out both; }
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+#main.enter .pt { animation: apparait .35s 1.2s both; }
+/* 13. Barres qui se remplissent */
+#main.enter .m-fg, #main.enter .emo-bar rect { transform-box: fill-box; transform-origin: left center; animation: barre .9s .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes barre { from { transform: scaleX(0); } to { transform: none; } }
