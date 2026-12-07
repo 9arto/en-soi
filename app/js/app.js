@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.8.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.9.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -50,6 +50,8 @@ window.AUDIT_SCREENS = [
   ['Coller depuis Santé', () => { App.ui.closeSheet(); App.db.data.profile.sante = true; App.tabs.humeur.editing = true; App.go('humeur'); App.actions['sante.coller'](); }],
   ['Respiration', () => { App.ui.closeSheet(); App.soin.respirer(); }],
   ['Pot à bonheurs', () => { App.ui.closeSheet(); App.actions['soin.pot'](); }],
+  ['Mes affirmations', () => { App.ui.closeSheet(); App.mots.liste(); }],
+  ['Lettres à moi-même', () => { App.ui.closeSheet(); App.mots.lettresSheet(); }],
   ['Accueil 1', () => { App.ui.closeSheet(); App.bienvenue.actif = true; App.bienvenue.etape = 0; App.render(); }],
   ['Accueil 2', () => { App.bienvenue.etape = 1; App.render(); }],
   ['Accueil 3', () => { App.bienvenue.etape = 2; App.render(); }],

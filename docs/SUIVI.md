@@ -50,3 +50,9 @@
 - Testé : 7 suites Node OK ; WebKit : parcours lots 3 à 6 sans régression, audit 0 problème (clair/sombre, 390/375, 3 ambiances) ; test animations (entrée seulement au changement d'écran, jauge mise à jour sur place, état final visible) avec et sans « Réduire les animations ».
 - Pas testé : fluidité réelle sur l'iPhone (batterie, saccades).
 - Publié le 07/12/2026 : action verte, sw.js en ligne = v0.8.0, site en ligne ouvert sans erreur.
+
+## 07/12/2026 — v0.9.0 : lot 7 (favorites, mes affirmations, lettres), en local, pas publié
+- Fait : `js/mots.js`. Cœur sur l'affirmation du mémo ; Profil › « Mes affirmations et lettres » (liste : écrire / modifier / supprimer ses affirmations, favorites) ; vos affirmations un jour sur trois (titre « Votre affirmation ») ; lettres à soi-même scellées 1 / 3 / 6 mois ou 1 an, carte « Une lettre de vous » dans le Journal le jour venu, relisibles ensuite.
+- Données : `perso.affirmations`, `perso.favoris`, `lettres` ajoutés vides aux anciennes données ; suppression = marque « sup » ; restauration fusionne (plus récent gagne, lettre lue reste lue).
+- Testé : 8 suites Node (nouvelle `tests/mots_test.js` : anciennes données intactes, rotation, favorites, échappement, lettres scellées, fusion) ; WebKit clair + sombre (cœur, lettre, liste, persistance), audit 0 problème × 4 (écrans ajoutés à l'audit).
+- Parcours des lots 3 à 6 et des animations relancés : aucune régression, audits vides.
