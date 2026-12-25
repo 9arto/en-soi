@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   const okId=/^[0-9a-f]{64}$/.test(id);
   if(q.method==='GET'){if(!okId){r.writeHead(401);return r.end()}const d=base[id];r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify(c?(d&&d[c])||null:d||null))}
   if(!okId||!/^(jour|semaine|mois)$/.test(c||'')){r.writeHead(401);return r.end()}
-  if(q.method==='PUT'){const v=JSON.parse(b);if(typeof v!=='string'||v.length>=2e6){r.writeHead(401);return r.end()}(base[id]=base[id]||{})[c]=v}
+  if(q.method==='PUT'){const v=JSON.parse(b);if(typeof v!=='string'||v.length>=2e6||!/^ES[1-9][nz]\.[A-Za-z0-9+\/]{16}\.[A-Za-z0-9+\/=]+$/.test(v)){r.writeHead(401);return r.end()}(base[id]=base[id]||{})[c]=v}
   if(q.method==='DELETE'&&base[id]){delete base[id][c];if(!Object.keys(base[id]).length)delete base[id]}
   r.writeHead(204);r.end()});return}
  const f=path.join(R,u);if(!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}

@@ -63,7 +63,7 @@ window.App = window.App || {};
       const autres = l.length > 1 ? '<h3 class="rangees-t">Copie à reprendre</h3><div class="rangees">' + l.map((x, i) => '<button type="button" class="rangee nu-choix" aria-pressed="' + (i === this.choix) + '" data-act="nuage.choix" data-arg="' + i + '"><span class="rangee-l">' + esc(quand(x.le).replace(/^./, (m) => m.toUpperCase()))
         + '</span><span class="rangee-v">' + journees(x.n) + '</span>' + (i === this.choix ? App.icon('check') : '<span class="nu-vide"></span>') + '</button>').join('') + '</div>' : '';
       return '<div class="nu-carte">' + ligne('check', 'Journal trouvé', journees(c.n) + ', copie faite ' + quand(c.le), true) + '</div>' + autres + btn('btn-primary', 'nuage.recuperer', 'download', 'Tout récupérer')
-        + '<p class="muted center mt-8">Rien n\'est effacé sur ce téléphone.' + (this.actif() ? '' : ' ' + esc(t('La sauvegarde continuera ici avec ce code : {arrête|arrêtez} d\'écrire sur l\'ancien téléphone.'))) + '</p>';
+        + '<p class="muted center mt-8">Rien n\'est effacé sur ce téléphone.' + (this.actif() ? '' : ' ' + esc(t('La sauvegarde continuera ici avec ce code : {arrête|arrêtez} d\'écrire sur l\'ancien téléphone. N\'{utilise|utilisez} qu\'un code créé par {toi|vous} : qui le connaît peut lire la suite.'))) + '</p>';
     }
   });
 
@@ -78,7 +78,7 @@ window.App = window.App || {};
       const s = N.etat(); if (!s) return '';
       return '<p class="muted">' + esc(t('{Garde|Gardez}-le ailleurs que sur ce téléphone : dans Mots de passe, chez un proche ou sur papier. Qui a ce code peut lire {ton|votre} journal.')) + '</p>' + N.grille(s.code)
         + btn('btn-primary', 'nuage.partager', 'upload', 'Partager ou enregistrer') + btn('btn-secondary', 'nuage.copier', 'clipboard', 'Copier')
-        + (s.on ? '' : '<button type="button" class="btn-link btn-block mt-8" data-act="profil.page" data-arg="nuageVerif">C\'est fait, continuer' + App.icon('arrow-right') + '</button>');
+        + (s.on ? '<p class="muted mt-14">' + esc(t('Quelqu\'un l\'a vu ? {Arrête|Arrêtez} la sauvegarde, puis {réactive|réactivez}-la : un nouveau code remplace l\'ancien.')) + '</p>' : '<button type="button" class="btn-link btn-block mt-8" data-act="profil.page" data-arg="nuageVerif">C\'est fait, continuer' + App.icon('arrow-right') + '</button>');
     }],
     nuageVerif: ['Une dernière vérification', () => '<p>' + esc(t('{Recopie|Recopiez} les 4 derniers caractères de {ton|votre} code, depuis l\'endroit où {tu l\'as|vous l\'avez} gardé.')) + '</p>'
       + '<label for="nuFin">4 derniers caractères</label><input type="text" id="nuFin" class="nu-champ nu-fin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="nuErr"><p class="err" id="nuErr" role="alert"></p>'

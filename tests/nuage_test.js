@@ -7,7 +7,7 @@ const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 /* ---------- Faux serveur ---------- */
 const S = { base: {}, journal: [], corps: [], panne: null, avant: null };
 const R = JSON.parse(lire('serveur/regles.json')).rules, regle = R.journaux.$id, reg = (t, v) => new RegExp(t.match(new RegExp('\\$' + v + '\\.matches\\(/(.*?)/\\)'))[1]);
-const rId = reg(regle['.read'], 'id'), rCopie = reg(regle.$copie['.write'], 'copie'), max = +regle.$copie['.write'].match(/length < (\d+)/)[1];
+const rId = reg(regle['.read'], 'id'), rCopie = reg(regle.$copie['.write'], 'copie'), forme = new RegExp(regle.$copie['.write'].match(/newData\.val\(\)\.matches\(\/(.*)\/\)/)[1]), max = +regle.$copie['.write'].match(/length < (\d+)/)[1];
 const rep = (statut, v) => ({ ok: statut < 300, status: statut, text: async () => JSON.stringify(v === undefined ? null : v) });
 const fauxFetch = async (url, o) => {
   const [id, c] = url.replace(/^https:\/\/[^/]+\/journaux\//, '').replace(/\.json.*$/, '').split('/'), n = S.journal.push(o.method + ' ' + (c || '*'));
@@ -20,7 +20,7 @@ const fauxFetch = async (url, o) => {
   if (!rCopie.test(c || '')) return rep(401);
   if (o.method === 'DELETE') { if (S.base[id]) { delete S.base[id][c]; if (!Object.keys(S.base[id]).length) delete S.base[id]; } return rep(200); }
   const v = JSON.parse(o.body); S.corps.push(v);
-  if (typeof v !== 'string' || v.length >= max) return rep(401);
+  if (typeof v !== 'string' || v.length >= max || !forme.test(v)) return rep(401);
   (S.base[id] = S.base[id] || {})[c] = v;
   return rep(200);
 };
@@ -55,6 +55,8 @@ const erreurDe = async (p) => { try { await p; return ''; } catch (e) { return e
   ok(csp.includes(N.URL) && !csp.some((x) => x.includes('*')), 'adresse exacte autorisée dans index.html, sans joker');
   ok(R['.read'] === false && R['.write'] === false && !R.journaux['.read'] && !R.journaux['.write'], 'règles : tout est fermé par défaut, casiers impossibles à lister');
   ok(!rId.test('a'.repeat(63)) && !rId.test('A'.repeat(64)) && !rId.test('a'.repeat(64) + '/') && N.COPIES.every((c) => rCopie.test(c)) && !rCopie.test('autre'), 'règles : adresse entière et trois copies seulement');
+
+  ok(['bonjour', '', '<script>', 'ES1z.AAAA.BBBB', 'ES1z.' + 'A'.repeat(16) + '.AAAA\n<b>'].every((x) => !forme.test(x)), 'règles : seul un bloc chiffré de l\'appli est accepté');
 
   /* ---------- Code ---------- */
   const codes = Array.from({ length: 300 }, () => N.nouveauCode());

@@ -126,3 +126,7 @@
 - Fait : `tests/nuage_test.js`, lancé avant chaque publication : code, chiffrement, pannes, coupure à chaque requête d'un envoi, garde-fou, effacement, arrêt, récupération, anciennes données. 15 sabotages volontaires du code : tous vus (1 contrôle ajouté pour le dernier). Aucun défaut trouvé dans l'appli.
 - Testé : `tools/nuage/vrai.js` sur le vrai serveur (envoi, relecture, second téléphone, suppression).
 - À faire : 4 (relecture sécurité), 5 (essai iPhone puis « publie »). Ne rien publier avant : publier rendrait l'option visible aux proches.
+
+## 25/12/2026 — v0.17.0, étape 4 : relecture de sécurité (non publié)
+- Fait : règles attaquées, trafic examiné, journal piégé restauré. Détail et limites : `docs/SECURITE.md`. Aucune fuite ; règles resserrées, deux avertissements ajoutés à l'écran.
+- À faire : Jérémy recolle `serveur/regles.json` dans Firebase, puis relancer `tools/nuage/attaque.js` et `tools/nuage/vrai.js`. Ensuite étape 5 (iPhone, « publie »).

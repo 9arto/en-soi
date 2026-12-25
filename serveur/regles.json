@@ -6,7 +6,7 @@
       "$id": {
         ".read": "$id.matches(/^[0-9a-f]{64}$/)",
         "$copie": {
-          ".write": "$id.matches(/^[0-9a-f]{64}$/) && $copie.matches(/^(jour|semaine|mois)$/) && (!newData.exists() || (newData.isString() && newData.val().length < 2000000))"
+          ".write": "$id.matches(/^[0-9a-f]{64}$/) && $copie.matches(/^(jour|semaine|mois)$/) && (!newData.exists() || (newData.isString() && newData.getPriority() == null && newData.val().length < 2000000 && newData.val().matches(/^ES[1-9][nz]\\.[A-Za-z0-9+\\/]{16}\\.[A-Za-z0-9+\\/=]+$/)))"
         }
       }
     }
