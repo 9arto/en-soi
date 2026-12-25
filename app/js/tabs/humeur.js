@@ -119,9 +119,10 @@ App.tabs = App.tabs || {};
   App.actions['humeur.niveau'] = (n) => {
     n = +n; App.tabs.humeur.draft().niveau = n; store();
     const info = document.querySelector('.gauge-info'), N = App.HUMEUR.NIVEAUX;
-    if (!info) { App.render(); return; }
+    const reagir = () => { const s = document.querySelector('.gauge-info .sph'); if (s) { s.classList.remove('reagit'); void s.offsetWidth; s.classList.add('reagit'); } };
+    if (!info) { App.render(); reagir(); return; }
     document.querySelectorAll('.gauge .g').forEach((b) => { const on = +b.dataset.arg === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    const s = info.querySelector('.sph'); s.className = 'sph lv-' + n;
+    const s = info.querySelector('.sph'); s.className = 'sph lv-' + n; reagir();
     info.querySelector('.gauge-t').textContent = N[n][0];
     info.querySelector('.muted').textContent = App.voix.t(N[n][1]);
     const tx = info.querySelector('div:last-child'); tx.classList.remove('fondu'); void tx.offsetWidth; tx.classList.add('fondu');

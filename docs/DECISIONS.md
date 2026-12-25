@@ -43,3 +43,5 @@
 - **25/12/2026 — Mot de passe de sauvegarde facultatif**, jamais enregistré, irrécupérable si oublié (dit dans l'appli) ; 8 caractères au moins, tapé deux fois. AES-256-GCM, PBKDF2 600 000 tours.
 - **25/12/2026 — Effacer** : une journée = une confirmation ; tout = écrire « effacer ». L'effacement d'un jour nettoie aussi la copie d'avant restauration. Un fichier déjà exporté peut faire revenir la journée (dit dans l'appli).
 - **25/12/2026 — Taille du texte réglée dans l'appli**, gardée dans le profil ; ne suit pas le réglage de l'iPhone, pour que rien ne change chez les personnes déjà installées.
+- **25/12/2026 — Animations 1, 2, 3, 4 et 6 retenues** par Jérémy (écran qui glisse, fenêtre à ressort, choix qui glisse, sphère, lettre), pas la 5. Le changement d'onglet remplace la cascade.
+- **25/12/2026 — Contrôle des gestes obligatoire** avant « fini » et avant publication : l'audit d'écrans figés ne voit ni les mouvements ni la transparence.

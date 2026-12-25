@@ -61,6 +61,28 @@ App.ui = {
   grandir(el) { if (!el || !el.style) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; },
   /* L'enregistrement a échoué : le dire franchement, ne rien laisser croire. */
   plein() { App.ui.toast(App.voix.t('Pas enregistré : la mémoire est pleine. {Exporte|Exportez} {tes|vos} données dans les Réglages.'), 6000); },
+  /* Choix en rangée (Mois | Année, sommeil, énergie, réglages…) : la pastille glisse de l'ancien choix au nouveau.
+     Marche pour tout groupe .segmented ou .scale5, que l'action redessine l'écran ou non. */
+  _choisi: (g) => g.querySelector('button.active, button.on'),
+  _place(g, b) { const a = g.getBoundingClientRect(), r = b.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; },
+  avantChoix(el) {
+    const g = el.closest && el.closest('.segmented, .scale5'); if (!g || App.calme()) return null;
+    const b = this._choisi(g); return { nom: g.getAttribute('aria-label'), de: b && this._place(g, b), arg: b && b.dataset.arg, feuille: !!g.closest('.sheet-panel') };
+  },
+  glisserChoix(ch) {
+    const zone = document.querySelector(ch.feuille ? '.sheet-backdrop.open .sheet-panel' : '#main'); if (!zone) return;
+    const g = Array.from(zone.querySelectorAll('.segmented, .scale5')).find((e) => e.getAttribute('aria-label') === ch.nom), b = g && this._choisi(g);
+    if (!b || b.dataset.arg === ch.arg) return;
+    g.querySelectorAll('.gliss').forEach((e) => e.remove()); g.querySelectorAll('.vise').forEach((e) => e.classList.remove('vise'));
+    const a = this._place(g, b), p = document.createElement('span'), dx = ch.de ? ch.de.x - a.x : 0, dy = ch.de ? ch.de.y - a.y : 0;
+    p.className = 'gliss'; p.setAttribute('aria-hidden', 'true');
+    ['left:x', 'top:y', 'width:w', 'height:h'].forEach((k) => { const [css, v] = k.split(':'); p.style[css] = a[v] + 'px'; });
+    g.appendChild(p); b.classList.add('vise');
+    // Plus le trajet est long, plus le ressort est retenu : la pastille ne doit pas sortir de sa rangée.
+    const loin = Math.hypot(dx, dy) > 75, an = p.animate(ch.de ? [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }] : [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 450, easing: 'cubic-bezier(.3, ' + (loin ? 1.2 : 1.35) + ', .5, 1)', id: 'choix' });
+    an.onfinish = an.oncancel = () => { p.remove(); b.classList.remove('vise'); };
+  },
   toast(msg, ms) {
     const t = document.createElement('div');
     t.className = 'update-bar show'; t.setAttribute('role', 'status');
@@ -80,7 +102,7 @@ if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
   if (!el || el.disabled) return;
   App.ui._dernier = [el.dataset.act, el.dataset.arg || ''];
   const fn = App.actions[el.dataset.act];
-  if (fn) fn(el.dataset.arg, el, e);
+  if (fn) { const ch = App.ui.avantChoix(el); fn(el.dataset.arg, el, e); if (ch) App.ui.glisserChoix(ch); }
   else console.error('Action inconnue : ' + el.dataset.act); // repéré par les tests (erreur de console)
 });
 
