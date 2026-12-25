@@ -144,6 +144,17 @@ window.App = window.App || {};
       return premier(new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', loin ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' }));
     },
     /* Enveloppe dessinée (dessin original). */
+    /* La lettre se ferme, reçoit son cachet et s'envole. Déjà enregistrée avant : fermer la fenêtre ne fait rien perdre. */
+    envol(txt) {
+      if (App.calme()) { App.ui.closeSheet(); App.ui.toast(txt); return; }
+      const pan = document.querySelector('.sheet-panel'), haut = pan ? pan.offsetHeight : 0; // la fenêtre garde sa hauteur : pas de saut
+      App.ui.openSheet('<div class="envol-z"><svg class="env envol" viewBox="0 0 100 72" aria-hidden="true"><rect class="env-f" x="3" y="3" width="94" height="66" rx="9"/><path class="env-r" d="M6 6 50 43 94 6z"/>'
+        + '<g class="env-k"><circle class="env-s" cx="50" cy="42" r="11"/><path class="env-c" d="M50 47.500c-5-3.400-6.200-5.300-6.200-7.200a3.100 3.100 0 0 1 6.200-1 3.100 3.100 0 0 1 6.200 1c0 1.900-1.200 3.800-6.200 7.200z"/></g></svg>'
+        + '<h2 class="envol-t">' + App.ui.esc(txt) + '</h2></div>');
+      const z = document.querySelector('.envol-z');
+      if (z && haut && pan.offsetHeight < haut) z.style.minHeight = (z.offsetHeight + haut - pan.offsetHeight) + 'px';
+      setTimeout(() => { if (z && z.isConnected) App.ui.closeSheet(); }, 2300);
+    },
     enveloppe() {
       return '<svg class="env" viewBox="0 0 100 72" aria-hidden="true"><rect class="env-f" x="3" y="3" width="94" height="66" rx="9"/><path class="env-p" d="M6 9 50 43 94 9"/><circle class="env-s" cx="50" cy="42" r="11"/>'
         + '<path class="env-c" d="M50 47.500c-5-3.400-6.200-5.300-6.200-7.200a3.100 3.100 0 0 1 6.200-1 3.100 3.100 0 0 1 6.200 1c0 1.900-1.200 3.800-6.200 7.200z"/></svg>';
@@ -236,7 +247,7 @@ window.App = window.App || {};
     if (l === false) { App.ui.plein(); return; }
     if (!l) { App.ui.toast(App.voix.t('{Écris|Écrivez} d\'abord {ta|votre} lettre.')); return; }
     delai = 3; el.value = '';
-    App.ui.closeSheet(); App.render(); App.ui.toast('Scellée jusqu\'au ' + App.mots.dateCourte(l.ouvre));
+    App.render(); App.mots.envol('Scellée jusqu\'au ' + App.mots.dateCourte(l.ouvre));
   };
   App.actions['mots.lire'] = (id) => {
     const l = App.mots.lire(id);

@@ -12,3 +12,4 @@ Règles générales : skill `appli-iphone` (`regles.md`). Ici, seulement ce qui 
 - Tout texte qui s'adresse à la personne passe par `App.voix.t('{tu|vous}')` (contrôlé par `tests/fiabilite_test.js`).- Taille de texte dans le CSS : toujours `calc(Npx * var(--fs))`, jamais des px seuls.
 - Barre d'onglets : ne jamais refaire son HTML à chaque affichage (la pastille ne glisserait plus) ; passer par `App.barre`.
 - Fenêtre : ouvrir et fermer seulement par `App.ui.openSheet` / `closeSheet` (gèrent aussi VoiceOver).
+- Animations : changement d'onglet = `App.partir` / `App.glisser` ; choix en rangée = automatique pour tout groupe `.segmented` ou `.scale5` ayant un `aria-label` (`App.ui.glisserChoix`) ; `App._entree` vaut `'cascade'`, `'glisse'` ou `true`. Une animation lancée par le JS doit tester `App.calme()`.

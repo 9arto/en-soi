@@ -1,15 +1,17 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.15.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.16.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
-   (cocher un choix ne doit pas tout refaire bouger). Réglage iPhone « Réduire les animations » respecté (CSS + calme()). */
-App._entree = true;
+   (cocher un choix ne doit pas tout refaire bouger). Réglage iPhone « Réduire les animations » respecté (CSS + calme()).
+   'cascade' = ouverture de l'appli et accueil guidé ; 'glisse' = changement d'onglet ; true = même écran, autre contenu. */
+App._entree = 'cascade';
 App.calme = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-App.entrer = function (main) {
-  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
-  clearTimeout(App._te); App._te = setTimeout(() => main.classList.remove('enter'), 1600);
+App.entrer = function (main, genre) {
+  main.classList.remove('enter', 'cascade', 'bulles'); void main.offsetWidth;
+  main.classList.add('enter'); if (genre === 'cascade') main.classList.add('cascade'); else if (genre === true) main.classList.add('bulles');
+  clearTimeout(App._te); App._te = setTimeout(() => main.classList.remove('enter', 'cascade', 'bulles'), 1600);
   // La moyenne du mois compte jusqu'à sa valeur.
   const n = main.querySelector('.big-n[data-v]');
   if (n && !App.calme()) {
@@ -24,11 +26,13 @@ App.render = function () {
   // Première ouverture : accueil guidé en plein écran, sans barre d'onglets.
   const onb = App.bienvenue && App.bienvenue.actif;
   document.body.classList.toggle('onb-on', !!onb);
-  if (onb) { main.innerHTML = App.bienvenue.render(); App.barre(false); if (entree) App.entrer(main); return; }
+  if (onb) { main.innerHTML = App.bienvenue.render(); App.barre(false); if (entree) App.entrer(main, entree); return; }
   const t = App.tabs[App.current];
-  main.innerHTML = t.render();
+  const html = t.render(), part = entree === 'glisse' && App._sens && !App.calme() ? App.partir(main) : null;
+  main.innerHTML = html;
   if (t.apres) t.apres();
-  if (entree) App.entrer(main);
+  if (entree) App.entrer(main, entree);
+  if (part) App.glisser(main, part, App._sens);
   App.barre(true);
 };
 /* Barre d'onglets : construite une seule fois, puis mise à jour sur place (sinon la pastille ne peut pas glisser). */
@@ -37,6 +41,8 @@ App.barre = function (visible) {
   if (!visible) { nav.innerHTML = ''; return; }
   if (!nav.childElementCount) nav.innerHTML = '<span class="lens" aria-hidden="true"></span>' + App.TABS.map((k) => '<button type="button" aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
   const lens = nav.querySelector('.lens'), i = String(App.TABS.indexOf(App.current)), bouge = lens.dataset.i != null && lens.dataset.i !== i;
+  const g = i === '0', d = i === String(App.TABS.length - 1);
+  lens.classList.toggle('bord', g || d); lens.classList.toggle('bord-g', g); lens.classList.toggle('bord-d', d);
   lens.dataset.i = i; lens.style.setProperty('--i', i);
   nav.querySelectorAll('button').forEach((b) => {
     const on = b.dataset.arg === App.current;
@@ -46,7 +52,29 @@ App.barre = function (visible) {
   if (bouge) { lens.classList.remove('etire'); void lens.offsetWidth; lens.classList.add('etire'); }
   if (!lens.classList.contains('pret')) { void lens.offsetWidth; lens.classList.add('pret'); }
 };
-App.go = function (tab) { App.current = tab; App._entree = true; App.render(); window.scrollTo(0, 0); };
+/* L'écran glisse dans le sens de l'onglet touché : l'ancien part d'un côté pendant que le nouveau arrive de l'autre.
+   L'ancien contenu est déplacé (pas recopié) dans un calque sans identifiants, invisible pour VoiceOver, retiré à la fin. */
+App.partir = function (main) {
+  document.querySelectorAll('.sortant').forEach((e) => e.remove()); // touchers rapides : jamais deux anciens écrans
+  main.getAnimations().forEach((a) => { if (a.id === 'ecran') a.cancel(); });
+  const r = main.getBoundingClientRect(), c = document.createElement('div'), s = document.createElement('div');
+  c.className = 'sortant'; c.setAttribute('aria-hidden', 'true'); c.inert = true;
+  s.className = 'container'; s.style.width = r.width + 'px'; s.style.left = r.left + 'px'; s.style.top = r.top + 'px';
+  while (main.firstChild) s.appendChild(main.firstChild);
+  s.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  c.appendChild(s); return c;
+};
+App.glisser = function (main, part, sens) {
+  document.body.insertBefore(part, document.getElementById('tabbar'));
+  const c = 'cubic-bezier(.2, .8, .2, 1)';
+  const a = part.firstChild.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-30 * sens) + '%)', opacity: 0 }], { duration: 240, easing: c, fill: 'forwards', id: 'ecran-ancien' });
+  a.onfinish = a.oncancel = () => part.remove();
+  main.animate([{ transform: 'translateX(' + (40 * sens) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: c, id: 'ecran' });
+};
+App.go = function (tab) {
+  App._sens = Math.sign(App.TABS.indexOf(tab) - App.TABS.indexOf(App.current));
+  App.current = tab; App._entree = 'glisse'; App.render(); window.scrollTo(0, 0);
+};
 App.actions.go = (tab) => App.go(tab);
 
 /* Écrans et fenêtres passés à l'audit (outil app/_apercu/audit.js, non publié). Ajouter chaque nouvel écran ici. */

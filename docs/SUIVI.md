@@ -94,3 +94,10 @@
 - Testé : 12 suites Node (nouvelle `tests/donnees_test.js`) ; audit 0 problème sur 42 écrans (3 ambiances, 3 tailles de texte, clair/sombre, 390/375) ; 107 journées intactes ; aller-retour chiffré, mauvais mot de passe, partage refusé puis repris, effacement (autres applis intactes) rejoués dans WebKit ; verre regardé dans Chromium.
 - Pas testé : vrai iPhone (verre, rebond, partage du fichier protégé, VoiceOver). Le WebKit de test n'affiche pas les flous : regarder le verre dans un vrai navigateur.
 - Animations : propositions faites à Jérémy, à choisir.
+
+## 25/12/2026 — v0.16.0 : animations + contrôle automatique des gestes (pas encore publiée)
+- Ajouté : l'écran glisse avec l'onglet ; fenêtres à ressort ; pastille qui glisse dans tous les choix en rangée ; la sphère réagit à la note ; la lettre se ferme et s'envole. La cascade ne reste qu'à l'ouverture et à l'accueil guidé.
+- Corrigé grâce au contrôle : pastille d'onglet qui sortait de 18 px du cadre au bout (défaut de la 0.15, masqué par `overflow: hidden`) ; boutons muets sous le doigt (fermer, retour, liste des pots, mois de « Mon année »).
+- Nouveau : `tools/gestes/gestes.js` (~40 s). Preuves : sur la 0.14.0 il signale la barre opaque (0 %), le voile et la barre reconstruite ; 15 faux défauts sur 15 vus (`--epreuve`) ; 0 défaut sur la 0.16.0.
+- Testé : 12 suites Node ; audit 0 problème (42 écrans, 3 ambiances, clair/sombre, 390/375, 3 tailles de texte) ; 107 journées intactes ; texte en cours gardé au changement d'onglet ; lettre enregistrée même si la fenêtre est fermée pendant l'envol.
+- Pas testé : vrai iPhone (fluidité, verre réel).
