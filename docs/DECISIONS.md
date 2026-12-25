@@ -35,3 +35,7 @@
 - **25/12/2026 — Onglet « Pour moi »** (choix de Jérémy face à « tout dans le profil ») : lettres, pots, affirmations et respiration y sont ; les Réglages ne contiennent que des réglages. Les pots quittent l'onglet Mois.
 - **25/12/2026 — Papier qui tombe dans le pot** : une seule fois, à la prochaine ouverture de « Pour moi ». Repère gardé à part (`en-soi_pots`), hors des données et de la sauvegarde.
 - **25/12/2026 — Invitation à écrire une lettre** le 1er janvier et à l'anniversaire, le jour même seulement ; disparaît si une lettre est écrite ce jour-là ou si elle est refusée (repère `en-soi_invite`, hors des données).
+- **25/12/2026 — La journée dure jusqu'à 4 h du matin** (`App.ui.jourDe`), et une saisie reste attachée au jour où elle a commencé.
+- **25/12/2026 — Restauration et réglages** : téléphone sans aucune journée = tous les réglages du fichier sont repris (le prénom déjà tapé est gardé) ; sinon seuls anniversaire et ville vides sont complétés. Remplace « profil repris seulement si pas de prénom ».
+- **25/12/2026 — Émotions en vue courte : toujours 3 agréables, 3 désagréables, 2 neutres** (les plus utilisées de chaque famille), pour ne pas orienter la réponse.
+- **25/12/2026 — Rappel du soir par le calendrier** (.ics quotidien, titre neutre « Un moment pour moi » car visible sur l'écran verrouillé). Le Raccourci reste pour le sommeil et les pas.

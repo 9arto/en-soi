@@ -11,17 +11,18 @@ App.tabs = App.tabs || {};
     { k: 'demain', n: 1, q: 'Demain sera une bonne journée car…', t: 'Demain sera une bonne journée car' }
   ];
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
+  const yesterday = () => { const d = App.ui.jour(); d.setDate(d.getDate() - 1); return iso(d); };
   const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
   const val = (j, k, i) => (Array.isArray(j[k]) ? j[k][i] : j[k]) || '';
 
   App.tabs.journal = {
     title: 'Journal', icon: 'feather',
-    date: null, editing: false, justSaved: false, Q,
+    date: null, jour: null, editing: false, justSaved: false, Q,
     current() { return this.date || App.ui.today(); },
     render() {
       const esc = App.ui.esc, t = (s) => App.voix.t(s), day = this.current(), isToday = day === App.ui.today();
       const entry = App.db.day(day) && App.db.day(day).journal;
+      this.jour = day; // le jour affiché : la saisie lui reste attachée, même si l'heure tourne
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
         + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div>';
       if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + this.cartes(day);
@@ -37,8 +38,8 @@ App.tabs = App.tabs || {};
       }
       const j = App.db.journal(App.db.data.drafts[day] || entry || {});
       h += '<form id="journalForm" autocomplete="off">' + Q.map((q, qi) => '<div class="jq"><h2 class="h2" id="q' + qi + '">' + esc(t(q.q)) + '</h2>'
-        + Array.from({ length: q.n }, (_, i) => '<div class="bul"><span class="dot" aria-hidden="true"></span><input type="text" enterkeyhint="next" aria-labelledby="q' + qi + '"'
-          + ' data-f="' + q.k + (q.n > 1 ? '.' + i : '') + '" value="' + esc(val(j, q.k, i)) + '"' + ' placeholder="' + (i === 0 ? 'Écrire…' : ' ') + '"></div>').join('')
+        + Array.from({ length: q.n }, (_, i) => '<div class="bul"><span class="dot" aria-hidden="true"></span><textarea rows="1" enterkeyhint="next" aria-labelledby="q' + qi + '"'
+          + ' data-f="' + q.k + (q.n > 1 ? '.' + i : '') + '" placeholder="' + (i === 0 ? 'Écrire…' : ' ') + '">' + esc(val(j, q.k, i)) + '</textarea></div>').join('')
         + '</div>').join('') + '</form>'
         + '<button type="button" class="btn-primary btn-block journal-save" data-act="journal.save">' + App.icon('check') + 'Garder ma journée</button>'
         + (this.editing ? '<button type="button" class="btn-link btn-block mt-8" data-act="journal.cancel">Annuler</button>' : '');
@@ -48,6 +49,8 @@ App.tabs = App.tabs || {};
     cartes(day) {
       return App.mots.inviteCard(day) || App.recul.lettreCarte(day) + App.soin.bienfaitCard(day);
     },
+    /* Après affichage : chaque ligne prend la hauteur de son texte. */
+    apres() { document.querySelectorAll('#journalForm textarea').forEach((el) => App.ui.grandir(el)); },
     /* Mémo du jour : affirmation + contenu rempli. */
     memo(day, j) {
       const esc = App.ui.esc, t = (s) => App.voix.t(s), anim = this.justSaved ? ' reveal' : '';
@@ -62,7 +65,7 @@ App.tabs = App.tabs || {};
       const A = App.mots.duJour(day, this.douce(day)), aff = esc(A.txt);
       return '<section class="card aff mt-14' + anim + '">' + (anim ? '<div class="paillettes" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>' : '')
         + App.mots.coeur(A.cle, day)
-        + '<div class="kicker">' + (A.perso ? 'Votre affirmation' : day === App.ui.today() ? 'Affirmation du jour' : 'Affirmation de ce jour') + '</div>'
+        + '<div class="kicker">' + (A.perso ? t('{Ton|Votre} affirmation') : day === App.ui.today() ? 'Affirmation du jour' : 'Affirmation de ce jour') + '</div>'
         + '<p class="aff-txt' + (anim ? ' ecrit' : '') + '">« ' + (anim ? aff.split(' ').map((w) => '<span class="w">' + w + '</span>').join(' ') : aff) + ' »</p></section>'
         + '<section class="card' + anim + (anim ? ' reveal-2' : '') + '"><div class="memo-head"><h2 class="h2">Mon mémo</h2>' + orb + '</div>'
         + Q.map(sec).join('')
@@ -94,14 +97,16 @@ App.tabs = App.tabs || {};
       const j = App.db.journal({});
       document.querySelectorAll('#journalForm [data-f]').forEach((el) => {
         const [k, i] = el.dataset.f.split('.');
-        if (i != null) j[k][+i] = el.value; else j[k] = el.value;
+        const v = el.value.replace(/\s*\n\s*/g, ' '); // un collage sur plusieurs lignes devient une phrase
+        if (i != null) j[k][+i] = v; else j[k] = v;
       });
       return j;
     },
     save() {
-      const j = this.read();
-      if (!App.db.filled(j)) { App.ui.toast('Écrivez au moins une ligne.'); return; }
-      App.db.saveJournal(this.current(), j);
+      const j = this.read(), day = this.jour || this.current();
+      if (!App.db.filled(j)) { App.ui.toast(App.voix.t('{Écris|Écrivez} au moins une ligne.')); return; }
+      if (!App.db.saveJournal(day, j)) { App.ui.plein(); return; } // rien d'écrit : on reste sur la saisie
+      this.date = day === App.ui.today() ? null : day;
       this.editing = false; this.justSaved = true;
       App.render(); window.scrollTo(0, 0);
     }
@@ -109,7 +114,7 @@ App.tabs = App.tabs || {};
 
   App.actions['journal.save'] = () => App.tabs.journal.save();
   App.actions['journal.edit'] = () => { App.tabs.journal.editing = true; App.render(); };
-  App.actions['journal.cancel'] = () => { const d = App.tabs.journal.current(); delete App.db.data.drafts[d]; App.db.save(); App.tabs.journal.editing = false; App.render(); };
+  App.actions['journal.cancel'] = () => { const d = App.tabs.journal.jour || App.tabs.journal.current(); delete App.db.data.drafts[d]; App.db.save(); App.tabs.journal.editing = false; App.render(); };
   App.actions['journal.yesterday'] = () => { App.tabs.journal.date = yesterday(); App.tabs.journal.editing = false; App.render(); window.scrollTo(0, 0); };
   App.actions['journal.today'] = () => { App.tabs.journal.date = null; App.tabs.journal.editing = false; App.render(); window.scrollTo(0, 0); };
 
@@ -117,14 +122,16 @@ App.tabs = App.tabs || {};
     // Brouillon gardé à chaque lettre : rien n'est perdu si l'appli se ferme.
     document.addEventListener('input', (e) => {
       if (!e.target.closest || !e.target.closest('#journalForm')) return;
-      App.db.data.drafts[App.tabs.journal.current()] = App.tabs.journal.read();
+      const J = App.tabs.journal;
+      App.ui.grandir(e.target);
+      App.db.data.drafts[J.jour || J.current()] = J.read();
       App.db.save();
     });
     // « Suivant » du clavier : passe à la ligne suivante, et valide à la dernière.
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || !e.target.closest || !e.target.closest('#journalForm')) return;
       e.preventDefault();
-      const all = Array.from(document.querySelectorAll('#journalForm input'));
+      const all = Array.from(document.querySelectorAll('#journalForm textarea'));
       const next = all[all.indexOf(e.target) + 1];
       if (next) next.focus(); else e.target.blur();
     });

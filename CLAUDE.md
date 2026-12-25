@@ -12,7 +12,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - Publier seulement quand Jérémy écrit « publie » (envoi direct sur main → https://9arto.github.io/en-soi/).
 
 ## Index
-- `app/` : l'appli (ouvrir `app/index.html`). Version 0.13.0 (locale, en ligne : 0.10.0).
+- `app/` : l'appli (ouvrir `app/index.html`). Version 0.14.0 (en ligne).
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
 - `tests/` : `node tests/base_test.js` (données, nombres, échappement). Toute suite `tests/*_test.js` est lancée avant publication.
 - `docs/CAHIER.md` : cahier des charges complet validé (écrans, ajouts, lots).

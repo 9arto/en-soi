@@ -55,6 +55,22 @@ App.HUMEUR = {
     Object.keys(days).forEach((k) => { const h = days[k].humeur; if (h) [...(h.emotions || []), ...(h.aspects || [])].forEach((id) => { c[id] = (c[id] || 0) + 1; }); });
     return c;
   },
+  /* Sujets proposés d'abord tant que la personne n'a pas ses habitudes. */
+  COURANTS: ['famille', 'travail', 'amis', 'sport', 'sante', 'partenaire', 'passetemps', 'soin'],
+  QUOTAS: { agreable: 3, desagreable: 3, neutre: 2 },
+  /* Vue courte : 8 choix, les plus utilisés d'abord (émotions : toujours les 3 familles, pour ne pas orienter la réponse),
+     plus tout ce qui est coché. Rend [[id, libellé]]. */
+  rapides(type, coches) {
+    const keep = coches || [], G = this.groupes(type, keep);
+    let L;
+    if (type === 'emotions') L = G.flatMap((g) => g.items.slice(0, this.QUOTAS[g.id]));
+    else {
+      const u = this.usages(), rang = (id) => { const i = this.COURANTS.indexOf(id); return i < 0 ? 99 : i; };
+      L = G.flatMap((g) => g.items).map((x, i) => [x, i]).sort((a, b) => (u[b[0][0]] || 0) - (u[a[0][0]] || 0) || rang(a[0][0]) - rang(b[0][0]) || a[1] - b[1]).slice(0, 8).map((x) => x[0]);
+    }
+    const la = L.map((x) => x[0]);
+    return [...L, ...G.flatMap((g) => g.items).filter((x) => keep.includes(x[0]) && !la.includes(x[0]))];
+  },
   /* Listes affichées : choix de base + ajoutés, triés par usage (les plus utilisés d'abord), sans les masqués
      (sauf s'ils sont cochés dans `garder`). tous = true : tout, masqués compris (écran « Gérer »).
      Rend [{ id, titre, items: [[id, libellé déjà accordé]] }]. */

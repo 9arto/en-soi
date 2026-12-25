@@ -31,7 +31,7 @@ window.App = window.App || {};
       return { mois: R, n: tous.length, moyenne: App.stats.moy(tous), meilleur: best };
     },
     vueAnnee(A) {
-      const esc = App.ui.esc, Y = this.annee(A), now = new Date(), t = (s) => App.voix.t(s);
+      const esc = App.ui.esc, Y = this.annee(A), now = App.ui.jour(), t = (s) => App.voix.t(s);
       let h = '<div class="month-nav"><button type="button" class="btn-round" aria-label="Année précédente" data-act="mois.an" data-arg="-1">' + App.icon('chevron-left') + '</button>'
         + '<h1 class="month-t">' + A + '</h1>'
         + '<button type="button" class="btn-round" aria-label="Année suivante" data-act="mois.an" data-arg="1"' + (A >= now.getFullYear() ? ' disabled' : '') + '>' + App.icon('chevron-right') + '</button></div>';
@@ -51,7 +51,7 @@ window.App = window.App || {};
       h += '<section class="card stat-moy"><div><div class="kicker">Humeur de l\'année</div><div class="big"><span class="big-n" data-v="' + Y.moyenne.toFixed(3) + '">' + f1(Y.moyenne) + '</span><span class="sur"> / 10</span></div>'
         + '<div class="muted">' + Y.n + (Y.n > 1 ? ' jours notés' : ' jour noté') + (Y.meilleur ? ' · le plus lumineux : ' + MOIS[Y.meilleur.m] : '') + '</div></div>'
         + '<span class="sph s56 lv-' + Math.round(Y.moyenne) + '" aria-hidden="true"></span></section>';
-      return h + '<p class="muted center">Touchez un mois pour l\'ouvrir.</p>';
+      return h + '<p class="muted center">' + esc(t('{Touche|Touchez} un mois pour l\'ouvrir.')) + '</p>';
     },
 
     /* ---------- Lettre du mois ---------- */
@@ -98,10 +98,10 @@ window.App = window.App || {};
         + '<button type="button" class="btn-primary btn-block mt-14" data-act="recul.lettre" data-arg="' + L.cle + '">' + App.icon('mail') + 'La lire</button></section>';
     },
     lettreLien(A, M) {
-      const now = new Date();
+      const now = App.ui.jour();
       if (A === now.getFullYear() && M === now.getMonth()) return '';
       const L = this.lettre(A, M);
-      return L ? '<section class="card pot-entree"><div><div class="kicker">' + App.ui.esc(L.titre) + '</div><p class="muted mt-8">Ce que ce mois vous a apporté</p></div>'
+      return L ? '<section class="card pot-entree"><div><div class="kicker">' + App.ui.esc(L.titre) + '</div><p class="muted mt-8">' + App.ui.esc(App.voix.t('Ce que ce mois {t\'|vous }a apporté')) + '</p></div>'
         + '<button type="button" class="btn-secondary" data-act="recul.lettre" data-arg="' + L.cle + '">Lire</button></section>' : '';
     },
     ouvrirLettre(cle) {
@@ -112,7 +112,7 @@ window.App = window.App || {};
         + '<div class="card lettre">' + L.paragraphes.map((p) => '<p>' + esc(p) + '</p>').join('')
         + (L.victoire ? '<p class="lm-vic"><span class="kicker">' + esc(L.victoire.titre) + '</span>« ' + esc(L.victoire.txt) + ' »</p>' : '')
         + '<p>' + esc(L.fin) + '</p></div>'
-        + '<p class="muted mt-8">Écrite à partir de vos journées, sur ce téléphone.</p>', { tall: true });
+        + '<p class="muted mt-8">' + esc(App.voix.t('Écrite à partir de {tes|vos} journées, sur ce téléphone.')) + '</p>', { tall: true });
     },
 
     /* ---------- Recherche ---------- */
@@ -142,7 +142,7 @@ window.App = window.App || {};
     },
     resultats(q) {
       const R = this.chercher(q);
-      if (sans(q).trim().length < 2) return '<p class="muted">Tapez au moins 2 lettres.</p>';
+      if (sans(q).trim().length < 2) return '<p class="muted">' + App.voix.t('{Tape|Tapez} au moins 2 lettres.') + '</p>';
       if (!R.length) return '<p class="muted">Aucun jour ne contient « ' + App.ui.esc(q.trim()) + ' ».</p>';
       return '<p class="muted">' + R.length + (R.length >= 60 ? '+ jours' : R.length > 1 ? ' jours' : ' jour') + '</p>'
         + R.map((r) => '<button type="button" class="ch-r" data-act="recul.jour" data-arg="' + r.iso + '"><span class="ch-d">' + App.ui.esc(fmtJour(r.iso)) + '</span>'
@@ -160,7 +160,7 @@ window.App = window.App || {};
   App.actions['mois.vue'] = (v) => { App.tabs.mois.vue = v; App._entree = true; App.render(); };
   App.actions['mois.an'] = (d) => {
     const m = App.tabs.mois, a = m.an + +d;
-    if (a > new Date().getFullYear()) return;
+    if (a > App.ui.jour().getFullYear()) return;
     m.an = a; App._entree = true; App.render();
   };
   App.actions['mois.ouvrir'] = (arg) => {

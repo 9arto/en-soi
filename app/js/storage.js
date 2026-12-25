@@ -12,6 +12,7 @@
      bienfait: { 'AAAA-MM-JJ': { id, r 'oui'|'non' } }, exportSnooze (ajoutés v0.6.0),
      perso.affirmations [{ id 'a…', txt, maj, sup? }], perso.favoris [{ cle, maj, sup? }],
      lettres [{ id 'l…', txt, ecrit, ouvre 'AAAA-MM-JJ', lue, maj, sup? }] (ajoutés v0.9.0, voir js/mots.js),
+     lettreBrouillon { txt, mois, maj } (ajouté v0.14.0, absent si aucune lettre en cours),
      lettresMois { 'AAAA-MM': date de lecture } (ajouté v0.10.0, voir js/recul.js),
      profile.onboarded, profile.ambiance rose|peche|lavande (ajoutés v0.5.0 / v0.6.0),
      lastExport, schemaVersion } */
@@ -92,6 +93,10 @@ window.App = window.App || {};
       d.lettresMois = lm;
       d.lettres = obj(d.lettres).filter((x) => /^l[a-z0-9]+$/.test(x.id) && ISO.test(x.ouvre) && (x.sup || str(x.txt).trim()))
         .map((x) => Object.assign({}, x, { ecrit: num(x.ecrit), lue: num(x.lue), maj: num(x.maj) }));
+      // Lettre en cours d'écriture (v0.14.0) : { txt, mois, maj }.
+      const lb = d.lettreBrouillon;
+      if (lb && typeof lb === 'object' && str(lb.txt).trim()) d.lettreBrouillon = Object.assign({}, lb, { mois: [1, 3, 6, 12].includes(lb.mois) ? lb.mois : 3, maj: num(lb.maj) });
+      else delete d.lettreBrouillon;
       const bf = {};
       if (d.bienfait && typeof d.bienfait === 'object') for (const k of Object.keys(d.bienfait)) if (ISO.test(k) && d.bienfait[k] && typeof d.bienfait[k] === 'object') bf[k] = d.bienfait[k];
       d.bienfait = bf;
@@ -109,42 +114,59 @@ window.App = window.App || {};
       if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       return this.data;
     },
-    save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { if (App.ui) App.ui.toast('Espace plein : exportez vos données.'); } },
+    /* true si c'est vraiment écrit. muet : l'appelant prévient lui-même. Sinon, message au plus toutes les 20 s
+       (un brouillon s'enregistre à chaque lettre). */
+    save(muet) {
+      try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); return true; } catch (e) {
+        if (!muet && App.ui && App.ui.plein && Date.now() - (this._plein || 0) > 20000) { this._plein = Date.now(); App.ui.plein(); }
+        return false;
+      }
+    },
+    /* Garde une partie (journal ou humeur) d'un jour et efface son brouillon ; si l'écriture échoue, tout redevient comme avant. */
+    _garder(iso, partie, valeur, brouillons) {
+      const D = this.data, avant = D.days[iso], br = D[brouillons][iso];
+      D.days[iso] = Object.assign({}, avant, { [partie]: valeur });
+      delete D[brouillons][iso];
+      if (this.save(true)) return true;
+      if (avant) D.days[iso] = avant; else delete D.days[iso];
+      D[brouillons][iso] = br || valeur;
+      return false;
+    },
     day(iso) { return this.data.days[iso] || null; },
-    /* Enregistre le journal d'un jour (et efface son brouillon). */
+    /* Enregistre le journal d'un jour (et efface son brouillon). false si la mémoire est pleine. */
     saveJournal(iso, j) {
-      const d = this.data.days[iso] = Object.assign({}, this.data.days[iso]);
-      d.journal = Object.assign(journal(j), { savedAt: Date.now() });
-      delete this.data.drafts[iso];
-      this.save();
+      return this._garder(iso, 'journal', Object.assign(journal(j), { savedAt: Date.now() }), 'drafts');
     },
     /* Enregistre l'humeur d'un jour (niveau obligatoire) et efface son brouillon. */
     saveHumeur(iso, h) {
       h = humeur(h);
       if (!h.niveau) return false;
-      const d = this.data.days[iso] = Object.assign({}, this.data.days[iso]);
-      d.humeur = Object.assign(h, { savedAt: Date.now() });
-      delete this.data.moodDrafts[iso];
-      this.save();
-      return true;
+      return this._garder(iso, 'humeur', Object.assign(h, { savedAt: Date.now() }), 'moodDrafts');
     },
     /* Une saisie compte si au moins un champ est rempli. */
     filled(j) { j = journal(j); return [...j.victoires, ...j.gratitude, j.moi, j.fun, j.demain].some((v) => v.trim()); },
     /* Restaure une sauvegarde EN AJOUTANT : rien n'est supprimé. Pour un même jour, la version la plus récente
        (savedAt) de chaque partie gagne. Une copie des données d'avant est gardée (clé KEY_avant_import).
-       Renvoie le nombre de journées ajoutées ou mises à jour, ou -1 si le fichier n'est pas une sauvegarde En soi. */
+       Téléphone neuf (aucune journée) : tous les réglages du fichier sont repris. Sinon, seuls les réglages vides sont complétés.
+       Renvoie -2 si la mémoire est pleine (rien n'est changé), le nombre de journées ajoutées ou mises à jour, ou -1 si le fichier n'est pas une sauvegarde En soi. */
     fusion(raw) {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !(raw.days || raw.profile)) return -1;
-      try { localStorage.setItem(this.KEY + '_avant_import', JSON.stringify(this.data)); } catch (e) {}
-      const inc = this.normalize(raw), d = this.data;
+      const avant = JSON.stringify(this.data), copie = this.KEY + '_avant_import';
+      try { localStorage.setItem(copie, avant); } catch (e) {}
+      const inc = this.normalize(raw), d = this.data, neuf = !Object.keys(d.days).length;
       let n = 0;
       for (const k of Object.keys(inc.days)) {
-        const a = d.days[k] || {}, b = inc.days[k], out = Object.assign({}, a);
+        const a = d.days[k] || {}, b = inc.days[k], out = Object.assign({}, b, a);
         let ch = false;
         for (const s of ['journal', 'humeur']) if (b[s] && (!a[s] || (b[s].savedAt || 0) > (a[s].savedAt || 0))) { out[s] = b[s]; ch = true; }
         if (ch) { d.days[k] = out; n++; }
       }
-      if (!d.profile.name && inc.profile.name) d.profile = Object.assign({}, inc.profile, { onboarded: true });
+      if (raw.profile && (neuf || !d.profile.name) && (inc.profile.name || d.profile.name)) d.profile = Object.assign({}, inc.profile, { name: d.profile.name || inc.profile.name, onboarded: true });
+      else for (const k of ['anniv', 'ville']) if (!d.profile[k] && inc.profile[k]) d.profile[k] = inc.profile[k];
+      if (neuf) d.perso.masques = [...new Set([...d.perso.masques, ...inc.perso.masques])];
+      // Saisies en cours : reprises seulement là où le téléphone n'a rien.
+      for (const [br, partie] of [['drafts', 'journal'], ['moodDrafts', 'humeur']]) for (const k of Object.keys(inc[br])) if (!d[br][k] && !(d.days[k] && d.days[k][partie])) d[br][k] = inc[br][k];
+      if (!d.lettreBrouillon && inc.lettreBrouillon) d.lettreBrouillon = inc.lettreBrouillon;
       for (const f of ['emotions', 'aspects']) inc.perso[f].forEach((x) => { if (!d.perso[f].some((y) => y.id === x.id)) d.perso[f].push(x); });
       // Affirmations, favorites, lettres : par identifiant, la plus récente (maj) gagne ; une lettre lue d'un côté reste lue.
       const mele = (A, B, cle) => B.forEach((x) => {
@@ -154,8 +176,12 @@ window.App = window.App || {};
       });
       for (const k of Object.keys(inc.lettresMois)) d.lettresMois[k] = Math.max(d.lettresMois[k] || 0, inc.lettresMois[k]);
       mele(d.perso.affirmations, inc.perso.affirmations, 'id'); mele(d.perso.favoris, inc.perso.favoris, 'cle'); mele(d.lettres, inc.lettres, 'id');
-      this.save();
-      return n;
+      if (this.save(true)) return n;
+      // La copie de secours prend de la place : elle est identique aux données en mémoire du téléphone, on l'enlève et on réessaie.
+      try { localStorage.removeItem(copie); } catch (e) {}
+      if (this.save(true)) return n;
+      this.data = this.normalize(JSON.parse(avant));
+      return -2;
     },
     /* Export JSON (sauvegarde). Retirer ici toute clé API ou donnée intime. */
     exportJSON() { const d = Object.assign({}, this.data); delete d.apiKey; return JSON.stringify(d, null, 2); }

@@ -10,7 +10,16 @@ App.ui = {
   num(v) { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; },
   /* Affiche un nombre : 2 décimales max, virgule (1,25 reste 1,25). */
   fmtNum(n, dec) { if (n == null || !isFinite(n)) return '–'; const f = Math.pow(10, dec == null ? 2 : dec); return String(Math.round(n * f) / f).replace('.', ','); },
-  today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  /* La journée dure jusqu'à 4 h du matin : écrire à 0 h 30, c'est encore raconter la soirée. */
+  FIN_JOUR: 4,
+  jourDe(date) {
+    const d = new Date(date);
+    if (d.getHours() < this.FIN_JOUR) d.setDate(d.getDate() - 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  },
+  today() { return App.ui.jourDe(new Date()); },
+  /* Le même jour, en objet Date (midi). À utiliser à la place de new Date() pour tout calcul de jour, mois ou année. */
+  jour() { return new Date(App.ui.today() + 'T12:00:00'); },
 
   /* Fenêtre du bas. opts.fit = hauteur fixe sans défilement ; opts.tall = peut monter jusque sous la bande du haut. */
   openSheet(html, opts) {
@@ -37,12 +46,16 @@ App.ui = {
     return '<button type="button" class="rangee" data-act="' + act + '" data-arg="' + App.ui.esc(arg || '') + '">' + App.icon(icone) + '<span class="rangee-l">' + App.ui.esc(libelle) + '</span>'
       + '<span class="rangee-v">' + App.ui.esc(valeur) + '</span>' + App.icon('chevron-right') + '</button>';
   },
-  toast(msg) {
+  /* Zone de texte d'une ligne qui grandit avec son contenu. */
+  grandir(el) { if (!el || !el.style) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; },
+  /* L'enregistrement a échoué : le dire franchement, ne rien laisser croire. */
+  plein() { App.ui.toast(App.voix.t('Pas enregistré : la mémoire est pleine. {Exporte|Exportez} {tes|vos} données dans les Réglages.'), 6000); },
+  toast(msg, ms) {
     const t = document.createElement('div');
     t.className = 'update-bar show'; t.setAttribute('role', 'status');
     t.innerHTML = '<div class="update-txt">' + this.esc(msg) + '</div>';
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2500);
+    setTimeout(() => t.remove(), ms || 2500);
   }
 };
 

@@ -13,7 +13,7 @@ App.tabs = App.tabs || {};
     title: 'Mois', icon: 'calendar',
     annee: null, mois: null, vue: 'mois', an: null,
     render() {
-      const esc = App.ui.esc, t = (s) => App.voix.t(s), now = new Date();
+      const esc = App.ui.esc, t = (s) => App.voix.t(s), now = App.ui.jour();
       if (this.annee == null) { this.annee = now.getFullYear(); this.mois = now.getMonth(); }
       if (this.an == null) this.an = now.getFullYear();
       const A = this.annee, M = this.mois, days = App.db.data.days, today = App.ui.today();
@@ -42,7 +42,7 @@ App.tabs = App.tabs || {};
 
       // Statistiques
       const S = App.stats.month(days, A, M);
-      if (!S.n) return h + '<section class="card center"><p class="muted">' + esc(t('Notez {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
+      if (!S.n) return h + '<section class="card center"><p class="muted">' + esc(t('{Note|Notez} {ta|votre} humeur dans l\'onglet Humeur : {ton|votre} mois apparaîtra ici.')) + '</p></section>';
       h += '<section class="card stat-moy"><div><div class="kicker">Humeur moyenne</div><div class="big"><span class="big-n" data-v="' + S.moyenne.toFixed(3) + '">' + fmt1(S.moyenne) + '</span><span class="sur"> / 10</span></div>'
         + '<div class="muted">' + S.n + (S.n > 1 ? ' jours notés' : ' jour noté') + ' ce mois-ci</div></div>'
         + '<span class="sph s56 lv-' + Math.round(S.moyenne) + '" aria-hidden="true"></span></section>' + App.recul.lettreLien(A, M);
@@ -71,14 +71,14 @@ App.tabs = App.tabs || {};
             + fmt1(l.moyenne) + ' de moyenne (' + (l.ecart > 0 ? '+' : '') + fmt1(l.ecart) + ')</span></p>').join('')
           + (S.sommeil ? '<p class="lien">' + App.icon('moon') + '<span>Après une bonne nuit : <b>' + fmt1(S.sommeil.bon) + '</b> · après une mauvaise : <b>' + fmt1(S.sommeil.mal) + '</b></span></p>' : '')
           + (S.pas ? '<p class="lien">' + App.icon('footprints') + '<span>Les jours les plus actifs (' + esc(App.sante.pas(S.pas.seuil)) + ' et plus) : <b>' + fmt1(S.pas.haut) + '</b> · les moins actifs : <b>' + fmt1(S.pas.bas) + '</b></span></p>' : '')
-          + '<p class="muted mt-8">Des tendances de votre mois, pas des certitudes.</p></section>';
+          + '<p class="muted mt-8">' + esc(t('Des tendances de {ton|votre} mois, pas des certitudes.')) + '</p></section>';
       }
       return h;
     }
   };
 
   App.actions['mois.nav'] = (d) => {
-    const m = App.tabs.mois, x = new Date(m.annee, m.mois + +d, 1), now = new Date();
+    const m = App.tabs.mois, x = new Date(m.annee, m.mois + +d, 1), now = App.ui.jour();
     if (x > now) return;
     m.annee = x.getFullYear(); m.mois = x.getMonth(); m.an = m.annee; App._entree = true; App.render();
   };

@@ -14,8 +14,8 @@ window.App = window.App || {};
 
   App.pots = {
     KINDS: {
-      bonheurs: { titre: 'Pot à bonheurs', vide: 'Vos victoires et vos gratitudes viendront remplir ce pot.', un: 'gardé', plus: 'gardés' },
-      fun: { titre: 'Pot à fun facts', vide: 'Répondez à « Petit fun fact de cette journée » dans le Journal : il tombera ici.', un: 'gardé', plus: 'gardés' }
+      bonheurs: { titre: 'Pot à bonheurs', vide: '{Tes|Vos} victoires et {tes|vos} gratitudes viendront remplir ce pot.', un: 'gardé', plus: 'gardés' },
+      fun: { titre: 'Pot à fun facts', vide: '{Réponds|Répondez} à « Petit fun fact de cette journée » dans le Journal : il tombera ici.', un: 'gardé', plus: 'gardés' }
     },
     items(kind) {
       if (kind !== 'fun') return App.soin.pot(null);
@@ -61,7 +61,7 @@ window.App = window.App || {};
       App.ui.openSheet(App.ui.sheetHead(K.titre) + '<div class="bocal-g">' + this.dessin(kind, n) + '</div>'
         + (b ? this.papier(b) + (n > 1 ? '<button type="button" class="btn-primary btn-block mt-14" data-act="pots.autre" data-arg="' + kind + '">Piocher un autre</button>'
           + '<button type="button" class="btn-link btn-block mt-8" data-act="pots.tout" data-arg="' + kind + '">Tout voir</button>' : '')
-          : '<p class="muted center">' + App.ui.esc(K.vide) + '</p>'), { tall: true });
+          : '<p class="muted center">' + App.ui.esc(App.voix.t(K.vide)) + '</p>'), { tall: true });
     },
     autre(kind) { const el = document.getElementById('papier'), b = this.tirer(kind); if (el && b) el.outerHTML = this.papier(b); },
     /* Liste complète, du plus récent au plus ancien, 60 à la fois. */

@@ -40,7 +40,7 @@ App.update = {
     bar.setAttribute('role', 'status');
     bar.innerHTML = App.icon('download')
       + '<div class="update-txt"><b>Nouvelle version</b>'
-      + (this.busy() ? '<span>Ce que vous écrivez est gardé.</span>' : '') + '</div>'
+      + (this.busy() ? '<span>' + App.voix.t('Ce que {tu écris|vous écrivez} est gardé.') + '</span>' : '') + '</div>'
       + '<button type="button" class="btn-primary update-btn" data-act="update.apply">Installer</button>'
       + '<button type="button" class="btn-icon" aria-label="Plus tard" data-act="update.later">' + App.icon('x') + '</button>';
     document.body.appendChild(bar);

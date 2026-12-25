@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.13.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.14.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -27,6 +27,7 @@ App.render = function () {
   if (onb) { main.innerHTML = App.bienvenue.render(); document.getElementById('tabbar').innerHTML = ''; if (entree) App.entrer(main); return; }
   const t = App.tabs[App.current];
   main.innerHTML = t.render();
+  if (t.apres) t.apres();
   if (entree) App.entrer(main);
   document.getElementById('tabbar').innerHTML = App.TABS.map((k) => '<button type="button" class="' + (k === App.current ? 'active' + (entree ? ' bump' : '') : '') + '"'
     + (k === App.current ? ' aria-current="page"' : '') + ' aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
@@ -39,6 +40,7 @@ window.AUDIT_SCREENS = [
   ['Journal à remplir', () => { App.tabs.journal.editing = true; App.go('journal'); }],
   ['Journal rempli', () => { App.tabs.journal.editing = false; App.go('journal'); }],
   ['Humeur à remplir', () => { App.tabs.humeur.editing = true; App.go('humeur'); }],
+  ['Humeur : tout déplié', () => { const T = App.tabs.humeur; T.editing = true; T.tout = { emotions: true, aspects: true }; App.go('humeur'); T.tout = { emotions: false, aspects: false }; }],
   ['Humeur : carte', () => { App.tabs.humeur.editing = false; App.go('humeur'); }],
   ['Mois', () => { App.tabs.mois.annee = null; App.tabs.mois.vue = 'mois'; App.go('mois'); }],
   ['Mois précédent', () => App.actions['mois.nav']('-1')],
@@ -79,7 +81,14 @@ window.AUDIT_SCREENS = [
   App.bienvenue.init();
   App.render();
   // Météo (si une ville est choisie) : met à jour la phrase d'accueil quand elle arrive.
-  App.meteo.refresh(() => { if (App.current === 'journal') App.render(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { App.render(); App.meteo.refresh(() => App.render()); } });
+  // Seule la phrase change : redessiner l'écran fermerait le clavier pendant qu'on écrit.
+  const phrase = () => { const el = document.getElementById('lead'); if (el) el.textContent = App.accueil.lead(new Date(), App.meteo.cached()); };
+  App.meteo.refresh(phrase);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') {
+    // Retour dans l'appli en pleine saisie, le même jour : on ne touche à rien.
+    const a = document.activeElement, J = App.tabs.journal;
+    if (!(a && a.closest && a.closest('#journalForm') && J.jour === J.current())) App.render();
+    App.meteo.refresh(phrase);
+  } });
   App.update.init();
 })();

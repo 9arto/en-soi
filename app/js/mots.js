@@ -73,9 +73,11 @@ window.App = window.App || {};
     ecrire(txt, mois) {
       txt = String(txt || '').trim().slice(0, 4000);
       if (!txt || !DELAIS[mois]) return null;
-      const l = { id: nid('l'), txt, ecrit: Date.now(), ouvre: this.dateOuverture(+mois), lue: 0, maj: Date.now() };
-      D().lettres.push(l); App.db.save();
-      return l;
+      const l = { id: nid('l'), txt, ecrit: Date.now(), ouvre: this.dateOuverture(+mois), lue: 0, maj: Date.now() }, br = D().lettreBrouillon;
+      D().lettres.push(l); delete D().lettreBrouillon;
+      if (App.db.save(true)) return l;
+      D().lettres.pop(); if (br) D().lettreBrouillon = br; // mémoire pleine : la lettre reste en cours
+      return false;
     },
     ouvrable(l, day) { return l.ouvre <= (day || App.ui.today()); },
     /* Lettres arrivées et pas encore lues. */
@@ -115,7 +117,7 @@ window.App = window.App || {};
     /* Montrée le jour même seulement, tant qu'aucune lettre n'a été écrite ce jour-là et qu'elle n'est pas refusée. */
     invite(day) {
       const o = day === App.ui.today() && this.occasion(day);
-      if (!o || D().lettres.some((l) => iso(new Date(l.ecrit)) === day)) return null;
+      if (!o || D().lettres.some((l) => App.ui.jourDe(l.ecrit) === day)) return null;
       let refus = null; try { refus = localStorage.getItem(INVITE); } catch (e) {}
       return refus === day ? null : o;
     },
@@ -147,25 +149,30 @@ window.App = window.App || {};
         + '<path class="env-c" d="M50 47.500c-5-3.400-6.200-5.300-6.200-7.200a3.100 3.100 0 0 1 6.200-1 3.100 3.100 0 0 1 6.200 1c0 1.900-1.200 3.800-6.200 7.200z"/></svg>';
     },
     liste() {
-      const esc = App.ui.esc, F = this.favoris(), P = this.perso();
+      const esc = App.ui.esc, t = (s) => App.voix.t(s), F = this.favoris(), P = this.perso();
       App.ui.openSheet(App.ui.sheetHead('Mes affirmations')
-        + '<div class="sheet-sec"><h3>Écrites par vous</h3><p class="muted">Elles remplacent l\'affirmation du jour un jour sur trois.</p>'
+        + '<div class="sheet-sec"><h3>' + t('Écrites par {toi|vous}') + '</h3><p class="muted">Elles remplacent l\'affirmation du jour un jour sur trois.</p>'
         + P.map((a) => '<div class="mot-l"><p class="mot-t">« ' + esc(a.txt) + ' »</p><div class="mot-b">'
           + '<button type="button" class="btn-round" aria-label="Modifier" data-act="mots.modifier" data-arg="' + a.id + '">' + App.icon('pencil') + '</button>'
           + '<button type="button" class="btn-round" aria-label="Supprimer" data-act="mots.supprimer" data-arg="' + a.id + '">' + App.icon('x') + '</button></div></div>').join('')
-        + '<label for="motTxt" class="mt-14">' + (P.length ? 'Une autre' : 'Votre première affirmation') + '</label>'
+        + '<label for="motTxt" class="mt-14">' + (P.length ? 'Une autre' : t('{Ta|Votre} première affirmation')) + '</label>'
         + '<textarea id="motTxt" rows="2" maxlength="200" placeholder="Je suis capable de grandes choses."></textarea>'
         + '<button type="button" class="btn-primary btn-block mt-8" data-act="mots.ajouter">' + App.icon('plus') + 'Ajouter</button></div>'
         + '<div class="sheet-sec"><h3>Favorites</h3>'
         + (F.length ? F.map((f) => '<div class="mot-l"><p class="mot-t">« ' + esc(f.txt) + ' »</p><div class="mot-b">'
           + '<button type="button" class="aff-fav on" aria-pressed="true" aria-label="Retirer des favorites" data-act="mots.defav" data-arg="' + esc(f.cle) + '">' + App.icon('heart') + '</button></div></div>').join('')
-          : '<p class="muted">Touchez le cœur d\'une affirmation du jour pour la garder ici.</p>') + '</div>', { tall: true });
+          : '<p class="muted">' + t('{Touche|Touchez} le cœur d\'une affirmation du jour pour la garder ici.') + '</p>') + '</div>', { tall: true });
     },
-    brouillon: '', // lettre en cours : gardée si la fenêtre se ferme par erreur (tant que l'appli reste ouverte)
+    /* Lettre en cours : gardée à chaque lettre tapée, même si l'appli se ferme. */
+    get brouillon() { const b = D().lettreBrouillon; return b ? b.txt : ''; },
+    garderBrouillon(txt, mois) {
+      if (String(txt || '').trim()) D().lettreBrouillon = { txt: String(txt).slice(0, 4000), mois: mois || 3, maj: Date.now() }; else delete D().lettreBrouillon;
+      App.db.save();
+    },
     libelleSceller(mois) { return 'Sceller jusqu\'au ' + this.dateCourte(this.dateOuverture(mois)); },
     /* mois = délai choisi à l'ouverture (12 depuis l'invitation). */
     lettresSheet(liste, mois) {
-      delai = mois || 3;
+      delai = mois || (D().lettreBrouillon && D().lettreBrouillon.mois) || 3;
       const esc = App.ui.esc, t = (s) => App.voix.t(s), L = this.lettres().slice().sort((a, b) => (a.ouvre < b.ouvre ? -1 : 1)), today = App.ui.today();
       App.ui.openSheet(App.ui.sheetHead('Lettre à moi-même')
         + '<div class="env-g">' + this.enveloppe() + '</div><p class="muted center">' + esc(t('Scellée jusqu\'à sa date : même {toi, tu ne pourras|vous, vous ne pourrez} pas la relire avant.')) + '</p>'
@@ -193,12 +200,12 @@ window.App = window.App || {};
     App.ui.toast(on ? 'Gardée dans Pour moi' : 'Retirée des favorites');
   };
   App.actions['mots.liste'] = () => App.mots.liste();
-  App.actions['mots.lettres'] = (arg) => App.mots.lettresSheet(arg === 'liste', arg === 'an' ? 12 : 3);
+  App.actions['mots.lettres'] = (arg) => App.mots.lettresSheet(arg === 'liste', arg === 'an' ? 12 : 0);
   App.actions['mots.inviteNon'] = () => { try { localStorage.setItem(INVITE, App.ui.today()); } catch (e) {} App.render(); };
-  if (typeof document !== 'undefined') document.addEventListener('input', (e) => { if (e.target && e.target.id === 'lettreTxt') App.mots.brouillon = e.target.value; });
+  if (typeof document !== 'undefined') document.addEventListener('input', (e) => { if (e.target && e.target.id === 'lettreTxt') App.mots.garderBrouillon(e.target.value, delai); });
   App.actions['mots.ajouter'] = () => {
     const el = document.getElementById('motTxt');
-    if (!App.mots.ajouter(el && el.value)) { App.ui.toast('Écrivez d\'abord votre affirmation.'); return; }
+    if (!App.mots.ajouter(el && el.value)) { App.ui.toast(App.voix.t('{Écris|Écrivez} d\'abord {ton|votre} affirmation.')); return; }
     App.mots.liste(); App.render(); App.ui.toast('Ajoutée');
   };
   App.actions['mots.modifier'] = (id) => {
@@ -220,19 +227,21 @@ window.App = window.App || {};
   App.actions['mots.defav'] = (cle) => { App.mots.basculer(cle); App.mots.liste(); App.render(); };
   App.actions['mots.delai'] = (k, el) => {
     delai = +k;
+    const tx = document.getElementById('lettreTxt'); if (tx) App.mots.garderBrouillon(tx.value, delai);
     el.parentNode.querySelectorAll('button').forEach((b) => { const on = b === el; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     document.getElementById('lettreGo').textContent = App.mots.libelleSceller(delai);
   };
   App.actions['mots.sceller'] = () => {
     const el = document.getElementById('lettreTxt'), l = App.mots.ecrire(el && el.value, delai);
-    if (!l) { App.ui.toast('Écrivez d\'abord votre lettre.'); return; }
-    delai = 3; App.mots.brouillon = '';
+    if (l === false) { App.ui.plein(); return; }
+    if (!l) { App.ui.toast(App.voix.t('{Écris|Écrivez} d\'abord {ta|votre} lettre.')); return; }
+    delai = 3; el.value = '';
     App.ui.closeSheet(); App.render(); App.ui.toast('Scellée jusqu\'au ' + App.mots.dateCourte(l.ouvre));
   };
   App.actions['mots.lire'] = (id) => {
     const l = App.mots.lire(id);
     if (!l) return;
-    App.ui.openSheet(App.ui.sheetHead('Une lettre de vous') + '<p class="muted">Écrite le ' + App.ui.esc(fmtDate(iso(new Date(l.ecrit)))) + '</p>'
+    App.ui.openSheet(App.ui.sheetHead(App.voix.t('Une lettre de {toi|vous}')) + '<p class="muted">Écrite le ' + App.ui.esc(fmtDate(iso(new Date(l.ecrit)))) + '</p>'
       + '<div class="card lettre">' + App.ui.esc(l.txt).replace(/\n/g, '<br>') + '</div>'
       + '<button type="button" class="btn-secondary btn-block mt-14" data-act="mots.lettres">' + App.icon('feather') + 'Écrire une nouvelle lettre</button>', { tall: true });
     App.render();
