@@ -7,7 +7,7 @@
 - Dépôt public : aucune clé ni donnée personnelle (historique récent parcouru).
 
 ## Trouvé et corrigé
-1. **Règles trop larges** : à une adresse inventée, on pouvait déposer n'importe quel texte (hébergement sauvage, quota rempli plus vite avec des emojis). `serveur/regles.json` n'accepte plus que la forme d'un bloc chiffré. **À recoller dans Firebase**, puis relancer `attaque.js` : 0 faille attendue. Sans danger pour les journaux en attendant.
+1. **Règles trop larges** : à une adresse inventée, on pouvait déposer n'importe quel texte (hébergement sauvage, quota rempli plus vite avec des emojis). `serveur/regles.json` n'accepte plus que la forme d'un bloc chiffré. Collée dans Firebase par Jérémy le 25/12/2026, vérifiée : 46 contrôles, 0 faille.
 2. **Code vu par quelqu'un** : l'écran « Mon code » explique comment en changer (arrêter, puis réactiver).
 3. **Code donné par quelqu'un d'autre** : l'entrer relierait la suite du journal à un code que cette personne connaît. Avertissement ajouté sur l'écran de récupération.
 
