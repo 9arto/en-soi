@@ -103,8 +103,9 @@
 - Pas testé : vrai iPhone (fluidité, verre réel).
 - **Publié le 25/12/2026** (0.15 et 0.16 ensemble). Contrôlé en ligne : version 0.16.0, 4 onglets sans erreur, données intactes, outils et docs absents du site.
 
-## 25/12/2026 — v0.16.1 : animations fluides (pas encore publiée)
+## 25/12/2026 — v0.16.1 : animations fluides
 - Défauts signalés par Jérémy sur la 0.16.0, reproduits puis corrigés : pastille d'onglet qui s'arrêtait avant l'arrivée (un seul trajet calculé, `App.couler`) ; bulle des choix qui clignotait (relais sans fondu avec le vrai bouton) ; fenêtre qui s'effaçait en descendant (le voile sombre s'efface seul).
 - Allégé pour l'iPhone : plus de flou animé (affirmation mot à mot, sphère), plus d'ombre animée, reflets en pause pendant les grands mouvements.
 - Contrôle : nouveau « film » (25 ms par 25 ms) dans `tools/gestes` : arrêt, retour en arrière, clignotement, disparition, saut. Il signale les trois défauts sur la 0.16.0 ; 19 faux défauts sur 19 vus ; 0 défaut sur la 0.16.1.
 - Testé : 12 suites Node, audit 0 problème (16 passes × 42 écrans), 107 journées intactes. Pas testé : fluidité sur un vrai iPhone.
+- **Publié le 25/12/2026.** Contrôlé en ligne : version 0.16.1, 4 onglets sans erreur, données intactes.
