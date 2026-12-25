@@ -8,8 +8,10 @@ App.tabs = App.tabs || {};
     title: 'Pour moi', icon: 'heart',
     /* Mois terminés qui ont une lettre, du plus récent au plus ancien. */
     lettresMois() {
-      const now = App.ui.today().slice(0, 7), mois = [...new Set(Object.keys(App.db.data.days).map((k) => k.slice(0, 7)))].filter((m) => m < now).sort().reverse();
-      return mois.map((m) => App.recul.lettre(+m.slice(0, 4), +m.slice(5) - 1)).filter(Boolean);
+      // Compte seulement les journées notées : chaque lettre n'est écrite qu'à l'ouverture (rapide même après des années).
+      const now = App.ui.today().slice(0, 7), days = App.db.data.days, n = {};
+      Object.keys(days).forEach((k) => { const m = k.slice(0, 7); if (m < now && days[k].humeur && days[k].humeur.niveau) n[m] = (n[m] || 0) + 1; });
+      return Object.keys(n).filter((m) => n[m] >= App.recul.MIN_LETTRE).sort().reverse().map((cle) => ({ cle, titre: App.recul.titre(+cle.slice(5) - 1) }));
     },
     render() {
       const esc = App.ui.esc, day = App.ui.today(), M = App.mots, row = App.ui.row;
@@ -17,7 +19,7 @@ App.tabs = App.tabs || {};
       const a = M.lettres().length;
       const hero = '<span class="grow"><b>' + 'Lettre à moi-même</b><span class="muted">' + esc(M.etat(day)) + '</span></span>';
       return '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
-        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div>'
+        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('settings') + '</button></div>'
         + '<h1 class="hello">Pour moi</h1>'
         + M.arriveeCard(day)
         + (a ? '<button type="button" class="card env-t mt-14" data-act="mots.lettres" data-arg="liste">' + M.enveloppe() + hero + App.icon('chevron-right') + '</button>'

@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.14.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.15.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -24,13 +24,27 @@ App.render = function () {
   // Première ouverture : accueil guidé en plein écran, sans barre d'onglets.
   const onb = App.bienvenue && App.bienvenue.actif;
   document.body.classList.toggle('onb-on', !!onb);
-  if (onb) { main.innerHTML = App.bienvenue.render(); document.getElementById('tabbar').innerHTML = ''; if (entree) App.entrer(main); return; }
+  if (onb) { main.innerHTML = App.bienvenue.render(); App.barre(false); if (entree) App.entrer(main); return; }
   const t = App.tabs[App.current];
   main.innerHTML = t.render();
   if (t.apres) t.apres();
   if (entree) App.entrer(main);
-  document.getElementById('tabbar').innerHTML = App.TABS.map((k) => '<button type="button" class="' + (k === App.current ? 'active' + (entree ? ' bump' : '') : '') + '"'
-    + (k === App.current ? ' aria-current="page"' : '') + ' aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
+  App.barre(true);
+};
+/* Barre d'onglets : construite une seule fois, puis mise à jour sur place (sinon la pastille ne peut pas glisser). */
+App.barre = function (visible) {
+  const nav = document.getElementById('tabbar');
+  if (!visible) { nav.innerHTML = ''; return; }
+  if (!nav.childElementCount) nav.innerHTML = '<span class="lens" aria-hidden="true"></span>' + App.TABS.map((k) => '<button type="button" aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
+  const lens = nav.querySelector('.lens'), i = String(App.TABS.indexOf(App.current)), bouge = lens.dataset.i != null && lens.dataset.i !== i;
+  lens.dataset.i = i; lens.style.setProperty('--i', i);
+  nav.querySelectorAll('button').forEach((b) => {
+    const on = b.dataset.arg === App.current;
+    b.classList.toggle('active', on); b.classList.toggle('bump', on && bouge);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (bouge) { lens.classList.remove('etire'); void lens.offsetWidth; lens.classList.add('etire'); }
+  if (!lens.classList.contains('pret')) { void lens.offsetWidth; lens.classList.add('pret'); }
 };
 App.go = function (tab) { App.current = tab; App._entree = true; App.render(); window.scrollTo(0, 0); };
 App.actions.go = (tab) => App.go(tab);
@@ -43,6 +57,7 @@ window.AUDIT_SCREENS = [
   ['Humeur : tout déplié', () => { const T = App.tabs.humeur; T.editing = true; T.tout = { emotions: true, aspects: true }; App.go('humeur'); T.tout = { emotions: false, aspects: false }; }],
   ['Humeur : carte', () => { App.tabs.humeur.editing = false; App.go('humeur'); }],
   ['Mois', () => { App.tabs.mois.annee = null; App.tabs.mois.vue = 'mois'; App.go('mois'); }],
+  ['Mois avec les notes', () => { App.db.data.profile.notes = true; App.go('mois'); App.db.data.profile.notes = false; }],
   ['Mois précédent', () => App.actions['mois.nav']('-1')],
   ['Jour passé (journal)', () => { const d = new Date(); d.setDate(d.getDate() - 3); App.actions['mois.day'](d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }],
   ['Pour moi', () => { App.ui.closeSheet(); App.go('moi'); }],
@@ -54,6 +69,10 @@ window.AUDIT_SCREENS = [
   ['Réglages : meteo', () => App.tabs.profil.open('meteo')],
   ['Réglages : sante', () => App.tabs.profil.open('sante')],
   ['Réglages : sauvegarde', () => App.tabs.profil.open('sauvegarde')],
+  ['Réglages : mot de passe', () => App.tabs.profil.open('chiffrer')],
+  ['Réglages : tout effacer', () => App.tabs.profil.open('effacer')],
+  ['Ouvrir une sauvegarde protégée', () => App.tabs.profil.demanderMdp({})],
+  ['Effacer un jour', () => { App.ui.closeSheet(); App.actions['donnees.jour'](Object.keys(App.db.data.days).sort().pop()); }],
   ['Réglages : aide', () => App.tabs.profil.open('aide')],
   ['Ajouter une émotion', () => { App.ui.closeSheet(); App.go('humeur'); App.actions['humeur.ajout']('e:agreable'); }],
   ['Mes choix', () => { App.ui.closeSheet(); App.actions['humeur.gerer'](); }],

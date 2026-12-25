@@ -8,3 +8,5 @@ app/_apercu/
 # Note et captures d'origine (applis de tiers, photos) : gardées sur le Mac
 docs/references/
 .omc/
+
+.claude/
