@@ -22,6 +22,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - `docs/VERIFS.md` : vérifications avant publication.
 - `docs/REGLES.md` : conventions techniques propres à l'appli.
 - `docs/AUDIT.md` : audit complet du 25/12/2026, entièrement traité.
+- `docs/PLAN_SAUVEGARDE.md` : plan de la sauvegarde chiffrée en ligne et de l'import Santé (à valider).
 - `docs/SUIVI.md` : avancement daté.
 - `docs/DECISIONS.md` : décisions prises.
 - `docs/QUESTIONS.md` : questions ouvertes.
