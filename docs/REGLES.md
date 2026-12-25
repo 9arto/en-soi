@@ -16,3 +16,5 @@ Règles générales : skill `appli-iphone` (`regles.md`). Ici, seulement ce qui 
 - Pastille d'onglet : trajet = `App.couler` (une seule animation, départ de sa position réelle). Ne pas empiler transition + animation sur un même objet.
 
 - Sauvegarde en ligne : une donnée que la personne efface doit appeler `App.nuage.retirer(date ou id)` (sinon elle reste dans les copies de la semaine et du mois) ; une donnée importante gardée appelle `App.nuage.noter()`. Ne jamais changer le sel ni les mots « adresse » / « cle » de `App.nuage.cles` : tous les codes existants deviendraient inutilisables.
+- Dépôt public : aucun chiffre tiré de la santé ou des humeurs d'une personne dans `docs/`, `tests/` ou `app/` ; le mettre dans `prive/`.
+- Humeur reprise de Santé : `humeur.reprise = {source}`, posée seulement par `App.historique.ajouter`. La marque tombe dès que la personne enregistre l'humeur elle-même. Exclue des sujets, des liens et du rappel de Pour moi. Retrait = `App.historique.enlever`, qui pose le jeton `'reprise'` pour nettoyer aussi les copies en ligne.

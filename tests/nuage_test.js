@@ -28,7 +28,7 @@ const raz = () => Object.assign(S, { base: {}, journal: [], corps: [], panne: nu
 
 /* ---------- Un téléphone ---------- */
 const telephone = (donnees) => {
-  const App = charger(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/nuage.js', 'js/voix.js', 'js/mots.js']), b = App._bac;
+  const App = charger(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/historique.js', 'js/nuage.js', 'js/voix.js', 'js/mots.js']), b = App._bac;
   b.prevu = null; b.decalage = 0;
   Object.assign(b, { fetch: fauxFetch, Response, CompressionStream, DecompressionStream, AbortController, clearTimeout: (i) => (i === 'envoi' ? (b.prevu = null) : clearTimeout(i)),
     setTimeout: (f, ms) => (ms === 1500 ? (b.prevu = f, 'envoi') : setTimeout(f, ms)) }); // l'envoi différé est lancé à la main
@@ -167,6 +167,15 @@ const erreurDe = async (p) => { try { await p; return ''; } catch (e) { return e
   raz(); A = await actif(base()); const plus = Date.now() + 15 * 864e5; ok(A.nuage.alerte(plus) === '', 'rien à envoyer depuis 15 jours : pas d\'alerte');
   S.panne = () => 'coupe'; await A.nuage.envoyer(); ok(A.nuage.alerte() === '' && A.nuage.alerte(plus) === 'retard', '15 jours sans réussite : alerte'); S.panne = null;
   A._bac.localStorage.setItem(A.nuage.KEY, '{cassé'); ok(!A.nuage.actif() && await A.nuage.envoyer() === false, 'état illisible : éteinte, sans erreur');
+
+  /* ---------- Historique repris, puis retiré ---------- */
+  const hist = { format: 'en-soi-historique', version: 1, source: 'Santé', jours: { '2025-01-01': 5, '2025-01-02': 7 } };
+  raz(); A = await actif(base()); const nb = jours(A); A.historique.ajouter(hist); await partir(A);
+  ok(jours(A) === nb + 2 && Object.keys((await copie(A, 'jour')).days).length === nb + 2, 'historique repris : dans la copie en ligne');
+  A.historique.retirer(); await partir(A);
+  const restes = await A.nuage.chercher(etat(A).code);
+  ok(restes.length > 1 && restes.every((c) => !/"reprise"/.test(JSON.stringify(c.data))) && jours(A) === nb && !etat(A).conflit && !etat(A).retraits.length, 'historique retiré : enlevé de toutes les copies, sans fausse alerte');
+  A.historique.ajouter(hist); await partir(A); ok(Object.keys((await copie(A, 'jour')).days).length === nb + 2, 'historique remis : de nouveau en ligne');
 
   console.log(fails ? fails + ' échec(s)' : 'nuage : tout est bon');
   process.exit(fails ? 1 : 0);

@@ -12,11 +12,13 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - Publier seulement quand Jérémy écrit « publie » (envoi direct sur main → https://9arto.github.io/en-soi/).
 
 ## Index
-- `app/` : l'appli (ouvrir `app/index.html`). Version 0.17.0 (en ligne : 0.17.0).
+- `app/` : l'appli (ouvrir `app/index.html`). Version 0.18.0 préparée, non publiée (en ligne : 0.17.0). `js/historique.js` : reprise des humeurs de Santé.
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
-- `tests/` : `node tests/base_test.js` (données, nombres, échappement) ; `nuage_test.js` : sauvegarde en ligne, avec faux serveur. Toute suite `tests/*_test.js` est lancée avant publication.
+- `tests/` : `node tests/base_test.js` (données, nombres, échappement) ; `nuage_test.js` : sauvegarde en ligne, avec faux serveur ; `historique_test.js` : reprise et retrait des humeurs de Santé. Toute suite `tests/*_test.js` est lancée avant publication.
 - `tools/gestes/` : contrôle automatique des gestes, des animations et du verre (`gestes.js`, réglages dans `config.js`). Jamais publié.
 - `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles) ; `tools/nuage/vrai.js` : essai court sur le vrai serveur, casier supprimé ensuite ; `attaque.js` (règles du serveur), `lisible.js` (trafic illisible), `piege.js` (journal piégé). Jamais publiés.
+- `tools/import/` : fabrique le fichier d'historique de Jérémy à partir de sa vidéo de Santé (`video.js`), convertisseur et essai. Jamais publié.
+- `prive/` : `en-soi-historique.json` (humeurs de Jérémy, pour son seul iPhone) et `NOTES.md` (chiffres). **Ignoré par git, ne jamais publier ni copier dans `app/`.**
 - `docs/CAHIER.md` : cahier des charges complet validé (écrans, ajouts, lots).
 - `docs/references/` : note et captures d'origine.
 - `docs/RACCOURCI.md` : Raccourci iOS (rappel + sommeil/pas), pourquoi copier-coller.

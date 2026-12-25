@@ -5,7 +5,7 @@
 
    État, dans une clé à part (jamais exportée ni envoyée) : en-soi_nuage
      { code, on, tel, depuis ms, ok ms (dernière réussite), n (journées), emp (empreinte du dernier envoi), attente, erreur,
-       conflit { j, l }, retraits ['AAAA-MM-JJ' | id de lettre ou d'affirmation] (à enlever aussi des anciennes copies), sem, mois }
+       conflit { j, l }, retraits ['AAAA-MM-JJ' | id de lettre ou d'affirmation | 'reprise' = l'historique repris] (à enlever aussi des anciennes copies), sem, mois }
    Contenu d'une copie, avant chiffrement : { v, tel, le ms, n, data } */
 window.App = window.App || {};
 (() => {
@@ -49,14 +49,16 @@ window.App = window.App || {};
   const manques = (loin, ici, retraits) => {
     const j = Object.keys(loin.days || {}).filter((k) => ISO.test(k) && !retraits.includes(k) && ['journal', 'humeur'].some((p) => {
       const a = loin.days[k] && loin.days[k][p], b = ici.days[k] && ici.days[k][p];
-      return a && (!b || (a.savedAt || 0) > (b.savedAt || 0));
+      if (a && a.reprise && retraits.includes('reprise')) return false; // historique retiré par la personne
+      return a && (!b || App.db.age(a) > App.db.age(b));
     })).length;
     const l = (Array.isArray(loin.lettres) ? loin.lettres : []).filter((x) => objet(x) && !x.sup && !retraits.includes(x.id) && !ici.lettres.some((y) => y.id === x.id)).length;
     return { j, l };
   };
   const nettoyer = (data, retraits) => {
     retraits.forEach((r) => {
-      if (ISO.test(r)) PARTIES.forEach((p) => { if (objet(data[p])) delete data[p][r]; });
+      if (r === 'reprise') App.historique.enlever(data);
+      else if (ISO.test(r)) PARTIES.forEach((p) => { if (objet(data[p])) delete data[p][r]; });
       else for (const L of [data.lettres, data.perso && data.perso.affirmations]) if (Array.isArray(L)) L.forEach((l) => { if (l && l.id === r) { l.sup = true; l.maj = Date.now(); delete l.txt; } });
     });
     return data;

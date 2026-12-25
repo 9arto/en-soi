@@ -32,14 +32,14 @@ App.tabs = App.tabs || {};
     sante: ['Rappel et Santé', (p, esc, V) => '<div class="sheet-sec"><h3>Rappel du soir</h3><div class="pair"><input type="time" id="rapH" aria-label="Heure du rappel" value="' + App.rappel.HEURE + '">'
       + '<button type="button" class="btn-secondary" data-act="rappel.creer">' + App.icon('calendar') + 'Au calendrier</button></div>'
       + '<p class="muted mt-8">' + esc(V.t('{Ouvre|Ouvrez} le fichier, puis « Ajouter » : {ton|votre} iPhone préviendra chaque soir. Pour changer d\'heure, {supprime|supprimez} d\'abord l\'ancien événement « Un moment pour moi ».')) + '</p></div>'
-      + '<div class="sheet-sec"><h3>Sommeil et pas</h3><p class="muted">' + esc(V.t('Facultatif : un Raccourci iPhone prépare {ton|votre} sommeil et {tes|vos} pas, à coller dans Humeur.')) + '</p>'
+      + '<div class="sheet-sec"><h3>Sommeil</h3><p class="muted">' + esc(V.t('Facultatif : un Raccourci iPhone prépare {ton|votre} sommeil, à coller dans Humeur.')) + '</p>'
       + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">Installer le Raccourci</button></div>'
       + '<div class="sheet-sec"><h3>Bouton Santé dans Humeur</h3>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'],
     sauvegarde: ['Sauvegarde', (p, esc, V) => (App.nuage ? App.nuage.section() : '') + '<p class="muted">' + V.t(App.nuage && App.nuage.actif() ? 'Un fichier de temps en temps reste une bonne sécurité de plus.' : '{Tes|Vos} données ne sont que sur ce téléphone. {Exporte|Exportez}-les de temps en temps.') + '</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
       + '<button type="button" class="' + (App.nuage && App.nuage.possible() ? 'btn-secondary' : 'btn-primary') + ' btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
       + (App.donnees.possible() ? '<button type="button" class="btn-secondary btn-block mt-14" data-act="profil.page" data-arg="chiffrer">' + App.icon('lock') + 'Exporter avec un mot de passe</button>' : '')
       + '<label class="btn-secondary btn-block mt-14">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
-      + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'
+      + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>' + App.historique.lien()
       + '<button type="button" class="btn-link btn-block effacer mt-14" data-act="profil.page" data-arg="effacer">' + App.icon('trash') + 'Effacer toutes mes données</button>'],
     chiffrer: ['Avec un mot de passe', (p, esc, V) => (App.tabs.profil.pret
       ? '<p>Le fichier protégé est prêt.</p><button type="button" class="btn-primary btn-block mt-14" data-act="profil.pret">' + App.icon('download') + 'Enregistrer le fichier</button>'
@@ -55,10 +55,11 @@ App.tabs = App.tabs || {};
       + '<label for="effTxt">' + esc(V.t('Pour confirmer, {écris|écrivez} : effacer')) + '</label><input type="text" id="effTxt" autocomplete="off" autocapitalize="none" autocorrect="off">'
       + (App.nuage && App.nuage.actif() ? '<label class="coche"><input type="checkbox" id="effNuage" checked><span>' + esc(V.t('Supprimer aussi la copie en ligne. {Décoche|Décochez} pour pouvoir tout retrouver avec {ton|votre} code.')) + '</span></label>' : '')
       + '<button type="button" class="btn-secondary btn-danger btn-block mt-14" id="effGo" data-act="donnees.toutOui" disabled>' + App.icon('trash') + 'Effacer définitivement</button>'],
+    historique: ['Retirer l\'historique', () => App.historique.page()],
     aide: ['Besoin de parler ?', () => App.soin.aideCard(true)]
   };
 
-  const PARENT = { chiffrer: 'sauvegarde', effacer: 'sauvegarde' };
+  const PARENT = { chiffrer: 'sauvegarde', effacer: 'sauvegarde', historique: 'sauvegarde' };
   App.tabs.profil = {
     page: null, pret: null, PAGES, PARENT,
     /* La liste : chaque ligne montre son réglage actuel. */
@@ -141,7 +142,7 @@ App.tabs = App.tabs || {};
       const r = new FileReader();
       r.onload = () => {
         let raw = null; try { raw = JSON.parse(r.result); } catch (e) {}
-        if (App.donnees.estChiffre(raw)) this.demanderMdp(raw); else this.fusionner(raw);
+        if (App.donnees.estChiffre(raw)) this.demanderMdp(raw); else if (App.historique.est(raw)) App.historique.demander(raw); else this.fusionner(raw);
       };
       r.readAsText(file);
     },
