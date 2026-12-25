@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <!-- Sécurité (CSP) : seuls les fichiers de l'appli peuvent s'exécuter. Aucun script ni style écrit dans le HTML,
        aucun onclick="…" : les boutons utilisent data-act (voir js/ui.js). Un service extérieur (API) = l'ajouter à connect-src. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en-soi-default-rtdb.europe-west1.firebasedatabase.app; font-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>En soi</title>
   <meta name="color-scheme" content="dark light">

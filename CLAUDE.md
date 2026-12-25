@@ -12,11 +12,11 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - Publier seulement quand Jérémy écrit « publie » (envoi direct sur main → https://9arto.github.io/en-soi/).
 
 ## Index
-- `app/` : l'appli (ouvrir `app/index.html`). Version 0.17.0 en préparation, sauvegarde en ligne cachée tant que `App.nuage.URL` est vide (en ligne : 0.16.1).
+- `app/` : l'appli (ouvrir `app/index.html`). Version 0.17.0 en préparation, sauvegarde en ligne branchée sur le vrai serveur, option visible (en ligne : 0.16.1).
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
-- `tests/` : `node tests/base_test.js` (données, nombres, échappement). Toute suite `tests/*_test.js` est lancée avant publication.
+- `tests/` : `node tests/base_test.js` (données, nombres, échappement) ; `nuage_test.js` : sauvegarde en ligne, avec faux serveur. Toute suite `tests/*_test.js` est lancée avant publication.
 - `tools/gestes/` : contrôle automatique des gestes, des animations et du verre (`gestes.js`, réglages dans `config.js`). Jamais publié.
-- `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles). Jamais publié.
+- `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles) ; `tools/nuage/vrai.js` : essai court sur le vrai serveur, casier supprimé ensuite. Jamais publiés.
 - `docs/CAHIER.md` : cahier des charges complet validé (écrans, ajouts, lots).
 - `docs/references/` : note et captures d'origine.
 - `docs/RACCOURCI.md` : Raccourci iOS (rappel + sommeil/pas), pourquoi copier-coller.

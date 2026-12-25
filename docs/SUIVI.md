@@ -119,4 +119,10 @@
 - Fait : `js/nuage.js` (code, clés, chiffrement, envoi, trois copies, garde-fou, arrêt, récupération) et `js/nuage-ecrans.js` (écrans des maquettes). Branché sur : journée, lettre et affirmation gardées ou effacées, ouverture, retour dans l'appli, retour du réseau, « Tout effacer », accueil, rappel de Pour moi. Option cachée tant que `App.nuage.URL` est vide.
 - Testé : `tools/nuage/essai.js` (faux serveur local, WebKit) 38/38 ; 12 suites Node OK ; audit 0 problème (16 passes × 54 écrans, 107 journées intactes) ; gestes 0 défaut.
 - Pas testé : vrai Firebase, vrai iPhone (feuille de partage, copie du code, coupure quand l'appli passe en arrière-plan).
-- À faire : étape 0 (adresse de la base : dans `App.nuage.URL` ET dans `connect-src` d'`index.html`), étape 3 (`tests/nuage_test.js`), 4 (sécurité), 5 (iPhone puis « publie »).
+
+
+## 25/12/2026 — v0.17.0, étapes 0 et 3 : vrai serveur et tests (non publié)
+- Fait : base Firebase créée par Jérémy (Belgique) ; règles vérifiées à distance (racine et liste refusées, seules les trois copies d'une adresse de 64 caractères acceptées). Adresse dans `App.nuage.URL` ET `connect-src` d'`index.html` : l'option est maintenant visible.
+- Fait : `tests/nuage_test.js`, lancé avant chaque publication : code, chiffrement, pannes, coupure à chaque requête d'un envoi, garde-fou, effacement, arrêt, récupération, anciennes données. 15 sabotages volontaires du code : tous vus (1 contrôle ajouté pour le dernier). Aucun défaut trouvé dans l'appli.
+- Testé : `tools/nuage/vrai.js` sur le vrai serveur (envoi, relecture, second téléphone, suppression).
+- À faire : 4 (relecture sécurité), 5 (essai iPhone puis « publie »). Ne rien publier avant : publier rendrait l'option visible aux proches.
