@@ -139,8 +139,4 @@ window.App = window.App || {};
     const el = document.getElementById('potCard');
     if (el) el.outerHTML = App.soin.potCard(day);
   };
-  App.actions['soin.pot'] = () => {
-    const day = App.ui.today();
-    App.ui.openSheet(App.ui.sheetHead('Pot à bonheurs') + (App.soin.potCard(day) || '<p class="muted">Vos victoires et gratitudes viendront remplir le pot.</p>'));
-  };
 })();

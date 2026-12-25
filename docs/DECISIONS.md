@@ -32,3 +32,5 @@
 - **25/12/2026 — Direction A « Nacre épurée »** (choix de Jérémy face à B « style Kinetiks ») : règles de formes de Kinetiks, mais police à empattements et fond nacré gardés. Remplace « cartes en verre dépoli » et les boutons en dégradé. Maquette : `app/_apercu/maquette-v011-A-B.png`.
 - **25/12/2026 — Humeur : la note 1–10 en premier**, car c'est la seule réponse obligatoire.
 - **25/12/2026 — Pot à fun facts** : rempli par les réponses à « Petit fun fact de cette journée », anciennes comprises ; pas d'anecdotes générales.
+- **25/12/2026 — Onglet « Pour moi »** (choix de Jérémy face à « tout dans le profil ») : lettres, pots, affirmations et respiration y sont ; les Réglages ne contiennent que des réglages. Les pots quittent l'onglet Mois.
+- **25/12/2026 — Papier qui tombe dans le pot** : une seule fois, à la prochaine ouverture de « Pour moi ». Repère gardé à part (`en-soi_pots`), hors des données et de la sauvegarde.

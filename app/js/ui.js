@@ -28,9 +28,14 @@ App.ui = {
     bd.classList.remove('open');
     document.body.style.overflow = '';
   },
-  /* En-tête de fenêtre : titre + bouton fermer (aria-label obligatoire sur un bouton à icône seule). */
-  sheetHead(title) {
-    return '<div class="sheet-head"><h2>' + this.esc(title) + '</h2><button type="button" class="btn-icon" aria-label="Fermer" data-act="ui.close">' + App.icon('x') + '</button></div>';
+  /* En-tête de fenêtre : titre + bouton fermer, et flèche de retour si « retour » (nom d'action) est donné (aria-label obligatoire sur un bouton à icône seule). */
+  sheetHead(title, retour, arg) {
+    return '<div class="sheet-head">' + (retour ? '<button type="button" class="btn-icon retour" aria-label="Retour" data-act="' + retour + '" data-arg="' + this.esc(arg || '') + '">' + App.icon('chevron-left') + '</button>' : '') + '<h2>' + this.esc(title) + '</h2><button type="button" class="btn-icon" aria-label="Fermer" data-act="ui.close">' + App.icon('x') + '</button></div>';
+  },
+  /* Ligne d'une liste : icône, libellé, valeur actuelle, flèche. À mettre dans <div class="rangees">. */
+  row(icone, libelle, valeur, act, arg) {
+    return '<button type="button" class="rangee" data-act="' + act + '" data-arg="' + App.ui.esc(arg || '') + '">' + App.icon(icone) + '<span class="rangee-l">' + App.ui.esc(libelle) + '</span>'
+      + '<span class="rangee-v">' + App.ui.esc(valeur) + '</span>' + App.icon('chevron-right') + '</button>';
   },
   toast(msg) {
     const t = document.createElement('div');

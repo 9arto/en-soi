@@ -33,8 +33,9 @@ window.App = window.App || {};
         + '<ul class="onb-list">'
         + '<li>' + App.icon('feather') + '<span><b>Journal</b> : 5 questions le soir, puis le mémo de la journée.</span></li>'
         + '<li>' + App.icon('sun') + '<span><b>Humeur</b> : ' + esc(t('{tes|vos} émotions et la couleur de {ta|votre} journée.')) + '</span></li>'
-        + '<li>' + App.icon('calendar') + '<span><b>Mois</b> : ' + esc(t('{ton|votre} mois en couleurs et ce qui {te|vous} fait du bien.')) + '</span></li></ul>'
-        + '<p class="muted onb-l">Tout reste modifiable dans le Profil, en haut à droite.</p></div>'
+        + '<li>' + App.icon('calendar') + '<span><b>Mois</b> : ' + esc(t('{ton|votre} mois en couleurs et ce qui {te|vous} fait du bien.')) + '</span></li>'
+        + '<li>' + App.icon('heart') + '<span><b>Pour moi</b> : ' + esc(t('{tes|vos} lettres, {tes|vos} pots et une minute pour respirer.')) + '</span></li></ul>'
+        + '<p class="muted onb-l">Tout reste modifiable dans les Réglages, en haut à droite.</p></div>'
         + '<button type="button" class="btn-primary btn-block" data-act="bienvenue.fin">' + App.icon('feather') + 'Écrire ma première journée</button>';
       return h + '</div>';
     },

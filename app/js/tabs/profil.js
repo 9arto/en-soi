@@ -1,5 +1,5 @@
-/* En soi — Profil (fenêtre du bas, ouverte par l'icône en haut à droite) :
-   prénom, accords, tutoiement/vouvoiement, ton, anniversaire, ville pour la météo, apparence, sauvegarde. */
+/* En soi — Réglages (fenêtre du bas, ouverte par l'icône en haut à droite) : une liste courte, une page par ligne.
+   Contient : prénom, accords, tutoiement/vouvoiement, ton, anniversaire, ville pour la météo, apparence, sauvegarde. */
 window.App = window.App || {};
 App.tabs = App.tabs || {};
 (() => {
@@ -8,42 +8,54 @@ App.tabs = App.tabs || {};
     + Object.keys(opts).map((k) => '<button type="button" class="' + (k === cur ? 'active' : '') + '"' + (k === cur ? ' aria-pressed="true"' : ' aria-pressed="false"')
       + ' data-act="profil.set" data-arg="' + key + ':' + k + '">' + opts[k] + '</button>').join('') + '</div>';
 
-  App.tabs.profil = {
-    html() {
-      const esc = App.ui.esc, p = App.db.data.profile, V = App.voix;
+
+  /* Pages des réglages : la liste (null), puis une page par ligne. */
+  const PAGES = {
+    vous: ['Prénom et accords', (p, esc, V) => '<label for="pName">Prénom</label><input type="text" id="pName" maxlength="40" autocomplete="given-name" value="' + esc(p.name) + '" placeholder="Votre prénom">'
+      + '<div class="sheet-sec"><h3>Accords</h3>' + seg('Accords', 'accord', V.ACCORDS, p.accord) + '<p class="muted mt-8">Exemple : « ' + esc(V.t('Je suis [fière|fier|fier·e] de moi.', p)) + ' »</p></div>'],
+    voix: ['L\'appli me parle', (p, esc, V) => '<div class="sheet-sec"><h3>On me dit</h3>' + seg('Tutoiement ou vouvoiement', 'adresse', { vous: 'Vous', tu: 'Tu' }, p.adresse) + '</div>'
+      + '<div class="sheet-sec"><h3>Ton</h3>' + seg('Ton', 'ton', V.TONS, p.ton) + '<p class="muted mt-8">Exemple : « ' + esc(V.phrase('lead', App.ui.today(), p)) + ' »</p></div>'],
+    anniv: ['Anniversaire', (p) => {
       const [am, ad] = p.anniv ? p.anniv.split('-').map(Number) : [0, 0];
-      return App.ui.sheetHead('Profil')
-        + '<label for="pName">Prénom</label><input type="text" id="pName" maxlength="40" autocomplete="given-name" value="' + esc(p.name) + '" placeholder="Votre prénom">'
-        + '<div class="sheet-sec"><h3>Accords</h3>' + seg('Accords', 'accord', V.ACCORDS, p.accord) + '</div>'
-        + '<div class="sheet-sec"><h3>Je préfère qu\'on me dise</h3>' + seg('Tutoiement ou vouvoiement', 'adresse', { vous: 'Vous', tu: 'Tu' }, p.adresse) + '</div>'
-        + '<div class="sheet-sec"><h3>Ton de l\'appli</h3>' + seg('Ton', 'ton', V.TONS, p.ton)
-        + '<p class="muted mt-8">' + esc(V.phrase('lead', App.ui.today(), p)) + '</p></div>'
-        + '<div class="sheet-sec"><h3>Anniversaire</h3><div class="pair">'
+      return '<div class="pair">'
         + '<select id="pAnnivJ" aria-label="Jour d\'anniversaire"><option value="0">Jour</option>' + Array.from({ length: 31 }, (_, i) => '<option value="' + (i + 1) + '"' + (ad === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>'
-        + '<select id="pAnnivM" aria-label="Mois d\'anniversaire"><option value="0">Mois</option>' + MOIS.map((m, i) => '<option value="' + (i + 1) + '"' + (am === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>'
-        + '</div></div>'
-        + '<div class="sheet-sec"><h3>Météo de l\'accueil</h3>'
-        + (p.ville
-          ? '<div class="pair-row">' + App.icon('map-pin') + '<span class="grow">' + esc(p.ville.name) + '</span><button type="button" class="btn-link" data-act="profil.villeOff">Retirer</button></div>'
-          : '<div class="pair"><input type="text" id="pVille" placeholder="Votre ville" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>'
-            + '<p class="muted mt-8">Facultatif. Seule la ville est envoyée au service météo, jamais votre journal.</p>')
-        + '</div>'
-        + '<div class="sheet-sec"><h3>Rappel et Santé</h3><p class="muted">Un Raccourci iPhone vous rappelle votre journal le soir et prépare votre sommeil et vos pas.</p>'
-        + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">' + App.icon('heart') + 'Installer le Raccourci</button>'
-        + '<div class="mt-14"></div>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Bouton Santé affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'
-        + App.mots.section()
-        + '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
-          + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
-        + '<div class="sheet-sec"><h3>Apparence</h3>' + seg('Apparence', 'theme', App.theme.LABELS, App.theme.get()) + '</div>'
-        + '<div class="sheet-sec"><h3>Sauvegarde</h3><p class="muted">Vos données restent sur ce téléphone. Exportez-les de temps en temps.</p>'
-        + '<p class="muted mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
-        + '<button type="button" class="btn-secondary btn-block mt-8" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
-        + '<label class="btn-secondary btn-block mt-8">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
-        + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p></div>'
-        + '<div class="sheet-sec">' + App.soin.aideCard(true) + '</div>'
-        + '<p class="muted center mt-20">En soi · version ' + App.VERSION + '<br>Météo : Open-Meteo.com (CC BY 4.0)</p>';
+        + '<select id="pAnnivM" aria-label="Mois d\'anniversaire"><option value="0">Mois</option>' + MOIS.map((m, i) => '<option value="' + (i + 1) + '"' + (am === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></div>';
+    }],
+    couleurs: ['Couleurs et thème', (p) => '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
+      + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
+      + '<div class="sheet-sec"><h3>Thème</h3>' + seg('Thème', 'theme', App.theme.LABELS, App.theme.get()) + '<p class="muted mt-8">Auto suit le réglage de l\'iPhone.</p></div>'],
+    meteo: ['Météo de l\'accueil', (p, esc) => (p.ville
+      ? '<div class="pair-row">' + App.icon('map-pin') + '<span class="grow">' + esc(p.ville.name) + '</span><button type="button" class="btn-link" data-act="profil.villeOff">Retirer</button></div>'
+      : '<div class="pair"><input type="text" id="pVille" placeholder="Votre ville" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>')
+      + '<p class="muted mt-8">Seule la ville est envoyée au service météo, jamais votre journal.<br>Source : Open-Meteo.com (CC BY 4.0)</p>'],
+    sante: ['Rappel et Santé', (p) => '<p class="muted">Un Raccourci iPhone vous rappelle votre journal le soir et prépare votre sommeil et vos pas.</p>'
+      + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">Installer le Raccourci</button>'
+      + '<div class="sheet-sec"><h3>Bouton Santé dans Humeur</h3>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'],
+    sauvegarde: ['Sauvegarde', (p, esc) => '<p class="muted">Vos données ne sont que sur ce téléphone. Exportez-les de temps en temps.</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
+      + '<button type="button" class="btn-primary btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
+      + '<label class="btn-secondary btn-block mt-14">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
+      + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'],
+    aide: ['Besoin de parler ?', () => App.soin.aideCard(true)]
+  };
+
+  App.tabs.profil = {
+    page: null, PAGES,
+    /* La liste : chaque ligne montre son réglage actuel. */
+    html() {
+      const esc = App.ui.esc, p = App.db.data.profile, V = App.voix, row = App.ui.row;
+      const r = (ico, k, v, titre) => row(ico, titre || PAGES[k][0], v, 'profil.page', k);
+      if (this.page) return App.ui.sheetHead(PAGES[this.page][0], 'profil.page', '') + '<div id="reglages">' + PAGES[this.page][1](p, esc, V) + '</div>';
+      const [am, ad] = p.anniv ? p.anniv.split('-').map(Number) : [0, 0], j = App.db.data.lastExport ? Math.floor((Date.now() - App.db.data.lastExport) / 864e5) : -1;
+      return App.ui.sheetHead('Réglages') + '<div id="reglages">'
+        + '<h3 class="rangees-t">' + esc(V.t('{Toi|Vous}')) + '</h3><div class="rangees">' + r('user', 'vous', p.name || 'À remplir') + r('message', 'voix', (p.adresse === 'tu' ? 'Tu' : 'Vous') + ', ' + V.TONS[p.ton].toLowerCase())
+        + r('gift', 'anniv', p.anniv ? ad + ' ' + MOIS[am - 1] : 'À remplir') + '</div>'
+        + '<h3 class="rangees-t">L\'appli</h3><div class="rangees">' + r('palette', 'couleurs', App.ambiance.LABELS[p.ambiance] + ', ' + App.theme.LABELS[App.theme.get()].toLowerCase())
+        + r('map-pin', 'meteo', p.ville ? p.ville.name : 'Sans') + r('moon', 'sante', p.sante ? 'Activé' : 'À installer') + '</div>'
+        + '<h3 class="rangees-t">' + esc(V.t('{Tes|Vos} données')) + '</h3><div class="rangees">' + r('download', 'sauvegarde', j < 0 ? 'Aucune' : j < 1 ? 'Aujourd\'hui' : j === 1 ? 'Hier' : 'Il y a ' + j + ' jours') + '</div>'
+        + '<div class="rangees mt-14">' + r('phone', 'aide', '3114') + '</div>'
+        + '<p class="muted center mt-14">En soi, version ' + App.VERSION + '</p></div>';
     },
-    open() { App.ui.openSheet(this.html(), { tall: true }); },
+    open(page) { this.page = PAGES[page] ? page : null; App.ui.openSheet(this.html(), { tall: true }); },
     /* Redessine la fenêtre sans la refermer ni perdre la position. */
     refresh() {
       const panel = document.querySelector('.sheet-panel'), top = panel.scrollTop;
@@ -77,7 +89,7 @@ App.tabs = App.tabs || {};
     /* iPhone : feuille de partage (« Enregistrer dans Fichiers ») ; sinon téléchargement. */
     async exportData() {
       const nom = 'en-soi-' + App.ui.today() + '.json', json = App.db.exportJSON();
-      const fait = () => { App.db.data.lastExport = Date.now(); App.db.save(); App.ui.toast('Sauvegarde prête.'); if (document.querySelector('.sheet-panel #pName')) this.refresh(); else App.render(); };
+      const fait = () => { App.db.data.lastExport = Date.now(); App.db.save(); App.ui.toast('Sauvegarde prête.'); if (document.querySelector('.sheet-backdrop.open #reglages')) this.refresh(); else App.render(); };
       try {
         const file = new File([json], nom, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde En soi' }); fait(); return; }
@@ -102,6 +114,7 @@ App.tabs = App.tabs || {};
   };
 
   App.actions['profil.open'] = () => App.tabs.profil.open();
+  App.actions['profil.page'] = (k) => App.tabs.profil.open(k);
   App.actions['profil.set'] = (arg) => App.tabs.profil.set(arg);
   App.actions['profil.ville'] = () => App.tabs.profil.ville();
   App.actions['profil.villeOff'] = () => { App.db.data.profile.ville = null; App.db.save(); App.meteo.oublier(); App.tabs.profil.refresh(); };
