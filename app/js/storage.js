@@ -130,7 +130,7 @@ window.App = window.App || {};
       const D = this.data, avant = D.days[iso], br = D[brouillons][iso];
       D.days[iso] = Object.assign({}, avant, { [partie]: valeur });
       delete D[brouillons][iso];
-      if (this.save(true)) return true;
+      if (this.save(true)) { if (App.nuage) App.nuage.noter(); return true; }
       if (avant) D.days[iso] = avant; else delete D.days[iso];
       D[brouillons][iso] = br || valeur;
       return false;
@@ -154,6 +154,7 @@ window.App = window.App || {};
       if (!this.save(true)) { P.forEach((k, i) => { if (avant[i] !== undefined) D[k][iso] = avant[i]; }); return false; }
       const copie = this.KEY + '_avant_import';
       try { const c = JSON.parse(localStorage.getItem(copie) || 'null'); if (c) { P.forEach((k) => { if (c[k]) delete c[k][iso]; }); localStorage.setItem(copie, JSON.stringify(c)); } } catch (e) {}
+      if (App.nuage) App.nuage.retirer(iso);
       return true;
     },
     /* Efface tout ce qu'En soi garde sur ce téléphone, et rien d'autre : les autres applis du site ont leurs propres clés. */

@@ -35,8 +35,8 @@ App.tabs = App.tabs || {};
       + '<div class="sheet-sec"><h3>Sommeil et pas</h3><p class="muted">' + esc(V.t('Facultatif : un Raccourci iPhone prépare {ton|votre} sommeil et {tes|vos} pas, à coller dans Humeur.')) + '</p>'
       + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">Installer le Raccourci</button></div>'
       + '<div class="sheet-sec"><h3>Bouton Santé dans Humeur</h3>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'],
-    sauvegarde: ['Sauvegarde', (p, esc, V) => '<p class="muted">' + V.t('{Tes|Vos} données ne sont que sur ce téléphone. {Exporte|Exportez}-les de temps en temps.') + '</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
-      + '<button type="button" class="btn-primary btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
+    sauvegarde: ['Sauvegarde', (p, esc, V) => (App.nuage ? App.nuage.section() : '') + '<p class="muted">' + V.t(App.nuage && App.nuage.actif() ? 'Un fichier de temps en temps reste une bonne sécurité de plus.' : '{Tes|Vos} données ne sont que sur ce téléphone. {Exporte|Exportez}-les de temps en temps.') + '</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
+      + '<button type="button" class="' + (App.nuage && App.nuage.possible() ? 'btn-secondary' : 'btn-primary') + ' btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
       + (App.donnees.possible() ? '<button type="button" class="btn-secondary btn-block mt-14" data-act="profil.page" data-arg="chiffrer">' + App.icon('lock') + 'Exporter avec un mot de passe</button>' : '')
       + '<label class="btn-secondary btn-block mt-14">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
       + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'
@@ -53,13 +53,14 @@ App.tabs = App.tabs || {};
       + '<p class="muted">' + esc(App.tabs.profil.derniere()) + ' Les fichiers déjà exportés ne sont pas touchés.</p>'
       + '<button type="button" class="btn-secondary btn-block" data-act="profil.export">' + App.icon('download') + 'Exporter d\'abord</button>'
       + '<label for="effTxt">' + esc(V.t('Pour confirmer, {écris|écrivez} : effacer')) + '</label><input type="text" id="effTxt" autocomplete="off" autocapitalize="none" autocorrect="off">'
+      + (App.nuage && App.nuage.actif() ? '<label class="coche"><input type="checkbox" id="effNuage" checked><span>' + esc(V.t('Supprimer aussi la copie en ligne. {Décoche|Décochez} pour pouvoir tout retrouver avec {ton|votre} code.')) + '</span></label>' : '')
       + '<button type="button" class="btn-secondary btn-danger btn-block mt-14" id="effGo" data-act="donnees.toutOui" disabled>' + App.icon('trash') + 'Effacer définitivement</button>'],
     aide: ['Besoin de parler ?', () => App.soin.aideCard(true)]
   };
 
   const PARENT = { chiffrer: 'sauvegarde', effacer: 'sauvegarde' };
   App.tabs.profil = {
-    page: null, pret: null, PAGES,
+    page: null, pret: null, PAGES, PARENT,
     /* La liste : chaque ligne montre son réglage actuel. */
     html() {
       const esc = App.ui.esc, p = App.db.data.profile, V = App.voix, row = App.ui.row;
@@ -71,7 +72,7 @@ App.tabs = App.tabs || {};
         + r('gift', 'anniv', p.anniv ? ad + ' ' + MOIS[am - 1] : 'À remplir') + '</div>'
         + '<h3 class="rangees-t">L\'appli</h3><div class="rangees">' + r('palette', 'couleurs', App.ambiance.LABELS[p.ambiance] + ', ' + App.theme.LABELS[App.theme.get()].toLowerCase())
         + r('map-pin', 'meteo', p.ville ? p.ville.name : 'Sans') + r('moon', 'sante', '') + '</div>'
-        + '<h3 class="rangees-t">' + esc(V.t('{Tes|Vos} données')) + '</h3><div class="rangees">' + r('download', 'sauvegarde', j < 0 ? 'Aucune' : j < 1 ? 'Aujourd\'hui' : j === 1 ? 'Hier' : 'Il y a ' + j + ' jours') + '</div>'
+        + '<h3 class="rangees-t">' + esc(V.t('{Tes|Vos} données')) + '</h3><div class="rangees">' + r('download', 'sauvegarde', App.nuage && App.nuage.actif() ? App.nuage.mot() : j < 0 ? 'Aucune' : j < 1 ? 'Aujourd\'hui' : j === 1 ? 'Hier' : 'Il y a ' + j + ' jours') + '</div>'
         + '<div class="rangees mt-14">' + r('phone', 'aide', '3114') + '</div>'
         + '<p class="muted center mt-14">En soi, version ' + App.VERSION + '</p></div>';
     },
@@ -103,10 +104,10 @@ App.tabs = App.tabs || {};
       }).catch(() => App.ui.toast(App.voix.t('Pas de connexion : {réessaie|réessayez} plus tard.')));
     },
     derniere() {
-      const t = App.db.data.lastExport;
-      if (!t) return 'Aucune sauvegarde pour l\'instant.';
+      const t = App.db.data.lastExport, enLigne = App.nuage && App.nuage.possible(); // deux sortes de sauvegarde : dire laquelle
+      if (!t) return enLigne ? 'Aucun fichier exporté pour l\'instant.' : 'Aucune sauvegarde pour l\'instant.';
       const j = Math.floor((Date.now() - t) / 864e5);
-      return 'Dernière sauvegarde : ' + (j < 1 ? 'aujourd\'hui' : j === 1 ? 'hier' : 'il y a ' + j + ' jours') + '.';
+      return (enLigne ? 'Dernier fichier : ' : 'Dernière sauvegarde : ') + (j < 1 ? 'aujourd\'hui' : j === 1 ? 'hier' : 'il y a ' + j + ' jours') + '.';
     },
     /* iPhone : feuille de partage (« Enregistrer dans Fichiers ») ; sinon téléchargement. */
     exportData() { return this.partager(App.db.exportJSON(), 'en-soi-' + App.ui.today() + '.json'); },
@@ -160,11 +161,17 @@ App.tabs = App.tabs || {};
       this._raw = null; this.fusionner(d);
     },
     fusionner(raw) {
-        const B = App.bienvenue, n = App.db.fusion(raw);
+      const n = App.db.fusion(raw);
+      if (n >= 0 && App.nuage) App.nuage.noter();
+      this.apresFusion(n, 'ce fichier');
+    },
+    /* Message et écran après une restauration (fichier ou copie en ligne). */
+    apresFusion(n, source) {
+        const B = App.bienvenue;
         if (n === -1) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
         if (n === -2) { App.ui.toast(App.voix.t('Mémoire pleine : rien n\'a été changé.'), 6000); return; }
         App.ambiance.apply(App.db.data.profile.ambiance); App.texte.apply(App.db.data.profile.texte);
-        App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ce fichier.');
+        App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ' + source + '.');
         if (B && B.actif) { // restauré depuis l'accueil : on entre directement dans l'appli (ou on demande juste le prénom)
           App.ui.closeSheet();
           if (App.db.data.profile.name) App.actions['bienvenue.fin'](); else { B.etape = 1; App.render(); }

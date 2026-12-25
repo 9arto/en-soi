@@ -47,3 +47,6 @@
 - **25/12/2026 — Contrôle des gestes obligatoire** avant « fini » et avant publication : l'audit d'écrans figés ne voit ni les mouvements ni la transparence.
 - **25/12/2026 — Sauvegarde en ligne chiffrée, facultative, sur Firebase (Belgique)** : validée par Jérémy. Remplace « aucun serveur » (06/12). Détail : `docs/PLAN_SAUVEGARDE.md`.
 - **25/12/2026 — Les pas sont inutiles dans En soi** (Jérémy) : à retirer de l'affichage en v0.18, sans effacer les valeurs enregistrées. L'import Santé vise l'humeur des jours d'avant l'appli.
+- **25/12/2026 — Garde-fou de la sauvegarde en ligne : par journée, pas par taille.** Avant chaque envoi, la copie en ligne est relue ; si elle contient une journée ou une lettre absente (ou plus récente) que la personne n'a pas effacée elle-même, rien n'est remplacé et l'appli demande. Raison : plus sûr que « nettement plus petite » ; couvre aussi l'ancien téléphone encore utilisé et des données abîmées.
+- **25/12/2026 — Récupérer avec un code relance la sauvegarde avec ce même code** sur le nouveau téléphone (dit à l'écran), sauf si ce téléphone a déjà la sienne.
+- **25/12/2026 — « Tout effacer » : case « Supprimer aussi la copie en ligne » cochée d'avance.** Si la suppression échoue, rien n'est effacé.

@@ -81,11 +81,17 @@ window.App = window.App || {};
     rappel(maintenant) {
       const D = App.db.data, now = maintenant || Date.now(), ks = Object.keys(D.days).sort();
       if (ks.length < 3 || now - D.exportSnooze < 3 * 864e5) return false;
+      const ligne = App.nuage && App.nuage.actif();
+      if (ligne) return !!App.nuage.alerte(now);
       const ref = D.lastExport || Date.parse(ks[0] + 'T12:00:00');
       return now - ref > 14 * 864e5;
     },
     rappelCard() {
       if (!this.rappel()) return '';
+      if (App.nuage && App.nuage.actif()) return '<section class="card rappel"><div class="kicker">Sauvegarde</div><p class="mt-8">' + App.ui.esc(App.voix.t(App.nuage.alerte() === 'conflit'
+        ? 'La copie en ligne contient des journées absentes de ce téléphone.' : 'La sauvegarde en ligne n\'a pas abouti depuis plus de 2 semaines.')) + '</p>'
+        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="profil.page" data-arg="sauvegarde">' + App.icon('lock') + 'Voir</button>'
+        + '<button type="button" class="btn-link" data-act="soin.plusTard">Plus tard</button></div></section>';
       const t = (s) => App.voix.t(s), D = App.db.data;
       return '<section class="card rappel"><div class="kicker">Sauvegarde</div><p class="mt-8">' + App.ui.esc(t('{Tes|Vos} souvenirs ne sont que sur ce téléphone. '
         + (D.lastExport ? 'La dernière sauvegarde date de plus de 2 semaines.' : '{Fais|Faites} une première sauvegarde, pour ne rien perdre.'))) + '</p>'

@@ -14,3 +14,5 @@ Règles générales : skill `appli-iphone` (`regles.md`). Ici, seulement ce qui 
 - Fenêtre : ouvrir et fermer seulement par `App.ui.openSheet` / `closeSheet` (gèrent aussi VoiceOver).
 - Animations : changement d'onglet = `App.partir` / `App.glisser` ; choix en rangée = automatique pour tout groupe `.segmented` ou `.scale5` ayant un `aria-label` (`App.ui.glisserChoix`) ; `App._entree` vaut `'cascade'`, `'glisse'` ou `true`. Une animation lancée par le JS doit tester `App.calme()`.
 - Pastille d'onglet : trajet = `App.couler` (une seule animation, départ de sa position réelle). Ne pas empiler transition + animation sur un même objet.
+
+- Sauvegarde en ligne : une donnée que la personne efface doit appeler `App.nuage.retirer(date ou id)` (sinon elle reste dans les copies de la semaine et du mois) ; une donnée importante gardée appelle `App.nuage.noter()`. Ne jamais changer le sel ni les mots « adresse » / « cle » de `App.nuage.cles` : tous les codes existants deviendraient inutilisables.

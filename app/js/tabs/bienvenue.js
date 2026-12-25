@@ -17,8 +17,8 @@ window.App = window.App || {};
       let h = '<div class="onb"><div class="onb-top">' + retour + dots + '<span class="onb-pad"></span></div><div class="onb-body">';
       if (e === 0) h += '<img class="onb-logo" src="icons/icon.svg" alt=""><h1 class="hello onb-t">En soi</h1>'
         + '<p class="lead onb-l">Un journal de gratitude et d\'humeur, pour prendre soin de soi un soir après l\'autre.</p>'
-        + '<p class="muted onb-l">Tout ce que vous écrivez reste sur ce téléphone.</p></div>' + suite('Commencer')
-        + '<label class="btn-link btn-block mt-8">J\'ai déjà une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>';
+        + '<p class="muted onb-l">Tout ce que vous écrivez reste sur ce téléphone' + (App.nuage && App.nuage.possible() ? ', sauf si vous choisissez de le sauvegarder en ligne, chiffré' : '') + '.</p></div>' + suite('Commencer')
+        + (App.nuage && App.nuage.possible() ? '<button type="button" class="btn-link btn-block mt-8" data-act="nuage.dejaUne">J\'ai déjà une sauvegarde</button>' : '<label class="btn-link btn-block mt-8">J\'ai déjà une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>');
       else if (e === 1) h += '<h1 class="hello onb-t">Comment vous appelez-vous ?</h1><p class="lead onb-l">Votre prénom apparaîtra dans l\'accueil.</p>'
         + '<input type="text" id="onbName" class="onb-input" maxlength="40" autocomplete="given-name" enterkeyhint="next" aria-label="Prénom" placeholder="Votre prénom" value="' + esc(p.name) + '"></div>'
         + suite('Continuer');

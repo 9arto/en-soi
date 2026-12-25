@@ -114,3 +114,9 @@
 ## 25/12/2026 — Préparation v0.17 (sauvegarde en ligne) et v0.18 (humeurs de Santé)
 - Fait : plan validé, 7 maquettes (`app/_apercu/maquettes-sauvegarde-clair.png` et `-sombre.png`), règles du serveur et guide Firebase. Aucun code dans l'appli.
 - Attendu de Jérémy : avis sur les maquettes, adresse de la base, export Santé dans `prive/`.
+
+## 25/12/2026 — v0.17.0, étape 2 : code de la sauvegarde en ligne (non publié)
+- Fait : `js/nuage.js` (code, clés, chiffrement, envoi, trois copies, garde-fou, arrêt, récupération) et `js/nuage-ecrans.js` (écrans des maquettes). Branché sur : journée, lettre et affirmation gardées ou effacées, ouverture, retour dans l'appli, retour du réseau, « Tout effacer », accueil, rappel de Pour moi. Option cachée tant que `App.nuage.URL` est vide.
+- Testé : `tools/nuage/essai.js` (faux serveur local, WebKit) 38/38 ; 12 suites Node OK ; audit 0 problème (16 passes × 54 écrans, 107 journées intactes) ; gestes 0 défaut.
+- Pas testé : vrai Firebase, vrai iPhone (feuille de partage, copie du code, coupure quand l'appli passe en arrière-plan).
+- À faire : étape 0 (adresse de la base : dans `App.nuage.URL` ET dans `connect-src` d'`index.html`), étape 3 (`tests/nuage_test.js`), 4 (sécurité), 5 (iPhone puis « publie »).
