@@ -12,7 +12,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - Publier seulement quand Jérémy écrit « publie » (envoi direct sur main → https://9arto.github.io/en-soi/).
 
 ## Index
-- `app/` : l'appli (ouvrir `app/index.html`). Version 0.16.0 (en ligne : 0.16.0).
+- `app/` : l'appli (ouvrir `app/index.html`). Version 0.16.1 (en ligne : 0.16.0).
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
 - `tests/` : `node tests/base_test.js` (données, nombres, échappement). Toute suite `tests/*_test.js` est lancée avant publication.
 - `tools/gestes/` : contrôle automatique des gestes, des animations et du verre (`gestes.js`, réglages dans `config.js`). Jamais publié.

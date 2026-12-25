@@ -28,6 +28,7 @@ Nouvel écran ou nouvelle fenêtre = ajouté à `AUDIT_SCREENS`. Après ajout d'
 ## 3 bis. Gestes, animations et verre (outil `gestes.js`, obligatoire)
 `node tools/gestes/gestes.js` (~40 s, objectif 0 défaut). L'audit ci-dessus regarde des écrans figés ; celui-ci touche l'appli et mesure :
 barre vraiment transparente et rien d'opaque autour ; pastilles qui glissent, restent dans leur cadre et s'arrêtent à leur place ; durées, animations lourdes, contenu resté invisible, vide sous une fenêtre ; « Réduire les animations » ; touchers rapides ; boutons muets, recouverts ou cachés derrière la barre.
+- Partie « film » (`--film` pour elle seule) : temps figé, avancé de 25 ms en 25 ms ; voit arrêt en route, clignotement, disparition avant la fin, saut si on change d'avis.
 - **Nouvelle animation ou nouveau geste = une ligne dans `tools/gestes/config.js`.** Un geste absent de la liste n'est pas contrôlé.
 - Outil ou config modifié : `node tools/gestes/gestes.js --epreuve` (de faux défauts, tous doivent être « VU »).
 - Ne juge pas : le goût, la fluidité et le verre réels de l'iPhone. À regarder à l'œil.

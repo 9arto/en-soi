@@ -85,17 +85,9 @@ body.has-update .container { padding-bottom: calc(200px + env(safe-area-inset-bo
 .tabbar button:focus-visible { outline-offset: -3px; }
 .tabbar .ico { width: 24px; height: 24px; }
 .tabbar button.active { color: var(--accent-text); }
-/* Pastille qui glisse sous l'onglet choisi, dépasse un peu puis revient ; elle s'étire pendant le trajet. */
+/* Pastille sous l'onglet choisi. Son trajet est calculé par App.couler ; ici, seulement sa place au repos. */
 .lens { position: absolute; z-index: 0; top: 4px; left: 4px; width: 76px; height: var(--h); border-radius: 999px; background: var(--glass-sel); pointer-events: none;
-  transform: translateX(calc(var(--i, 0) * 76px)); }
-.lens.pret { transition: transform .5s cubic-bezier(.3, 1.28, .5, 1); }
-.lens.etire { animation: etire .5s ease-out; }
-/* Aux deux bouts, pas de place pour dépasser : la pastille arrive sans ressort et s'écrase contre le bord. */
-.lens.bord { transition-timing-function: cubic-bezier(.3, 1, .5, 1); }
-.lens.bord-g { transform-origin: 0 50%; } .lens.bord-d { transform-origin: 100% 50%; }
-.lens.etire.bord { animation-name: ecrase; }
-@keyframes ecrase { 0%, 100% { scale: 1 1; } 25% { scale: 1.1 .9; } 62% { scale: .84 1.08; } 84% { scale: 1.02 .99; } }
-@keyframes etire { 0%, 100% { scale: 1 1; } 35% { scale: 1.16 .88; } 70% { scale: .97 1.04; } }
+  transform: translateX(calc(var(--i, 0) * 76px)); will-change: transform; }
 @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* Cartes à plat */
@@ -187,7 +179,7 @@ label { display: block; font-size: calc(14px * var(--fs)); color: var(--text-2);
 .sph.s150 { --s: 150px; }
 .sph.s150::before { content: ''; position: absolute; inset: -26px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 .orb.lit .sph { animation: lit 1.1s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes lit { from { opacity: 0; transform: scale(.55); filter: brightness(1.6) blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes lit { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
 .spec-t { font-size: calc(28px * var(--fs)); margin-top: 4px; }
 .spec-sep { height: 1px; background: var(--line); margin: 18px 0 12px; }
 .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 4px; }
@@ -202,12 +194,14 @@ label { display: block; font-size: calc(14px * var(--fs)); color: var(--text-2);
 .soon .sph { margin: 0 auto 22px; }
 
 /* Fenêtre du bas. { fit:true } = hauteur fixe sans défilement ; { tall:true } = jusque sous la bande du haut. */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(30, 10, 20, .45); display: flex; align-items: flex-end; justify-content: center;
-  opacity: 0; pointer-events: none; transition: opacity .2s; }
-.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; visibility: hidden; transition: visibility 0s .34s; }
+/* Le voile sombre s'efface seul : la fenêtre, elle, reste pleine jusqu'à ce qu'elle soit sortie de l'écran. */
+.sheet-backdrop::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(30, 10, 20, .45); opacity: 0; transition: opacity .32s ease; }
+.sheet-backdrop.open { pointer-events: auto; visibility: visible; transition: none; }
+.sheet-backdrop.open::before { opacity: 1; }
 .sheet-panel { background: var(--sheet); border-radius: 28px 28px 0 0; width: 100%; max-width: 560px; overflow-y: auto; overscroll-behavior: none;
   max-height: min(90dvh, calc(100dvh - var(--safe-top) - 10px)); padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
-  transform: translateY(100%); transition: transform .24s ease-in; }
+  transform: translateY(100%); transition: transform .32s cubic-bezier(.4, 0, .8, .7); will-change: transform; }
 .sheet-backdrop.open .sheet-panel { transform: none; transition: transform .46s cubic-bezier(.3, 1.28, .5, 1); box-shadow: 0 90px 0 var(--sheet); } /* l'ombre pleine bouche le vide pendant le rebond */
 .sheet-backdrop.open .sheet-panel.sheet-tall, .sheet-backdrop.open .sheet-panel.sheet-fit { transition-timing-function: cubic-bezier(.3, 1.1, .5, 1); } /* déjà tout en haut : presque pas de rebond */
 .sheet-panel.sheet-fit { height: min(92dvh, calc(100dvh - var(--safe-top) - 10px)); max-height: none; overflow: hidden; display: flex; flex-direction: column; }
@@ -372,7 +366,7 @@ textarea { min-height: 64px; resize: vertical; }
 #main.cascade > :nth-child(11) { animation-delay: 450ms; }
 #main.cascade > :nth-child(n+12) { animation-delay: 500ms; }
 /* 3. Retour au toucher */
-.btn-primary, .btn-secondary, .btn-round, .btn-link, .chip, .g, .scale5 button, .segmented button, .amb button, .tabbar button, .cal-d, .sph-link { transition: transform .14s ease, background-color .2s, box-shadow .2s; }
+.btn-primary, .btn-secondary, .btn-round, .btn-link, .chip, .g, .scale5 button, .segmented button, .amb button, .tabbar button, .cal-d, .sph-link { transition: transform .14s ease, background-color .2s; }
 .btn-primary:active, .btn-secondary:active, .btn-round:active, .btn-link:active, .chip:active, .g:active, .scale5 button:active, .segmented button:active, .amb button:active, .tabbar button:active, .cal-d:active, .sph-link:active { transform: scale(.97); }
 .chip.pop { animation: pop .34s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.08); } 100% { transform: none; } }
@@ -402,7 +396,7 @@ textarea { min-height: 64px; resize: vertical; }
 .paillettes i:nth-child(12) { left: 10%; animation-delay: 496ms; }
 .paillettes i:nth-child(3n) { width: 5px; height: 5px; } .paillettes i:nth-child(4n) { width: 9px; height: 9px; }
 .aff-txt.ecrit .w { display: inline-block; animation: mot .5s ease-out both; }
-@keyframes mot { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mot { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .aff-txt.ecrit .w:nth-child(1) { animation-delay: 520ms; }
 .aff-txt.ecrit .w:nth-child(2) { animation-delay: 590ms; }
 .aff-txt.ecrit .w:nth-child(3) { animation-delay: 660ms; }
@@ -647,3 +641,6 @@ html, body { overflow-x: clip; }
 /* Tout bouton répond sous le doigt (repéré par tools/gestes). */
 .btn-icon, .ch-r, .an-l { transition: transform .14s ease, opacity .2s; }
 .btn-icon:active { transform: scale(.88); } .ch-r:active { opacity: .55; } .an-l:active { transform: scale(.95); }
+/* v0.16.1 : relais net entre la bulle qui glisse et le vrai bouton ; reflets en pause pendant les grands mouvements. */
+.segmented button.net, .scale5 button.net { transition: none; }
+.fige .gauge-info .sph, .fige .sph.s56, .fige .orb:not(.lit) .sph { animation-play-state: paused; }

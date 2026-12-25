@@ -13,7 +13,7 @@ const { webkit } = require(pw);
 const args = process.argv.slice(2), EPREUVE = args.includes('--epreuve');
 const ROOT = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(__dirname, '../../app'));
 const MAX = C.maxMs || 700;                 // durée totale d'une animation après un toucher
-const LOURD = /^(width|height|min-?height|max-?height|top|left|right|bottom|margin|padding|inset|font-?size|line-?height|grid|flex)/i; // recalcule toute la page
+const LOURD = /^(width|height|min-?height|max-?height|top|left|right|bottom|margin|padding|inset|font-?size|line-?height|grid|flex|filter|backdrop|box-?shadow|clip)/i; // recalcule toute la page
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function serveur() {
@@ -68,7 +68,7 @@ function serveur() {
   /* 2. Gestes : toucher, suivre l'objet image par image, vérifier départ, trajet, dépassement et arrivée. */
   async function gestes(A, faute, seuls) {
     const p = await ouvrir({}, faute);
-    for (const g of C.gestes.filter((x) => !seuls || seuls.includes(x.nom))) {
+    for (const g of C.gestes.filter((x) => !x.puis && (!seuls || seuls.includes(x.nom)))) {
       if (g.avant) await p.evaluate(g.avant); await attendre(g.pause || 700);
       const r = await p.evaluate(kSuivre, { g, barre: C.barre, page: C.page, max: g.max || MAX });
       const dit = (k, t) => A.push([k, g.nom + ' : ' + t]);
@@ -106,10 +106,57 @@ function serveur() {
     p.err.forEach((e) => A.push(['erreur', 'erreur dans l\'appli : ' + e])); await p.context().close();
   }
 
+  /* 2 bis. Film : le temps est figé et avancé de 25 ms en 25 ms. On voit ce que l'œil voit : arrêt en plein trajet,
+     retour en arrière, clignotement, disparition avant la fin. Ne dépend pas de la vitesse de l'ordinateur. */
+  async function film(A, faute, seuls) {
+    const p = await ouvrir({}, faute), PAS = 25;
+    for (const g of C.gestes.filter((x) => x.mobile && (!seuls || seuls.includes(x.nom)))) {
+      if (g.avant) await p.evaluate(g.avant); await attendre(g.pause || 700);
+      const dit = (k, t) => A.push([k, g.nom + ' : ' + t]);
+      const zone = g.masse && await p.evaluate((s) => { const e = document.querySelector(s).closest('[role=group]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }, g.cible);
+      await p.evaluate(kClap, g);
+      const F = [], n = Math.ceil(((g.film || 700) + 250) / PAS);
+      for (let i = 0; i <= n; i++) {
+        const e = await p.evaluate(kImage, { g, pas: PAS });
+        if (zone) { const v = await lire(await p.screenshot({ clip: zone })); e.v = v; }
+        F.push(e);
+        if (g.puis && i === 5) await p.evaluate((x) => document.querySelector(x).click(), g.puis); // changement d'avis en plein trajet
+      }
+      await p.evaluate(() => { document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) { /* boucle */ } }); });
+      const M = F.filter((f) => f.x != null);
+      if (g.puis) { const a = M[5].x, z = M[6].x; if (Math.abs(z - a) > 30) dit('saut', 'touché en plein trajet, l\'objet saute de ' + Math.round(Math.abs(z - a)) + ' px'); }
+      else if (M.length > 3) {
+        const der = M[M.length - 1].x, tot = Math.abs(der - M[0].x), sens = Math.sign(der - M[0].x);
+        if (tot > 30) {
+          let arret = 0, recul = 0;
+          for (let i = 1; i < M.length; i++) {
+            const fait = Math.abs(M[i].x - M[0].x) / tot, d = (M[i].x - M[i - 1].x) * sens;
+            if (fait > .04 && fait < .9 && d < tot * .012) arret = Math.max(arret, i * PAS);
+            if (fait < .97 && d < -1) recul = i * PAS;
+          }
+          if (M.findIndex((m) => Math.abs(m.x - M[0].x) > tot * .02) > 3) dit('arret', 'le mouvement tarde à partir');
+          if (arret) dit('arret', 'le mouvement s\'arrête en plein trajet (vers ' + arret + ' ms)');
+          if (recul) dit('arret', 'le mouvement repart en arrière avant d\'être arrivé (vers ' + recul + ' ms)');
+        }
+        const pale = !g.fondu && M.find((m) => m.op < .92 && m.dans > .06);
+        if (pale) dit('disparait', 'l\'objet s\'efface en plein mouvement (' + Math.round(pale.dans * 100) + ' % encore à l\'écran, opacité ' + Math.round(pale.op * 100) + ' %)');
+      }
+      if (zone) { // quantité de couleur de la bulle, image par image : elle ne doit jamais faiblir
+        const fin = F[F.length - 1].v, tri = [...fin].sort((a, z) => a - z), fond = tri[tri.length >> 1], c = await p.evaluate((s) => { const m = getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\d.]+/g); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }, g.cible);
+        const masse = (v) => v.reduce((n, x) => n + (Math.abs(x - c) < Math.min(12, Math.abs(fond - c) / 3) ? 1 : 0), 0), ref = masse(fin);
+        const pire = F.map((f, i) => [masse(f.v) / ref, i * PAS]).sort((a, z) => a[0] - z[0])[0];
+        if (pire[0] < .7) dit('clignote', 'la bulle clignote : il n\'en reste que ' + Math.round(pire[0] * 100) + ' % vers ' + pire[1] + ' ms');
+        A.info.push('film ' + g.nom + ' : bulle au plus bas à ' + Math.round(pire[0] * 100) + ' %');
+      }
+      if (process.env.POS) console.log(g.nom, F.map((f) => f.x == null ? '-' : Math.round(f.x) + (f.op < .99 ? '(' + f.op.toFixed(2) + ')' : '')).join(' '));
+    }
+    p.err.forEach((e) => A.push(['erreur', 'film : ' + e])); await p.context().close();
+  }
+
   /* 3. Réglage iPhone « Réduire les animations » : plus rien ne bouge, tout reste visible. */
   async function calme(A, faute) {
     const p = await ouvrir({ reducedMotion: 'reduce' }, faute);
-    for (const g of C.gestes) {
+    for (const g of C.gestes.filter((x) => !x.puis)) {
       if (g.avant) await p.evaluate(g.avant); await attendre(60);
       const r = await p.evaluate(kSuivre, { g, barre: C.barre, page: C.page, max: 100 });
       if (r.err) { A.push(['calme', '(animations réduites) ' + g.nom + ' : ' + r.err]); continue; }
@@ -163,8 +210,9 @@ function serveur() {
   const neuf = () => { const a = []; a.info = []; return a; }, t0 = Date.now();
   let code = 0;
   try {
-    if (EPREUVE) {
-      const L = { verre: (A, f) => verre('light', A, f), gestes: (A, f) => gestes(A, f, f.seuls), calme, presse, appuis: (A, f) => appuis(A, f, 0, 1, 3) };
+    if (args.includes('--film')) { const A = neuf(), N = C.gestes.map((g) => g.nom); await Promise.all([0, 1, 2].map((i) => film(A, null, N.filter((_, k) => k % 3 === i)))); A.forEach((x) => console.log(' - [' + x[0] + '] ' + x[1])); if (A.length) code = 1; }
+    else if (EPREUVE) {
+      const L = { verre: (A, f) => verre('light', A, f), gestes: (A, f) => gestes(A, f, f.seuls), film: (A, f) => film(A, f, f.seuls), calme, presse, appuis: (A, f) => appuis(A, f, 0, 1, 3) };
       for (let i = 0; i < C.epreuves.length; i += 4) await Promise.all(C.epreuves.slice(i, i + 4).map(async (e) => {
         const A = neuf(); await L[e.controle](A, e); const ok = A.some((x) => x[0] === e.attendu);
         console.log((ok ? 'VU      ' : 'MANQUÉ  ') + e.nom + (ok ? ' → ' + A.find((x) => x[0] === e.attendu)[1] : ' (signalé : ' + (A.map((x) => x[0]).join(', ') || 'rien') + ')')); if (!ok) code = 1;
@@ -174,7 +222,7 @@ function serveur() {
       // Les mesures de mouvement passent d'abord, à deux : tous les contrôles, en parallèle, feraient sauter des images.
       const N = C.gestes.map((g) => g.nom), k = Math.ceil(N.length / 2);
       await Promise.all([gestes(A, null, N.slice(0, k)), gestes(A, null, N.slice(k))]);
-      await Promise.all([verre('light', A), verre('dark', A), calme(A), presse(A), appuis(A, null, 0, 3), appuis(A, null, 1, 3), appuis(A, null, 2, 3)]);
+      await Promise.all([...[0, 1, 2].map((i) => film(A, null, N.filter((_, j) => j % 3 === i))), verre('light', A), verre('dark', A), calme(A), presse(A), ...[0, 1, 2].map((i) => appuis(A, null, i, 3))]);
       A.info.forEach((x) => console.log('  · ' + x));
       const uniques = [...new Set(A.map((x) => '[' + x[0] + '] ' + x[1]))];
       console.log(uniques.length ? '\n' + uniques.length + ' DÉFAUT(S)\n' + uniques.map((x) => ' - ' + x).join('\n') : '\n0 défaut'); if (uniques.length) code = 1;
@@ -244,3 +292,16 @@ function kBoutons(vus) {
 }
 function kViser(n) { const e = document.querySelector('[data-kn="' + n + '"]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 function kEtat(n) { const e = document.querySelector('[data-kn="' + n + '"]'); if (!e) return 'parti'; const f = (x) => { const s = getComputedStyle(x); return [s.transform, s.scale, s.opacity, s.backgroundColor, s.filter, s.boxShadow].join('|'); }; return [e, ...e.children].map(f).join('#'); }
+/* Film : toucher puis figer aussitôt toutes les animations ; kImage avance chacune depuis son image de naissance. */
+function kClap(g) { window.kN = new Map(); document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); window.kI = 0; document.querySelector(g.toucher).click(); }
+async function kImage({ g, pas }) {
+  const t = window.kI++ * pas, figer = () => document.getAnimations().forEach((a) => {
+    const e = a.effect.getComputedTiming(); if (e.iterations === Infinity) return;
+    if (!kN.has(a)) kN.set(a, t); const c = t - kN.get(a);
+    try { if (c >= e.endTime) a.finish(); else { a.pause(); a.currentTime = c; } } catch (x) { /* retirée */ }
+  });
+  figer(); await new Promise(requestAnimationFrame); figer(); await new Promise(requestAnimationFrame);
+  const m = document.querySelector(g.mobile); if (!m) return { x: null };
+  const r = m.getBoundingClientRect(); let op = 1; for (let e = m; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); op *= s.visibility === 'hidden' ? 0 : +s.opacity; }
+  return { x: g.axe === 'y' ? r.top : r.left + r.width / 2, op, dans: g.axe === 'y' ? Math.max(0, Math.min(1, (innerHeight - r.top) / r.height)) : 1 };
+}

@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.16.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.16.1'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -41,17 +41,32 @@ App.barre = function (visible) {
   if (!visible) { nav.innerHTML = ''; return; }
   if (!nav.childElementCount) nav.innerHTML = '<span class="lens" aria-hidden="true"></span>' + App.TABS.map((k) => '<button type="button" aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
   const lens = nav.querySelector('.lens'), i = String(App.TABS.indexOf(App.current)), bouge = lens.dataset.i != null && lens.dataset.i !== i;
-  const g = i === '0', d = i === String(App.TABS.length - 1);
-  lens.classList.toggle('bord', g || d); lens.classList.toggle('bord-g', g); lens.classList.toggle('bord-d', d);
+  const avant = bouge && !App.calme() ? lens.getBoundingClientRect() : null;
   lens.dataset.i = i; lens.style.setProperty('--i', i);
   nav.querySelectorAll('button').forEach((b) => {
     const on = b.dataset.arg === App.current;
     b.classList.toggle('active', on); b.classList.toggle('bump', on && bouge);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  if (bouge) { lens.classList.remove('etire'); void lens.offsetWidth; lens.classList.add('etire'); }
-  if (!lens.classList.contains('pret')) { void lens.offsetWidth; lens.classList.add('pret'); }
+  if (avant) App.couler(nav, lens, avant);
 };
+/* La pastille coule d'un onglet à l'autre : UN seul mouvement continu, calculé d'avance. Son bord avant part vite, son bord
+   arrière suit (elle s'étire puis se reprend), avec un léger rebond. Les bords ne sortent jamais de la barre.
+   Part de l'endroit où elle EST, même touchée en plein trajet. */
+App.ressort = (w, z) => (t) => { const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
+App.couler = function (nav, lens, r) {
+  lens.getAnimations().forEach((a) => a.cancel());
+  const n = nav.getBoundingClientRect(), f = lens.getBoundingClientRect(), droite = f.left > r.left, vite = App.ressort(17, .76), suit = App.ressort(14, .84), K = [], N = 36, D = .62;
+  for (let k = 0; k <= N; k++) {
+    const t = D * k / N, a = k === N ? 1 : vite(t), b = k === N ? 1 : suit(t);
+    const g = Math.max(n.left + 1.5, r.left + (f.left - r.left) * (droite ? b : a)), d = Math.min(n.right - 1.5, r.right + (f.right - r.right) * (droite ? a : b));
+    const sx = (d - g) / f.width, x = (g + d) / 2 - (f.left + f.width / 2) + (f.left - n.left - lens.offsetLeft);
+    K.push({ transform: 'translateX(' + x.toFixed(2) + 'px) scale(' + sx.toFixed(4) + ',' + (1 - Math.max(-.1, sx - 1) * .35).toFixed(4) + ')' });
+  }
+  lens.animate(K, { duration: D * 1000, id: 'pastille' });
+};
+/* Pendant un grand mouvement, les reflets des sphères se mettent en pause : l'iPhone ne redessine que ce qui bouge. */
+App.figer = function (ms) { const c = document.documentElement.classList; c.add('fige'); clearTimeout(App._tf); App._tf = setTimeout(() => c.remove('fige'), ms); };
 /* L'écran glisse dans le sens de l'onglet touché : l'ancien part d'un côté pendant que le nouveau arrive de l'autre.
    L'ancien contenu est déplacé (pas recopié) dans un calque sans identifiants, invisible pour VoiceOver, retiré à la fin. */
 App.partir = function (main) {
@@ -65,6 +80,7 @@ App.partir = function (main) {
   c.appendChild(s); return c;
 };
 App.glisser = function (main, part, sens) {
+  App.figer(400);
   document.body.insertBefore(part, document.getElementById('tabbar'));
   const c = 'cubic-bezier(.2, .8, .2, 1)';
   const a = part.firstChild.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-30 * sens) + '%)', opacity: 0 }], { duration: 240, easing: c, fill: 'forwards', id: 'ecran-ancien' });
