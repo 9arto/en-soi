@@ -69,7 +69,7 @@ window.App = window.App || {};
 
   const N = App.nuage = {
     /* Adresse de la base Firebase, sans barre à la fin. À recopier aussi dans connect-src (index.html). Vide = option cachée. */
-    URL: '',
+    URL: 'https://en-soi-default-rtdb.europe-west1.firebasedatabase.app',
     COPIES, KEY, encours: false,
     possible() { return !!(this.URL && App.donnees.possible()); },
     etat: lire,

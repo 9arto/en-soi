@@ -1,0 +1,15 @@
+// Sauvegarde en ligne : essai court sur le VRAI serveur, avec des journées inventées, puis suppression du casier. Jamais publié.
+// Lancer : node tools/nuage/vrai.js (copie de travail) ou node tools/nuage/vrai.js --en-ligne (appli publiée)
+const {webkit}=require('/Users/jeremy/Documents/CLAUDE/Kinetiks/tools/audit/node_modules/playwright');const G=require('../gestes/config.js');
+const http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../../app'),M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+let ko=0;const ok=(n,v,x)=>{if(!v)ko++;console.log((v?'ok   ':'KO   ')+n+(v||x===undefined?'':' → '+JSON.stringify(x)))};
+(async()=>{const s=http.createServer((q,r)=>{const f=path.join(R,q.url.split('?')[0]);if(!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');await new Promise(r=>s.on('listening',r));
+const url=process.argv.includes('--en-ligne')?'https://9arto.github.io/en-soi/':'http://127.0.0.1:'+s.address().port+'/index.html',b=await webkit.launch();
+const tel=async d=>{const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'fr-FR'})).newPage();p.on('pageerror',e=>{ko++;console.log('ERREUR',e.message)});p.on('console',m=>/connect-src/.test(m.text())&&(ko++,console.log('CSP',m.text())));await p.goto(url);if(d){await p.evaluate(d=>{for(const k in d)localStorage.setItem(k,d[k])},d);await p.reload()}await p.waitForTimeout(400);return p};
+const A=await tel(G.donnees());
+try{const t=Date.now(),r=await A.evaluate(async()=>{const N=App.nuage;N.demarrer(N.preparer());const ok=await N.envoyer();return {ok,etat:N.etat()}});ok('envoyé et relu',r.ok,{erreur:r.etat.erreur});console.log('     '+(Date.now()-t)+' ms');
+const brut=await A.evaluate(async()=>{const N=App.nuage,{id}=await N.cles(N.etat().code);return (await fetch(N.URL+'/journaux/'+id+'.json')).text()});ok('trois copies illisibles',/^\{"jour":"ES1z/.test(brut)&&Object.keys(JSON.parse(brut)).length===3&&!/garage|mamie|Essai/.test(brut));
+const B=await tel();await B.evaluate(()=>App.nuage.retrouver());await B.fill('#nuCode',r.etat.code);await B.click('[data-act="nuage.chercher"]');await B.waitForSelector('[data-act="nuage.recuperer"]',{timeout:15000});await B.click('[data-act="nuage.recuperer"]');
+const [a,c]=await Promise.all([A,B].map(p=>p.evaluate(()=>JSON.stringify(App.db.data.days))));ok('second téléphone : journal identique',a===c)
+}finally{const v=await A.evaluate(async()=>{const N=App.nuage;if(!N.etat())return true;const {id}=await N.cles(N.etat().code);await N.arreter();return await (await fetch(N.URL+'/journaux/'+id+'.json')).text()==='null'});ok('casier d’essai supprimé du serveur',v);await b.close();s.close()}
+console.log(ko?ko+' échec(s)':'vrai serveur : tout est bon')})().catch(e=>{console.log('ARRÊT',e.message);process.exit(1)});

@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   if(q.method==='DELETE'&&base[id]){delete base[id][c];if(!Object.keys(base[id]).length)delete base[id]}
   r.writeHead(204);r.end()});return}
  const f=path.join(R,u);if(!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
- r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});let t=fs.readFileSync(f);if(u.endsWith('/js/nuage.js'))t=String(t).replace("URL: ''","URL: location.origin");r.end(t)});
+ r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});let t=fs.readFileSync(f);if(u.endsWith('/js/nuage.js')){const n=String(t).replace(/URL: '[^']*'/,"URL: location.origin");if(n===String(t))throw new Error('adresse du serveur introuvable');t=n};r.end(t)});
 let enPhoto=0,ko=0,nb=0;const ok=(n,v,x)=>{nb++;if(!v)ko++;console.log((v?'ok   ':'KO   ')+n+(v||x===undefined?'':' → '+JSON.stringify(x)))};
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+srv.address().port+'/index.html';const b=await webkit.launch();
 const tel=async(d,theme)=>{const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:theme||'light',serviceWorkers:'block',locale:'fr-FR'});const p=await c.newPage();p.on('pageerror',e=>{ko++;console.log('ERREUR PAGE',e.message)});p.on('console',m=>/Content Security|Refused/i.test(m.text())&&!enPhoto&&(ko++,console.log('CSP',m.text())));await p.goto(url);if(d){await p.evaluate(d=>{for(const k in d)localStorage.setItem(k,d[k])},d);await p.reload()}await p.waitForTimeout(500);return p};
