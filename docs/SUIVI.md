@@ -131,3 +131,8 @@
 - Fait : règles attaquées, trafic examiné, journal piégé restauré. Détail et limites : `docs/SECURITE.md`. Aucune fuite ; règles resserrées, deux avertissements ajoutés à l'écran.
 - Règles resserrées collées par Jérémy et vérifiées sur le vrai serveur (`attaque.js` 46/46, `vrai.js` bon).
 - À faire : étape 5 (iPhone, « publie »).
+
+## 25/12/2026 — v0.17.0 publiée pour tous (choix de Jérémy)
+- Action GitHub verte, fichiers en ligne identiques. Sur le site publié : 107 journées d'une version précédente intactes, quatre onglets sans erreur, sauvegarde et récupération réussies sur le vrai serveur (casier d'essai supprimé).
+- Contrôle des gestes : 0 défaut. Fausses alertes quand le Mac est saturé (charge > 100, tests d'une autre session) : la 0.16.1 donnait les mêmes.
+- À vérifier par Jérémy sur l'iPhone : partage du code, appli fermée en plein envoi, mode avion, récupération.
