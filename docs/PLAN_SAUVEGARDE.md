@@ -1,5 +1,5 @@
 # Plan : sauvegarde chiffrée en ligne (v0.17) et import Santé (v0.18)
-Proposé le 25/12/2026. **Validé par Jérémy le 25/12/2026** (import Santé recentré sur l'humeur). Étapes 0 à 4 faites et v0.17.0 publiée le 25/12/2026. Étape 6 : v0.18.0 préparée le 25/12/2026, non publiée. Reste : essais sur l'iPhone.
+Proposé le 25/12/2026. **Validé par Jérémy le 25/12/2026** (import Santé recentré sur l'humeur). Étapes 0 à 4 faites et v0.17.0 publiée le 25/12/2026. Étape 6 : v0.18.0 publiée le 25/12/2026. Reste : essais sur l'iPhone.
 
 ## Objectif
 Téléphone perdu, cassé ou changé : retrouver son journal avec un code. Facultatif, éteint par défaut, gratuit, illisible pour le serveur, pour Google et pour Jérémy.

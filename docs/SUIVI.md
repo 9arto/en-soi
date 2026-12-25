@@ -137,8 +137,9 @@
 - Contrôle des gestes : 0 défaut. Fausses alertes quand le Mac est saturé (charge > 100, tests d'une autre session) : la 0.16.1 donnait les mêmes.
 - À vérifier par Jérémy sur l'iPhone : partage du code, appli fermée en plein envoi, mode avion, récupération.
 
-## 25/12/2026 — v0.18.0 préparée (non publiée)
+## 25/12/2026 — v0.18.0 publiée
 - Fait : reprise des humeurs notées dans Santé par un fichier privé, retrait en un bouton, pas retirés de l'écran. Copie d'avant : `sauvegardes/2026-12-25_23h40_v0.18.0`.
 - Testé : 14 suites Node ; essai réel WebKit avec le vrai fichier sur un journal fictif déjà rempli (jours vides remplis, jours déjà notés laissés, rien d'autre changé, retrait = état d'avant à l'identique) ; sauvegarde en ligne 38/38 (faux serveur) ; audit 0 problème (4 passes × 56 écrans) ; gestes 0 défaut.
 - Pas testé : vrai iPhone.
-- À faire : « publie », puis Jérémy ajoute `prive/en-soi-historique.json` sur son iPhone. Ensuite, lui demander s'il faut supprimer `prive/export.zip`.
+- Publiée : action verte, fichiers en ligne identiques, 107 journées fictives intactes sur le site, ajout et retrait d'un historique fictif réussis, dossier privé absent (404).
+- À faire : Jérémy ajoute `prive/en-soi-historique.json` sur son iPhone. Ensuite, lui demander s'il faut supprimer `prive/export.zip`.
