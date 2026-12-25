@@ -129,4 +129,5 @@
 
 ## 25/12/2026 — v0.17.0, étape 4 : relecture de sécurité (non publié)
 - Fait : règles attaquées, trafic examiné, journal piégé restauré. Détail et limites : `docs/SECURITE.md`. Aucune fuite ; règles resserrées, deux avertissements ajoutés à l'écran.
-- À faire : Jérémy recolle `serveur/regles.json` dans Firebase, puis relancer `tools/nuage/attaque.js` et `tools/nuage/vrai.js`. Ensuite étape 5 (iPhone, « publie »).
+- Règles resserrées collées par Jérémy et vérifiées sur le vrai serveur (`attaque.js` 46/46, `vrai.js` bon).
+- À faire : étape 5 (iPhone, « publie »).
