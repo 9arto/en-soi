@@ -85,3 +85,4 @@
 - Ajouté : Humeur courte (note, sommeil, énergie, puis 8 émotions et 8 sujets, « Voir tout ») ; lignes du Journal qui grandissent ; Humeur → Journal ; rappel du soir par le calendrier (`js/rappel.js`) ; lettre en cours gardée (`lettreBrouillon`).
 - Testé : 11 suites Node OK (nouvelle `tests/fiabilite_test.js`) ; WebKit : chaque défaut rejoué et corrigé, serveur coupé = appli utilisable, audit 0 problème (37 écrans × 12 passes), 107 journées intactes.
 - Pas testé : vrai iPhone (ajout du fichier au Calendrier, clavier, choix du fichier à restaurer).
+- **Publié le 25/12/2026** (v0.11 à v0.14 d'un coup, avant : 0.10.0). Contrôlé en ligne : version 0.14.0, ouverture sans erreur, maquettes et docs absentes du site.
