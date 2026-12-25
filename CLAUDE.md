@@ -16,7 +16,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
 - `tests/` : `node tests/base_test.js` (données, nombres, échappement) ; `nuage_test.js` : sauvegarde en ligne, avec faux serveur. Toute suite `tests/*_test.js` est lancée avant publication.
 - `tools/gestes/` : contrôle automatique des gestes, des animations et du verre (`gestes.js`, réglages dans `config.js`). Jamais publié.
-- `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles) ; `tools/nuage/vrai.js` : essai court sur le vrai serveur, casier supprimé ensuite. Jamais publiés.
+- `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles) ; `tools/nuage/vrai.js` : essai court sur le vrai serveur, casier supprimé ensuite ; `attaque.js` (règles du serveur), `lisible.js` (trafic illisible), `piege.js` (journal piégé). Jamais publiés.
 - `docs/CAHIER.md` : cahier des charges complet validé (écrans, ajouts, lots).
 - `docs/references/` : note et captures d'origine.
 - `docs/RACCOURCI.md` : Raccourci iOS (rappel + sommeil/pas), pourquoi copier-coller.
@@ -25,6 +25,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - `docs/AUDIT.md` : audit complet du 25/12/2026, entièrement traité.
 - `docs/PLAN_SAUVEGARDE.md` : plan de la sauvegarde chiffrée en ligne et de l'import de l'humeur depuis Santé (validé).
 - `docs/FIREBASE.md` : guide pour créer le serveur ; `serveur/regles.json` : ses règles d'accès.
+- `docs/SECURITE.md` : relecture de sécurité de la sauvegarde en ligne, limites connues.
 - `docs/SUIVI.md` : avancement daté.
 - `docs/DECISIONS.md` : décisions prises.
 - `docs/QUESTIONS.md` : questions ouvertes.

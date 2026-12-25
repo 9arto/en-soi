@@ -1,0 +1,18 @@
+// Lancer : node tools/nuage/piege.js — attendu : « out » vide, aucune erreur. Jamais publié.
+// Journal piégé : chaque texte, clé et valeur contient du HTML ; restauré puis tous les écrans ouverts
+const {webkit}=require('/Users/jeremy/Documents/CLAUDE/Kinetiks/tools/audit/node_modules/playwright');const G=require('../gestes/config.js');
+const http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../../app'),M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+(async()=>{const s=http.createServer((q,r)=>{const f=path.join(R,q.url.split('?')[0]);if(!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');await new Promise(r=>s.on('listening',r));
+const b=await webkit.launch(),errs=[];for(const mode of ['texte','types']){const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'fr-FR'})).newPage();p.on('pageerror',e=>errs.push(mode+' '+e.message+' '+(e.stack||'').split('\n')[0]));
+await p.goto('http://127.0.0.1:'+s.address().port+'/index.html');
+const r=await p.evaluate(async([d,mode])=>{const X='"\'><i class="pirate" data-act="donnees.toutOui">x</i>';const raw=JSON.parse(d['en-soi_data']);
+Object.assign(raw.profile,{anniv:'12-25',ville:{name:X,lat:X,lon:X,latitude:X,longitude:X},theme:X,ambiance:X,texte:X,ton:X,adresse:X,accord:X,name:X,notes:X,sante:true,[X]:X});
+raw.perso={emotions:[{id:'e1'+X,nom:X,label:X,txt:X,f:X,m:X,n:X,famille:'agreable'}],aspects:[{id:'s1'+X,nom:X,label:X,txt:X}],masques:[X],affirmations:[{id:'a1',txt:X,maj:1},{id:'a2'+X,txt:X,maj:1}],favoris:[{cle:X,maj:1},{cle:'a1',maj:X}]};
+raw.lettres=[{id:'l1',txt:X,ecrit:X,ouvre:'2026-01-01',lue:X,maj:X},{id:'l2',txt:X,ecrit:1,ouvre:'2027-01-01',lue:0,maj:1},{id:'l3'+X,txt:X,ouvre:'2026-01-01'}];raw.lettresMois={[X]:X,'2026-11':X};raw.lettreBrouillon={txt:X,mois:X,maj:X};raw.lastExport=X;raw.exportSnooze=X;raw.bienfait={};
+let i=0;for(const k of Object.keys(raw.days)){const j=raw.days[k];if(mode==='texte'){Object.assign(j.journal,{victoires:[X,X,X],gratitude:[X,X,X],moi:X,fun:X,demain:X});Object.assign(j.humeur,{emotions:[X,'e1'+X,'joie'],aspects:[X,'s1'+X],note:X,pas:X,sommeilH:X,duree:X,sommeilMin:X})}else{const T=[null,42,{},[],true,X,-1,1e99];j.journal={victoires:T[i%8],gratitude:T[(i+1)%8],moi:T[(i+2)%8],fun:T[(i+3)%8],demain:T[(i+4)%8],savedAt:T[(i+5)%8]};j.humeur={niveau:[X,99,-3,'7',null,5][i%6],emotions:T[(i+3)%8],aspects:T[i%8],sommeil:T[(i+1)%8],energie:T[(i+2)%8],pas:T[(i+5)%8],savedAt:T[i%8]}}raw.bienfait[k]={id:X,r:X};i++}
+raw.days[X]=raw.days[Object.keys(raw.days)[0]];const js=JSON.stringify(raw).replace(/^\{/,'{"__proto__":{"pollue":1},');
+App.nuage.trouve={code:'0'.repeat(24),copies:[{copie:'jour',le:X,n:X,data:JSON.parse(js)}]};let out=[];
+document.body.insertAdjacentHTML('beforeend','');const n=App.db.fusion(App.nuage.trouve.copies[0].data);App.db.save();App.bienvenue.actif=false;App.render();
+for(const [nom,f] of AUDIT_SCREENS){try{f()}catch(e){out.push('ERREUR '+nom+' : '+e.message+' '+(e.stack||'').split('\n').slice(0,2).join(' < '))}await new Promise(r=>setTimeout(r,25));const q=document.querySelectorAll('.pirate').length;if(q)out.push('INJECTION '+nom+' × '+q)}
+return {n,ecrans:AUDIT_SCREENS.length,out,pollue:({}).pollue}},[G.donnees(),mode]);console.log(mode,JSON.stringify(r,null,1));await p.reload();await p.waitForTimeout(300);console.log('  rouvre :',await p.evaluate(()=>!!document.querySelector('#main').innerText.length&&!document.querySelector('.pirate')))}
+console.log('erreurs de page',errs);await b.close();s.close()})()
