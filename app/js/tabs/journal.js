@@ -12,7 +12,7 @@ App.tabs = App.tabs || {};
   ];
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
-  const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
   const val = (j, k, i) => (Array.isArray(j[k]) ? j[k][i] : j[k]) || '';
 
   App.tabs.journal = {
@@ -24,7 +24,7 @@ App.tabs = App.tabs || {};
       const entry = App.db.day(day) && App.db.day(day).journal;
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
         + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div>';
-      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + App.recul.lettreCarte(day) + App.soin.bienfaitCard(day);
+      if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + this.cartes(day);
       else h += '<h1 class="hello">' + esc(entry ? 'Ce jour-là' : day === yesterday() ? 'Rattraper hier' : 'Rattraper ce jour') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
 
       if (entry && !this.editing) return h + this.memo(day, entry);
@@ -43,6 +43,10 @@ App.tabs = App.tabs || {};
         + '<button type="button" class="btn-primary btn-block journal-save" data-act="journal.save">' + App.icon('check') + 'Garder ma journée</button>'
         + (this.editing ? '<button type="button" class="btn-link btn-block mt-8" data-act="journal.cancel">Annuler</button>' : '');
       return h;
+    },
+    /* Cartes du jour. Avec une invitation à écrire une lettre, les autres attendent (la lettre du mois reste proposée jusqu'au 7). */
+    cartes(day) {
+      return App.mots.inviteCard(day) || App.recul.lettreCarte(day) + App.soin.bienfaitCard(day);
     },
     /* Mémo du jour : affirmation + contenu rempli. */
     memo(day, j) {

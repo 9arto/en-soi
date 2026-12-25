@@ -3,7 +3,7 @@
 window.App = window.App || {};
 App.tabs = App.tabs || {};
 (() => {
-  const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
   App.tabs.moi = {
     title: 'Pour moi', icon: 'heart',
     /* Mois terminés qui ont une lettre, du plus récent au plus ancien. */
