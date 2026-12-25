@@ -1,5 +1,5 @@
 # Plan : sauvegarde chiffrée en ligne (v0.17) et import Santé (v0.18)
-Proposé le 25/12/2026. **Rien n'est codé : validation de Jérémy attendue.**
+Proposé le 25/12/2026. **Validé par Jérémy le 25/12/2026** (import Santé recentré sur l'humeur). Étape en cours : 0 (Firebase) et 1 (maquettes).
 
 ## Objectif
 Téléphone perdu, cassé ou changé : retrouver son journal avec un code. Facultatif, éteint par défaut, gratuit, illisible pour le serveur, pour Google et pour Jérémy.
@@ -42,13 +42,22 @@ Ce n'est pas une synchronisation : un code = un téléphone à la fois.
 | 3 | Faux serveur et tests : coupure, code faux, copie vide, effacement, quota plein, anciennes données | `tests/nuage_test.js` | Sonnet, relu par le principal |
 | 4 | Relecture sécurité (règles attaquées, contenu vérifié illisible) | compte rendu | principal |
 | 5 | Vérifications complètes, essai sur l'iPhone de Jérémy, puis « publie » | v0.17.0 | principal |
-| 6 | Import Santé | v0.18.0 | principal |
+| 6 | Import de l'humeur depuis Santé, retrait des pas | v0.18.0 | principal |
 
 Points de décision : après l'étape 1 (maquettes), avant l'étape 5 (publication). Les proches seulement après une semaine d'essai de Jérémy, avec une vraie restauration réussie.
 
-## Import Santé (v0.18)
-- Une appli web ne peut pas lire Santé directement. Existant : Raccourci + « Coller depuis Santé » (sommeil et pas du jour).
-- **Historique** : Santé › photo de profil › « Exporter toutes les données » donne un .zip. Kinetiks sait déjà le lire sur le téléphone (`Kinetiks/app/js/health.js`) ; à adapter. Le fichier ne va sur aucun serveur.
-- Ajoute durée de sommeil et pas aux journées passées. **Ne remplace jamais** une valeur ni une note déjà mise ; aperçu « 212 nuits, 230 jours de pas » avant de valider ; annulable.
-- Journées sans humeur : valeurs gardées à part (`sante`, ajout au schéma), sans inventer une humeur.
-- « État d'esprit » d'Apple : présence dans l'export non confirmée (avis contradictoires). À vérifier sur un vrai export avant de promettre.
+## Import Santé (v0.18) : l'humeur d'avant l'appli
+Demande de Jérémy (25/12) : remplir les jours d'AVANT l'utilisation d'En soi, avec le plus d'informations possible. **Les pas ne servent à rien ici : retirés de l'appli** (les valeurs déjà enregistrées restent dans les données, plus affichées).
+- Source : Santé › photo de profil › « Exporter toutes les données » (.zip), lu sur le téléphone (lecteur de `Kinetiks/app/js/health.js` à adapter).
+- Correspondances :
+  | Santé (« État d'esprit ») | En soi |
+  |---|---|
+  | Agrément, de -1 à 1 | Note de 1 à 10 (humeur du jour ; sinon moyenne des émotions notées ce jour-là) |
+  | Étiquettes (serein, anxieux…) | Émotions : même mot si possible, sinon émotion ajoutée dans sa famille |
+  | Associations (famille, travail…) | Sujets : listes très proches |
+  | Durée de sommeil | Durée + note de 1 à 5 (règle `App.sante.note`) |
+  | (n'existe pas) | Énergie et journal : laissés vides, jamais inventés |
+- Une journée déjà notée dans En soi n'est **jamais** modifiée. Journée importée marquée « Repris de Santé », modifiable. Aperçu avant de valider, « Retirer l'import » ensuite.
+- Un jour avec seulement du sommeil n'a pas d'humeur : la nuit est gardée, aucune note n'est inventée.
+- **BLOQUANT : « État d'esprit » est-il dans l'export ?** Avis contradictoires sur le web. À vérifier sur l'export réel de Jérémy avant de coder. Absent = import d'humeur impossible par ce chemin (chercher une autre source).
+- L'export contient toute la santé : fichier gardé dans `prive/` (ignoré par git), jamais envoyé, supprimé après l'essai.
