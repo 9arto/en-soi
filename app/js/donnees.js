@@ -11,7 +11,7 @@ window.App = window.App || {};
     return C().subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: tours }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   };
   App.donnees = {
-    MIN: 8,
+    MIN: 8, versTexte, versOctets,
     possible() { return !!(C() && C().subtle); },
     estChiffre(raw) { return !!raw && raw.format === FORMAT; },
     async chiffrer(json, mdp) {
@@ -39,7 +39,7 @@ window.App = window.App || {};
     const quoi = [d.journal && 'le journal', d.humeur && 'l\'humeur'].filter(Boolean).join(' et ');
     const date = new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     App.ui.openSheet(App.ui.sheetHead('Effacer cette journée ?') + '<p>' + App.ui.esc(date.replace(/^./, (c) => c.toUpperCase())) + (quoi ? ' : ' + quoi : '') + '.</p>'
-      + '<p class="muted">' + App.ui.esc(t('C\'est définitif sur ce téléphone. Les sauvegardes déjà exportées ne changent pas : en restaurer une ferait revenir cette journée.')) + '</p>'
+      + '<p class="muted">' + App.ui.esc(t('C\'est définitif sur ce téléphone. Les sauvegardes déjà exportées ne changent pas : en restaurer une ferait revenir cette journée.')) + (App.nuage && App.nuage.actif() ? ' Elle sera aussi retirée des copies en ligne.' : '') + '</p>'
       + '<button type="button" class="btn-secondary btn-danger btn-block mt-14" data-act="donnees.jourOui" data-arg="' + App.ui.esc(iso) + '">' + App.icon('trash') + 'Effacer</button>'
       + '<button type="button" class="btn-link btn-block mt-8" data-act="ui.close">Garder</button>');
   };
@@ -49,9 +49,14 @@ window.App = window.App || {};
     App.ui.closeSheet(); App._entree = true; App.render(); window.scrollTo(0, 0);
     App.ui.toast('Journée effacée.');
   };
-  App.actions['donnees.toutOui'] = () => {
+  App.actions['donnees.toutOui'] = async () => {
     const el = document.getElementById('effTxt');
     if (!el || el.value.trim().toLowerCase() !== 'effacer') return;
+    const enLigne = document.getElementById('effNuage');
+    if (enLigne && enLigne.checked) { // d'abord la copie en ligne : si elle échoue, rien n'est effacé
+      const b = document.getElementById('effGo'); b.disabled = true;
+      try { await App.nuage.arreter(); } catch (e) { b.disabled = false; App.ui.toast(App.voix.t('Copie en ligne non supprimée, donc rien n\'a été effacé. {Réessaie|Réessayez} avec du réseau, ou {décoche|décochez} la case.'), 7000); return; }
+    }
     App.db.toutEffacer();
     location.reload(); // repart comme à la première ouverture
   };

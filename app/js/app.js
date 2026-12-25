@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.16.1'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.17.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -94,6 +94,13 @@ App.go = function (tab) {
 App.actions.go = (tab) => App.go(tab);
 
 /* Écrans et fenêtres passés à l'audit (outil app/_apercu/audit.js, non publié). Ajouter chaque nouvel écran ici. */
+/* Affiche un écran de la sauvegarde en ligne avec un état d'exemple, sans rien enregistrer ni envoyer. */
+const auditNuage = (etat, f) => () => {
+  const N = App.nuage, avant = { possible: N.possible, actif: N.actif, etat: N.etat };
+  Object.assign(N, { possible: () => true, actif: () => !!etat.on, etat: () => Object.assign({ code: '7KQMX4TD9HRA2WVEPN63JCY8', on: true, n: 107, ok: Date.now() }, etat) });
+  try { f(); } finally { Object.assign(N, avant); }
+};
+const pageNuage = (page, etat) => auditNuage(Object.assign({ on: true }, etat), () => App.tabs.profil.open(page));
 window.AUDIT_SCREENS = [
   ['Journal à remplir', () => { App.tabs.journal.editing = true; App.go('journal'); }],
   ['Journal rempli', () => { App.tabs.journal.editing = false; App.go('journal'); }],
@@ -117,6 +124,18 @@ window.AUDIT_SCREENS = [
   ['Réglages : tout effacer', () => App.tabs.profil.open('effacer')],
   ['Ouvrir une sauvegarde protégée', () => App.tabs.profil.demanderMdp({})],
   ['Effacer un jour', () => { App.ui.closeSheet(); App.actions['donnees.jour'](Object.keys(App.db.data.days).sort().pop()); }],
+  ['Sauvegarde en ligne : éteinte', pageNuage('sauvegarde', { on: false })],
+  ['Sauvegarde en ligne : à l\'abri', pageNuage('sauvegarde')],
+  ['Sauvegarde en ligne : en échec', pageNuage('sauvegarde', { erreur: 'plein' })],
+  ['Sauvegarde en ligne : à vérifier', pageNuage('sauvegarde', { conflit: { j: 3, l: 0 } })],
+  ['Sauvegarde en ligne : avant', pageNuage('nuageAvant')],
+  ['Sauvegarde en ligne : code', pageNuage('nuageCode', { on: false })],
+  ['Sauvegarde en ligne : vérification', pageNuage('nuageVerif')],
+  ['Sauvegarde en ligne : remplacer', pageNuage('nuageForcer')],
+  ['Sauvegarde en ligne : arrêter', pageNuage('nuageArret')],
+  ['Sauvegarde en ligne : tout effacer', pageNuage('effacer')],
+  ['Retrouver mon journal', auditNuage({ on: false }, () => { const N = App.nuage; N.retrouver(); N.choix = 0; N.trouve = { code: '', copies: [{ le: Date.now(), n: 107 }, { le: Date.now() - 9 * 864e5, n: 98 }] }; document.getElementById('nuTrouve').innerHTML = N.trouveHtml(); N.trouve = null; })],
+  ['J\'ai déjà une sauvegarde', () => App.actions['nuage.dejaUne']()],
   ['Réglages : aide', () => App.tabs.profil.open('aide')],
   ['Ajouter une émotion', () => { App.ui.closeSheet(); App.go('humeur'); App.actions['humeur.ajout']('e:agreable'); }],
   ['Mes choix', () => { App.ui.closeSheet(); App.actions['humeur.gerer'](); }],
@@ -152,6 +171,8 @@ window.AUDIT_SCREENS = [
     const a = document.activeElement, J = App.tabs.journal;
     if (!(a && a.closest && a.closest('#journalForm') && J.jour === J.current())) App.render();
     App.meteo.refresh(phrase);
+    App.nuage.reprendre();
   } });
+  App.nuage.reprendre();
   App.update.init();
 })();

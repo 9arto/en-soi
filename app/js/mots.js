@@ -59,7 +59,7 @@ window.App = window.App || {};
       a.sup = true; a.maj = Date.now(); delete a.txt;
       const f = D().perso.favoris.find((x) => x.cle === id);
       if (f) { f.sup = true; f.maj = Date.now(); }
-      App.db.save();
+      App.db.save(); if (App.nuage) App.nuage.retirer(id);
     },
 
     /* ---------- Lettres à soi-même ---------- */
@@ -75,7 +75,7 @@ window.App = window.App || {};
       if (!txt || !DELAIS[mois]) return null;
       const l = { id: nid('l'), txt, ecrit: Date.now(), ouvre: this.dateOuverture(+mois), lue: 0, maj: Date.now() }, br = D().lettreBrouillon;
       D().lettres.push(l); delete D().lettreBrouillon;
-      if (App.db.save(true)) return l;
+      if (App.db.save(true)) { if (App.nuage) App.nuage.noter(); return l; }
       D().lettres.pop(); if (br) D().lettreBrouillon = br; // mémoire pleine : la lettre reste en cours
       return false;
     },
@@ -91,7 +91,7 @@ window.App = window.App || {};
     jeter(id) {
       const l = D().lettres.find((x) => x.id === id);
       if (!l) return;
-      l.sup = true; l.maj = Date.now(); delete l.txt; App.db.save();
+      l.sup = true; l.maj = Date.now(); delete l.txt; App.db.save(); if (App.nuage) App.nuage.retirer(l.id);
     },
 
     /* ---------- Affichage ---------- */
