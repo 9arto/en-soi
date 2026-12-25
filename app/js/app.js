@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.10.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.11.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -29,7 +29,7 @@ App.render = function () {
   main.innerHTML = t.render();
   if (entree) App.entrer(main);
   document.getElementById('tabbar').innerHTML = App.TABS.map((k) => '<button type="button" class="' + (k === App.current ? 'active' + (entree ? ' bump' : '') : '') + '"'
-    + (k === App.current ? ' aria-current="page"' : '') + ' data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + App.tabs[k].title + '</button>').join('');
+    + (k === App.current ? ' aria-current="page"' : '') + ' aria-label="' + App.tabs[k].title + '" data-act="go" data-arg="' + k + '">' + App.icon(App.tabs[k].icon) + '</button>').join('');
 };
 App.go = function (tab) { App.current = tab; App._entree = true; App.render(); window.scrollTo(0, 0); };
 App.actions.go = (tab) => App.go(tab);

@@ -29,3 +29,6 @@
 - **07/12/2026 — Lettre à soi-même vraiment scellée** (1, 3, 6 mois ou 1 an) : pas d'ouverture anticipée, suppression possible. Elle reste lisible dans le fichier de sauvegarde (dit dans l'appli).
 - **07/12/2026 — Lettre du mois sans filtre** : elle dit les faits, y compris une émotion désagréable si c'est la plus fréquente (choix « chaleureux et factuel ») ; les sujets ajoutés par la personne gardent leur écriture (prénoms).
 - **07/12/2026 — « Mon année » en mosaïque** (choix de Jérémy parmi Mosaïque / Tapis / Semaines) : 12 petits calendriers en 3 colonnes, cases carrées un peu plus grandes et serrées, moyenne du mois à 1 décimale. Remplace la vue en lignes.
+- **25/12/2026 — Direction A « Nacre épurée »** (choix de Jérémy face à B « style Kinetiks ») : règles de formes de Kinetiks, mais police à empattements et fond nacré gardés. Remplace « cartes en verre dépoli » et les boutons en dégradé. Maquette : `app/_apercu/maquette-v011-A-B.png`.
+- **25/12/2026 — Humeur : la note 1–10 en premier**, car c'est la seule réponse obligatoire.
+- **25/12/2026 — Pot à fun facts** : rempli par les réponses à « Petit fun fact de cette journée », anciennes comprises ; pas d'anecdotes générales.
