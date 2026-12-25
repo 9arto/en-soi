@@ -87,7 +87,7 @@
 - Pas testé : vrai iPhone (ajout du fichier au Calendrier, clavier, choix du fichier à restaurer).
 - **Publié le 25/12/2026** (v0.11 à v0.14 d'un coup, avant : 0.10.0). Contrôlé en ligne : version 0.14.0, ouverture sans erreur, maquettes et docs absentes du site.
 
-## 25/12/2026 — v0.15.0 : barre en verre, lots 3 et 4 (pas encore publiée)
+## 25/12/2026 — v0.15.0 : barre en verre, lots 3 et 4
 - Barre d'onglets : vrai verre (fond opaque sous la barre retiré, transparence de Kinetiks), pastille qui glisse, s'étire et rebondit. Barre construite une seule fois (`App.barre`).
 - Lot 3 : sauvegarde protégée par mot de passe (`js/donnees.js`), effacer une journée ou tout, taille du texte (Normal / Grand / Très grand), fenêtres lisibles par VoiceOver (nom, curseur, fond caché, Échap).
 - Lot 4 : légende et notes dans le mois, engrenage pour les Réglages, titre en double retiré, anniversaire expliqué et confirmé, « Pour moi » 0,4 s → 0,03 s avec 5 ans de données.
@@ -95,9 +95,10 @@
 - Pas testé : vrai iPhone (verre, rebond, partage du fichier protégé, VoiceOver). Le WebKit de test n'affiche pas les flous : regarder le verre dans un vrai navigateur.
 - Animations : propositions faites à Jérémy, à choisir.
 
-## 25/12/2026 — v0.16.0 : animations + contrôle automatique des gestes (pas encore publiée)
+## 25/12/2026 — v0.16.0 : animations + contrôle automatique des gestes
 - Ajouté : l'écran glisse avec l'onglet ; fenêtres à ressort ; pastille qui glisse dans tous les choix en rangée ; la sphère réagit à la note ; la lettre se ferme et s'envole. La cascade ne reste qu'à l'ouverture et à l'accueil guidé.
 - Corrigé grâce au contrôle : pastille d'onglet qui sortait de 18 px du cadre au bout (défaut de la 0.15, masqué par `overflow: hidden`) ; boutons muets sous le doigt (fermer, retour, liste des pots, mois de « Mon année »).
 - Nouveau : `tools/gestes/gestes.js` (~40 s). Preuves : sur la 0.14.0 il signale la barre opaque (0 %), le voile et la barre reconstruite ; 15 faux défauts sur 15 vus (`--epreuve`) ; 0 défaut sur la 0.16.0.
 - Testé : 12 suites Node ; audit 0 problème (42 écrans, 3 ambiances, clair/sombre, 390/375, 3 tailles de texte) ; 107 journées intactes ; texte en cours gardé au changement d'onglet ; lettre enregistrée même si la fenêtre est fermée pendant l'envol.
 - Pas testé : vrai iPhone (fluidité, verre réel).
+- **Publié le 25/12/2026** (0.15 et 0.16 ensemble). Contrôlé en ligne : version 0.16.0, 4 onglets sans erreur, données intactes, outils et docs absents du site.
