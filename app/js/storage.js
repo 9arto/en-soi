@@ -6,6 +6,8 @@
    { profile: { name, accord f|m|n, adresse vous|tu, ton chaleureux|apaisant|motivant, anniv 'MM-JJ', ville {name,lat,lon}|null },
      days: { 'AAAA-MM-JJ': { journal: { victoires[3], gratitude[3], moi, fun, demain, savedAt } } },
          + humeur: { niveau 1–10|null, emotions[ids], aspects[ids], sommeil 0–5, energie 0–5, savedAt } (0 = non renseigné)
+           + facultatifs : sommeilH (v0.7.0), pas (v0.7.0, plus affiché ni rempli depuis v0.18.0 mais toujours conservé),
+             reprise { source } = humeur venue d'un historique (v0.18.0, voir js/historique.js)
      drafts: { 'AAAA-MM-JJ': { …même forme que journal, en cours de saisie } },
      moodDrafts: { 'AAAA-MM-JJ': { …même forme que humeur, en cours de saisie } },
      perso: { emotions: [{ id 'p…', label, famille }], aspects: [{ id 'p…', label }], masques: [ids] }  (ajouté v0.6.0),
@@ -44,11 +46,14 @@ window.App = window.App || {};
     return o;
   };
 
+  /* Âge d'une partie, pour savoir laquelle garder. Une humeur reprise d'un historique passe après toute humeur notée à la main. */
+  const age = (x) => (x.reprise ? -1 : x.savedAt || 0);
+
   App.db = {
     KEY: 'en-soi_data',
     SCHEMA: 1,
     data: null,
-    journal, humeur,
+    journal, humeur, age,
     /* Nettoie / convertit des données lues (anciennes versions, import). Garde tout ce qu'elle ne connaît pas. */
     normalize(raw) {
       const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.assign({}, raw) : {};
@@ -144,6 +149,7 @@ window.App = window.App || {};
     saveHumeur(iso, h) {
       h = humeur(h);
       if (!h.niveau) return false;
+      delete h.reprise; // notée ou relue par la personne : elle n'appartient plus à l'historique
       return this._garder(iso, 'humeur', Object.assign(h, { savedAt: Date.now() }), 'moodDrafts');
     },
     /* Efface une journée entière (demandé et confirmé par la personne). La copie d'avant restauration est nettoyée aussi.
@@ -172,12 +178,12 @@ window.App = window.App || {};
       if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !(raw.days || raw.profile)) return -1;
       const avant = JSON.stringify(this.data), copie = this.KEY + '_avant_import';
       try { localStorage.setItem(copie, avant); } catch (e) {}
-      const inc = this.normalize(raw), d = this.data, neuf = !Object.keys(d.days).length;
+      const inc = this.normalize(raw), d = this.data, neuf = !Object.values(d.days).some((x) => !x.humeur || !x.humeur.reprise || x.journal);
       let n = 0;
       for (const k of Object.keys(inc.days)) {
         const a = d.days[k] || {}, b = inc.days[k], out = Object.assign({}, b, a);
         let ch = false;
-        for (const s of ['journal', 'humeur']) if (b[s] && (!a[s] || (b[s].savedAt || 0) > (a[s].savedAt || 0))) { out[s] = b[s]; ch = true; }
+        for (const s of ['journal', 'humeur']) if (b[s] && (!a[s] || age(b[s]) > age(a[s]))) { out[s] = b[s]; ch = true; }
         if (ch) { d.days[k] = out; n++; }
       }
       if (raw.profile && (neuf || !d.profile.name) && (inc.profile.name || d.profile.name)) d.profile = Object.assign({}, inc.profile, { name: d.profile.name || inc.profile.name, onboarded: true });

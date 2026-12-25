@@ -1,6 +1,6 @@
 // Tests de la v0.12 : pots (bonheurs, fun facts), onglet Pour moi, réglages en liste. Lancer : node tests/moi_test.js
 const path = require('path');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/historique.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const propre = (h) => !/[{}[\]|]|NaN|undefined/.test(h.replace(/<[^>]*>/g, ''));

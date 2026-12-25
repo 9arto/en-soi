@@ -1,4 +1,4 @@
-# Raccourci iOS « En soi » (rappel du soir + sommeil et pas)
+# Raccourci iOS « En soi » (rappel du soir + sommeil)
 
 Le même guide est dans l'appli : Profil › Rappel et Santé › Installer le Raccourci (`app/js/sante.js`).
 
@@ -7,17 +7,15 @@ Un Raccourci ne sait pas ouvrir une appli web installée sur l'écran d'accueil 
 Le Raccourci copie donc un texte, et l'appli le colle (bouton « Coller depuis Santé » dans Humeur, ou champ à coller si iOS refuse la lecture directe).
 
 ## Format du texte copié
-`EN SOI;sommeil=7,4;pas=8123`. Le sommeil est accepté en heures (7,4), heures:minutes (7:24), minutes (444) ou secondes (26640). Les espaces dans les nombres sont ignorés.
+`EN SOI;sommeil=7,4`. Depuis la v0.18.0 les pas ne servent plus : un ancien Raccourci qui ajoute `;pas=8123` marche toujours, ils sont ignorés. Le sommeil est accepté en heures (7,4), heures:minutes (7:24), minutes (444) ou secondes (26640). Les espaces dans les nombres sont ignorés.
 
 ## Actions du Raccourci (dans l'ordre)
-1. Rechercher des échantillons de santé : Nombre de pas, date de début est aujourd'hui.
-2. Calculer des statistiques : Somme → renommer « Pas ».
-3. Rechercher des échantillons de santé : Analyse du sommeil, date de début dans les dernières 18 heures, Valeur n'est pas Au lit, Valeur n'est pas Éveillé (ne compter que le sommeil, sinon double compte).
-4. Obtenir les détails des échantillons de santé : Durée.
-5. Calculer des statistiques : Somme → renommer « Sommeil ».
-6. Texte : `EN SOI;sommeil=` [Sommeil] `;pas=` [Pas].
-7. Copier dans le presse-papiers.
-8. Afficher une notification « Votre journal vous attend ».
+1. Rechercher des échantillons de santé : Analyse du sommeil, date de début dans les dernières 18 heures, Valeur n'est pas Au lit, Valeur n'est pas Éveillé (ne compter que le sommeil, sinon double compte).
+2. Obtenir les détails des échantillons de santé : Durée.
+3. Calculer des statistiques : Somme → renommer « Sommeil ».
+4. Texte : `EN SOI;sommeil=` [Sommeil].
+5. Copier dans le presse-papiers.
+6. Afficher une notification « Votre journal vous attend ».
 
 Automatisation : Heure de la journée 21 h, chaque jour, Exécuter immédiatement → Raccourci « En soi ».
 

@@ -79,7 +79,7 @@ window.App = window.App || {};
 
     /* ---------- Rappel de sauvegarde : plus de 14 jours sans export (au moins 3 journées écrites) ---------- */
     rappel(maintenant) {
-      const D = App.db.data, now = maintenant || Date.now(), ks = Object.keys(D.days).sort();
+      const D = App.db.data, now = maintenant || Date.now(), ks = Object.keys(D.days).filter((k) => D.days[k].journal || !(D.days[k].humeur && D.days[k].humeur.reprise)).sort(); // sans l'historique repris
       if (ks.length < 3 || now - D.exportSnooze < 3 * 864e5) return false;
       const ligne = App.nuage && App.nuage.actif();
       if (ligne) return !!App.nuage.alerte(now);

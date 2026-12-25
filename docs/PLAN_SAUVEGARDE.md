@@ -1,5 +1,5 @@
 # Plan : sauvegarde chiffrée en ligne (v0.17) et import Santé (v0.18)
-Proposé le 25/12/2026. **Validé par Jérémy le 25/12/2026** (import Santé recentré sur l'humeur). Étapes 0 à 4 faites et v0.17.0 publiée le 25/12/2026. Reste : essai sur l'iPhone (5), puis 6.
+Proposé le 25/12/2026. **Validé par Jérémy le 25/12/2026** (import Santé recentré sur l'humeur). Étapes 0 à 4 faites et v0.17.0 publiée le 25/12/2026. Étape 6 : v0.18.0 préparée le 25/12/2026, non publiée. Reste : essais sur l'iPhone.
 
 ## Objectif
 Téléphone perdu, cassé ou changé : retrouver son journal avec un code. Facultatif, éteint par défaut, gratuit, illisible pour le serveur, pour Google et pour Jérémy.
@@ -59,5 +59,14 @@ Demande de Jérémy (25/12) : remplir les jours d'AVANT l'utilisation d'En soi, 
   | (n'existe pas) | Énergie et journal : laissés vides, jamais inventés |
 - Une journée déjà notée dans En soi n'est **jamais** modifiée. Journée importée marquée « Repris de Santé », modifiable. Aperçu avant de valider, « Retirer l'import » ensuite.
 - Un jour avec seulement du sommeil n'a pas d'humeur : la nuit est gardée, aucune note n'est inventée.
-- **BLOQUANT : « État d'esprit » est-il dans l'export ?** Avis contradictoires sur le web. À vérifier sur l'export réel de Jérémy avant de coder. Absent = import d'humeur impossible par ce chemin (chercher une autre source).
+- **Vérifié le 25/12/2026 sur l'export réel de Jérémy : « État d'esprit » n'y est PAS.** L'import par ce fichier est abandonné.
+- Pistes, à vérifier sur un vrai fichier avant de coder :
+  - C. **Voie retenue (25/12/2026)** : vidéo du calendrier État d'esprit de Santé ; la couleur des fleurs a 21 nuances, lues de -1 à 1 par pas de 0,1, confirmé par la vidéo du curseur (10 sur 10 à 0,1 près). Émotions et sujets absents du calendrier. Chiffres : `prive/NOTES.md`.
+  - A. ABANDONNÉE (refus de Jérémy, 25/12/2026). Appli tierce « Health Auto Export » : JSON documenté avec `kind`, `valence` (-1 à 1), `labels`, `associations`, `start`. Essai de 7 jours, puis 2,99 $ une fois. Non précisé : la formule qui inclut État d'esprit.
+  - B. Export de l'appli Journal (gratuit) : l'importateur d'Obsidian y lit un « state-of-mind », mais Apple ne le confirme pas et son guide parle de PDF.
 - L'export contient toute la santé : fichier gardé dans `prive/` (ignoré par git), jamais envoyé, supprimé après l'essai.
+
+### Réalisé en v0.18.0 (25/12/2026)
+- Vidéo → `node tools/import/video.js` → `prive/en-soi-historique.json` (note = arrondi de 5 + 4 × valeur, soit 1 à 9). L'appli le lit par Réglages › Sauvegarde › Restaurer une sauvegarde (`js/historique.js`).
+- Non repris : émotions, sujets, sommeil (absents du calendrier de Santé).
+- `tools/import/convertir.js` sait aussi lire Health Auto Export et le Journal d'Apple : essayé sur données fictives seulement, pas dans l'appli.

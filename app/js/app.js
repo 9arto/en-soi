@@ -1,6 +1,6 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.17.0'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.18.0'; // à augmenter en même temps que VERSION dans sw.js
 App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
@@ -120,6 +120,8 @@ window.AUDIT_SCREENS = [
   ['Réglages : meteo', () => App.tabs.profil.open('meteo')],
   ['Réglages : sante', () => App.tabs.profil.open('sante')],
   ['Réglages : sauvegarde', () => App.tabs.profil.open('sauvegarde')],
+  ['Reprendre un historique', () => { App.ui.closeSheet(); App.historique.demander({ format: 'en-soi-historique', version: 1, source: 'Santé', jours: { '2024-01-08': 7, '2024-01-09': 4, [Object.keys(App.db.data.days).sort().pop()]: 5 } }); }],
+  ['Réglages : retirer l\'historique', () => App.tabs.profil.open('historique')],
   ['Réglages : mot de passe', () => App.tabs.profil.open('chiffrer')],
   ['Réglages : tout effacer', () => App.tabs.profil.open('effacer')],
   ['Ouvrir une sauvegarde protégée', () => App.tabs.profil.demanderMdp({})],
