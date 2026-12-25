@@ -1,7 +1,7 @@
 /* En soi — sommeil et pas venant de Santé, via le Raccourci iOS « En soi ».
    Un Raccourci ne peut pas ouvrir l'appli installée avec des données (il ouvrirait Safari, qui n'a pas les mêmes
    données) : le Raccourci COPIE un texte « EN SOI;sommeil=7,4;pas=8123 », l'appli le COLLE (bouton dans Humeur).
-   Rien ne quitte le téléphone. Guide pas à pas : App.sante.guide() (Profil › Rappel et Santé). */
+   Rien ne quitte le téléphone. Guide pas à pas : App.sante.guide() (Réglages › Rappel et Santé). */
 window.App = window.App || {};
 (() => {
   const nombre = (s) => { const n = parseFloat(String(s).replace(/[\s  ]/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
@@ -47,7 +47,7 @@ window.App = window.App || {};
     /* Guide du Raccourci (aussi dans docs/RACCOURCI.md). */
     guide() {
       const li = (a) => '<li>' + a + '</li>';
-      App.ui.openSheet(App.ui.sheetHead('Rappel et Santé')
+      App.ui.openSheet(App.ui.sheetHead('Installer le Raccourci', 'profil.page', 'sante')
         + '<p class="muted">Un Raccourci iPhone, une fois pour toutes : chaque soir il vous rappelle votre journal et prépare votre sommeil et vos pas. Comptez 10 minutes.</p>'
         + '<div class="sheet-sec"><h3>1. Créer le Raccourci</h3><p class="muted">App Raccourcis › onglet Raccourcis › « + ». Nommez-le <b>En soi</b>. Ajoutez dans l\'ordre :</p><ol class="guide">'
         + li('<b>Rechercher des échantillons de santé</b> : type <b>Nombre de pas</b>, date de début <b>est aujourd\'hui</b>.')

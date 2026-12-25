@@ -1,6 +1,6 @@
 // Tests du lot 7 : affirmations favorites, affirmations personnelles, lettres à soi-même, restauration. Lancer : node tests/mots_test.js
 const path = require('path');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/mots.js', 'js/recul.js', 'js/tabs/profil.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const M = App.mots;
@@ -62,7 +62,7 @@ ok(M.arrivees().length === 1 && /mots.lire/.test(M.arriveeCard(auj)), 'arrivée 
 ok(M.arriveeCard('2020-01-01') === '', 'pas de carte sur un autre jour');
 ok(M.lire(L.id).txt.includes('tenu bon') && L.lue > 0 && !M.arrivees().length, 'lue : la carte disparaît');
 M.ecrire('Deuxième', 12);
-ok(/Mes affirmations et lettres/.test(M.section()) && /2 lettres/.test(M.section()), 'section du Profil');
+ok(/^1 scellée, à ouvrir le /.test(M.etat(auj)), 'état des lettres : ' + M.etat(auj));
 
 // Restauration : fusion sans perte, suppressions respectées, lettre lue reste lue
 const avant = JSON.parse(App.db.exportJSON());

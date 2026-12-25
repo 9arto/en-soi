@@ -1,7 +1,7 @@
 /* En soi — démarrage et navigation. */
 window.App = window.App || {};
-App.VERSION = '0.11.0'; // à augmenter en même temps que VERSION dans sw.js
-App.TABS = ['journal', 'humeur', 'mois'];
+App.VERSION = '0.12.0'; // à augmenter en même temps que VERSION dans sw.js
+App.TABS = ['journal', 'humeur', 'mois', 'moi'];
 App.current = 'journal';
 /* Animations d'entrée : seulement quand on arrive sur un écran (App._entree), pas à chaque redessin
    (cocher un choix ne doit pas tout refaire bouger). Réglage iPhone « Réduire les animations » respecté (CSS + calme()). */
@@ -43,13 +43,25 @@ window.AUDIT_SCREENS = [
   ['Mois', () => { App.tabs.mois.annee = null; App.tabs.mois.vue = 'mois'; App.go('mois'); }],
   ['Mois précédent', () => App.actions['mois.nav']('-1')],
   ['Jour passé (journal)', () => { const d = new Date(); d.setDate(d.getDate() - 3); App.actions['mois.day'](d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }],
-  ['Profil', () => App.tabs.profil.open()],
+  ['Pour moi', () => { App.ui.closeSheet(); App.go('moi'); }],
+  ['Réglages', () => App.tabs.profil.open()],
+  ['Réglages : vous', () => App.tabs.profil.open('vous')],
+  ['Réglages : voix', () => App.tabs.profil.open('voix')],
+  ['Réglages : anniv', () => App.tabs.profil.open('anniv')],
+  ['Réglages : couleurs', () => App.tabs.profil.open('couleurs')],
+  ['Réglages : meteo', () => App.tabs.profil.open('meteo')],
+  ['Réglages : sante', () => App.tabs.profil.open('sante')],
+  ['Réglages : sauvegarde', () => App.tabs.profil.open('sauvegarde')],
+  ['Réglages : aide', () => App.tabs.profil.open('aide')],
   ['Ajouter une émotion', () => { App.ui.closeSheet(); App.go('humeur'); App.actions['humeur.ajout']('e:agreable'); }],
   ['Mes choix', () => { App.ui.closeSheet(); App.actions['humeur.gerer'](); }],
   ['Guide Raccourci', () => { App.ui.closeSheet(); App.sante.guide(); }],
   ['Coller depuis Santé', () => { App.ui.closeSheet(); App.db.data.profile.sante = true; App.tabs.humeur.editing = true; App.go('humeur'); App.actions['sante.coller'](); }],
   ['Respiration', () => { App.ui.closeSheet(); App.soin.respirer(); }],
-  ['Pot à bonheurs', () => { App.ui.closeSheet(); App.actions['soin.pot'](); }],
+  ['Pot à bonheurs', () => { App.ui.closeSheet(); App.pots.ouvrir('bonheurs'); }],
+  ['Pot à fun facts', () => App.pots.ouvrir('fun')],
+  ['Pot : tout voir', () => App.pots.tout('fun')],
+  ['Lettres du mois', () => App.actions['moi.lettresMois']()],
   ['Mes affirmations', () => { App.ui.closeSheet(); App.mots.liste(); }],
   ['Lettres à moi-même', () => { App.ui.closeSheet(); App.mots.lettresSheet(); }],
   ['Mon année', () => { App.ui.closeSheet(); App.tabs.mois.vue = 'annee'; App.go('mois'); }],

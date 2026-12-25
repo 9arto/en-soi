@@ -67,4 +67,9 @@
 - Fait : barre d'onglets en icônes seules, onglet actif visible, page qui s'efface dessous ; capsules partout, hauteurs 56/48/40, couleurs en aplat, petits titres en minuscules, cartes à plat, questions du journal en cartes, vide sous le calendrier retiré, note d'humeur en premier dans Humeur.
 - Testé : 9 suites Node OK ; WebKit : 107 journées existantes intactes, saisie d'humeur gardée après rechargement, audit 0 problème (24 écrans × clair/sombre × 390/375 × 3 ambiances).
 - Pas testé : vrai iPhone (barre du bas, flou, texte agrandi, fluidité).
-- À suivre : v0.12 = pots (bonheurs, fun facts) et réorganisation des réglages (maquette `app/_apercu/maquette-reglages-A-B.png`, choix de Jérémy attendu).
+
+## 25/12/2026 — v0.12.0 : onglet « Pour moi » et réglages en liste, en local, pas publiée
+- Fait : 4e onglet « Pour moi » (lettre à soi-même en premier avec sa date d'ouverture, pot à bonheurs, pot à fun facts, affirmations, respiration, lettres du mois) ; écran de lettre refait (brouillon gardé tant que l'appli reste ouverte, bouton qui dit la date) ; Réglages = liste courte avec la valeur actuelle à droite, une page par sujet ; pot retiré de l'onglet Mois ; accueil guidé à 4 lignes.
+- Données : rien de modifié ; les pots lisent le journal existant.
+- Testé : 10 suites Node OK (nouvelle `tests/moi_test.js`) ; WebKit : audit 0 problème (36 écrans × clair/sombre × 390/375 × 3 ambiances), 107 journées existantes intactes, parcours lettre + réglages au toucher et après relance, aucune erreur de console ; Réglages et accueil sans défilement à 375 × 667.
+- Pas testé : vrai iPhone (toucher, clavier de la lettre, texte agrandi, fluidité des pots, mode avion).
