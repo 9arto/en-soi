@@ -30,7 +30,7 @@ App.ui = {
     panel.style.transform = '';
     // Pour VoiceOver et le clavier : retenir le bouton d'où l'on vient, cacher le fond, entrer dans la fenêtre.
     if (!bd.classList.contains('open')) this._retour = this._dernier;
-    bd.classList.add('open');
+    bd.classList.add('open'); if (App.figer) App.figer(550);
     document.body.style.overflow = 'hidden';
     this._fond(true); this._nommer(panel);
     if (panel.focus) panel.focus({ preventScroll: true });
@@ -43,7 +43,7 @@ App.ui = {
   closeSheet() {
     const bd = typeof document !== 'undefined' && document.getElementById('sheetBackdrop');
     if (!bd || !bd.classList.contains('open')) return;
-    bd.classList.remove('open');
+    bd.classList.remove('open'); if (App.figer) App.figer(400);
     document.body.style.overflow = '';
     this._fond(false);
     this._viser(document.getElementById('main'), this._retour);
@@ -64,24 +64,28 @@ App.ui = {
   /* Choix en rangée (Mois | Année, sommeil, énergie, réglages…) : la pastille glisse de l'ancien choix au nouveau.
      Marche pour tout groupe .segmented ou .scale5, que l'action redessine l'écran ou non. */
   _choisi: (g) => g.querySelector('button.active, button.on'),
-  _place(g, b) { const a = g.getBoundingClientRect(), r = b.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; },
+  _place: (b) => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }), // sans l'effet d'appui, qui rétrécit le bouton
+  _enVol(g) { const p = g.querySelector('.gliss'); if (!p) return null; const a = g.getBoundingClientRect(), r = p.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top }; },
   avantChoix(el) {
     const g = el.closest && el.closest('.segmented, .scale5'); if (!g || App.calme()) return null;
-    const b = this._choisi(g); return { nom: g.getAttribute('aria-label'), de: b && this._place(g, b), arg: b && b.dataset.arg, feuille: !!g.closest('.sheet-panel') };
+    const b = this._choisi(g); return { nom: g.getAttribute('aria-label'), de: this._enVol(g) || (b && this._place(b)), arg: b && b.dataset.arg, feuille: !!g.closest('.sheet-panel') };
   },
   glisserChoix(ch) {
     const zone = document.querySelector(ch.feuille ? '.sheet-backdrop.open .sheet-panel' : '#main'); if (!zone) return;
     const g = Array.from(zone.querySelectorAll('.segmented, .scale5')).find((e) => e.getAttribute('aria-label') === ch.nom), b = g && this._choisi(g);
     if (!b || b.dataset.arg === ch.arg) return;
     g.querySelectorAll('.gliss').forEach((e) => e.remove()); g.querySelectorAll('.vise').forEach((e) => e.classList.remove('vise'));
-    const a = this._place(g, b), p = document.createElement('span'), dx = ch.de ? ch.de.x - a.x : 0, dy = ch.de ? ch.de.y - a.y : 0;
+    const a = this._place(b), p = document.createElement('span'), dx = ch.de ? ch.de.x - a.x : 0, dy = ch.de ? ch.de.y - a.y : 0;
     p.className = 'gliss'; p.setAttribute('aria-hidden', 'true');
     ['left:x', 'top:y', 'width:w', 'height:h'].forEach((k) => { const [css, v] = k.split(':'); p.style[css] = a[v] + 'px'; });
     g.appendChild(p); b.classList.add('vise');
     // Plus le trajet est long, plus le ressort est retenu : la pastille ne doit pas sortir de sa rangée.
     const loin = Math.hypot(dx, dy) > 75, an = p.animate(ch.de ? [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }] : [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: 450, easing: 'cubic-bezier(.3, ' + (loin ? 1.2 : 1.35) + ', .5, 1)', id: 'choix' });
-    an.onfinish = an.oncancel = () => { p.remove(); b.classList.remove('vise'); };
+    an.onfinish = an.oncancel = () => {
+      // Le bouton reprend sa couleur AVANT que la bulle parte, sans fondu : sinon un trou d'un instant (clignotement).
+      b.classList.add('net'); b.classList.remove('vise'); void b.offsetWidth; p.remove(); setTimeout(() => b.classList.remove('net'), 60);
+    };
   },
   toast(msg, ms) {
     const t = document.createElement('div');
