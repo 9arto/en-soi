@@ -1,4 +1,4 @@
-/* En soi — onglet « Humeur » : émotions, ce qui affecte, sommeil, énergie, jauge 1–10,
+/* En soi — onglet « Humeur » : jauge 1–10, émotions, ce qui affecte, sommeil, énergie,
    puis la carte « spectre lumineux » de la journée. Même jour que le Journal (rattraper hier compris). */
 window.App = window.App || {};
 App.tabs = App.tabs || {};
@@ -29,9 +29,17 @@ App.tabs = App.tabs || {};
       const p = App.voix.profile(), m = this.draft();
       h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : (day === yday() ? 'Comment était hier ?' : 'Comment était cette journée ?'))) + '</h1>';
       const chip = (id, label, on) => '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="humeur.tog" data-arg="' + id + '">' + esc(label) + '</button>';
+      // Jauge en premier : la seule réponse obligatoire
+      const nv = m.niveau, N = H().NIVEAUX;
+      h += '<section class="card mt-14"><h2 class="h2">Comment était ma journée ?</h2><div class="gauge" role="group" aria-label="Note de la journée sur 10">'
+        + Array.from({ length: 10 }, (_, i) => i + 1).map((n) => '<button type="button" class="g lv-' + n + (nv === n ? ' on' : '') + '" aria-pressed="' + (nv === n) + '" aria-label="' + n + ' sur 10 : ' + N[n][0]
+          + '" data-act="humeur.niveau" data-arg="' + n + '">' + n + '</button>').join('') + '</div>'
+        + (nv ? '<div class="gauge-info"><div class="sph lv-' + nv + '" aria-hidden="true"></div><div><div class="gauge-t">' + esc(N[nv][0]) + '</div><div class="muted">' + esc(t(N[nv][1])) + '</div></div></div>'
+          : '<p class="muted mt-14">Choisissez un niveau pour voir ce qu\'il représente.</p>')
+        + '</section>';
       // Émotions
       const plus = (arg, quoi) => '<button type="button" class="chip chip-add" aria-label="Ajouter ' + quoi + '" data-act="humeur.ajout" data-arg="' + arg + '">+ Ajouter</button>';
-      h += '<section class="card mt-14"><h2 class="h2">Ma palette d\'émotions</h2>' + H().groupes('emotions', m.emotions).map((g) => '<div class="grp">' + g.titre + '</div><div class="chips">'
+      h += '<section class="card"><h2 class="h2">Ma palette d\'émotions</h2>' + H().groupes('emotions', m.emotions).map((g) => '<div class="grp">' + g.titre + '</div><div class="chips">'
         + g.items.map(([id, l]) => chip(id, l, m.emotions.includes(id))).join('') + plus('e:' + g.id, 'une émotion ' + g.titre.toLowerCase()) + '</div>').join('') + '</section>';
       // Ce qui affecte
       h += '<section class="card"><h2 class="h2">' + esc(t('Ce qui m\'a le plus [affectée|affecté|affecté·e] aujourd\'hui')) + '</h2>'
@@ -46,15 +54,7 @@ App.tabs = App.tabs || {};
       const sante = S.actif() || vals ? '<div class="sante-row">' + (vals ? '<span class="muted">' + App.icon('heart') + esc(vals) + '</span>' : '<span class="muted">Santé : rien de collé</span>')
         + '<button type="button" class="btn-link" data-act="sante.coller">' + App.icon('clipboard') + 'Coller depuis Santé</button></div>' : '';
       h += '<section class="card">' + sante + scale('sommeil', 'moon', 'Sommeil', H().SOMMEIL) + '<div class="mt-14"></div>' + scale('energie', 'zap', 'Énergie', H().ENERGIE) + '</section>';
-      // Jauge
-      const nv = m.niveau, N = H().NIVEAUX;
-      h += '<section class="card"><h2 class="h2">Comment était ma journée ?</h2><div class="gauge" role="group" aria-label="Note de la journée sur 10">'
-        + Array.from({ length: 10 }, (_, i) => i + 1).map((n) => '<button type="button" class="g lv-' + n + (nv === n ? ' on' : '') + '" aria-pressed="' + (nv === n) + '" aria-label="' + n + ' sur 10 : ' + N[n][0]
-          + '" data-act="humeur.niveau" data-arg="' + n + '">' + n + '</button>').join('') + '</div>'
-        + (nv ? '<div class="gauge-info"><div class="sph lv-' + nv + '" aria-hidden="true"></div><div><div class="gauge-t">' + esc(N[nv][0]) + '</div><div class="muted">' + esc(t(N[nv][1])) + '</div></div></div>'
-          : '<p class="muted mt-14">Choisissez un niveau pour voir ce qu\'il représente.</p>')
-        + '</section>'
-        + '<button type="button" class="btn-primary btn-block"' + (nv ? '' : ' disabled') + ' data-act="humeur.save">' + App.icon('check') + 'Valider ma journée</button>'
+      h += '<button type="button" class="btn-primary btn-block"' + (nv ? '' : ' disabled') + ' data-act="humeur.save">' + App.icon('check') + 'Valider ma journée</button>'
         + (this.editing ? '<button type="button" class="btn-link btn-block mt-8" data-act="humeur.cancel">Annuler</button>' : '');
       return h;
     },
