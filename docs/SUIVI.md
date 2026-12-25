@@ -110,3 +110,7 @@
 - Testé : 12 suites Node, audit 0 problème (16 passes × 42 écrans), 107 journées intactes. Pas testé : fluidité sur un vrai iPhone.
 - **Publié le 25/12/2026.** Contrôlé en ligne : version 0.16.1, 4 onglets sans erreur, données intactes.
 - Testé par Jérémy après publication : « c'est bon ».
+
+## 25/12/2026 — Préparation v0.17 (sauvegarde en ligne) et v0.18 (humeurs de Santé)
+- Fait : plan validé, 7 maquettes (`app/_apercu/maquettes-sauvegarde-clair.png` et `-sombre.png`), règles du serveur et guide Firebase. Aucun code dans l'appli.
+- Attendu de Jérémy : avis sur les maquettes, adresse de la base, export Santé dans `prive/`.

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "journaux": {
+      "$id": {
+        ".read": "$id.matches(/^[0-9a-f]{64}$/)",
+        "$copie": {
+          ".write": "$id.matches(/^[0-9a-f]{64}$/) && $copie.matches(/^(jour|semaine|mois)$/) && (!newData.exists() || (newData.isString() && newData.val().length < 2000000))"
+        }
+      }
+    }
+  }
+}

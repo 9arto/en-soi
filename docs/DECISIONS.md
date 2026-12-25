@@ -45,3 +45,5 @@
 - **25/12/2026 — Taille du texte réglée dans l'appli**, gardée dans le profil ; ne suit pas le réglage de l'iPhone, pour que rien ne change chez les personnes déjà installées.
 - **25/12/2026 — Animations 1, 2, 3, 4 et 6 retenues** par Jérémy (écran qui glisse, fenêtre à ressort, choix qui glisse, sphère, lettre), pas la 5. Le changement d'onglet remplace la cascade.
 - **25/12/2026 — Contrôle des gestes obligatoire** avant « fini » et avant publication : l'audit d'écrans figés ne voit ni les mouvements ni la transparence.
+- **25/12/2026 — Sauvegarde en ligne chiffrée, facultative, sur Firebase (Belgique)** : validée par Jérémy. Remplace « aucun serveur » (06/12). Détail : `docs/PLAN_SAUVEGARDE.md`.
+- **25/12/2026 — Les pas sont inutiles dans En soi** (Jérémy) : à retirer de l'affichage en v0.18, sans effacer les valeurs enregistrées. L'import Santé vise l'humeur des jours d'avant l'appli.
