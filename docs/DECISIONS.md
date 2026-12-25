@@ -34,3 +34,4 @@
 - **25/12/2026 — Pot à fun facts** : rempli par les réponses à « Petit fun fact de cette journée », anciennes comprises ; pas d'anecdotes générales.
 - **25/12/2026 — Onglet « Pour moi »** (choix de Jérémy face à « tout dans le profil ») : lettres, pots, affirmations et respiration y sont ; les Réglages ne contiennent que des réglages. Les pots quittent l'onglet Mois.
 - **25/12/2026 — Papier qui tombe dans le pot** : une seule fois, à la prochaine ouverture de « Pour moi ». Repère gardé à part (`en-soi_pots`), hors des données et de la sauvegarde.
+- **25/12/2026 — Invitation à écrire une lettre** le 1er janvier et à l'anniversaire, le jour même seulement ; disparaît si une lettre est écrite ce jour-là ou si elle est refusée (repère `en-soi_invite`, hors des données).

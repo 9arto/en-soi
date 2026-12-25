@@ -73,3 +73,9 @@
 - Données : rien de modifié ; les pots lisent le journal existant.
 - Testé : 10 suites Node OK (nouvelle `tests/moi_test.js`) ; WebKit : audit 0 problème (36 écrans × clair/sombre × 390/375 × 3 ambiances), 107 journées existantes intactes, parcours lettre + réglages au toucher et après relance, aucune erreur de console ; Réglages et accueil sans défilement à 375 × 667.
 - Pas testé : vrai iPhone (toucher, clavier de la lettre, texte agrandi, fluidité des pots, mode avion).
+
+## 25/12/2026 — v0.13.0 : invitation à écrire une lettre + audit complet, en local, pas publiée
+- Fait : carte dans le Journal le 1er janvier et le jour de l'anniversaire (« Écrire ma lettre » ouvre la lettre avec 1 an déjà choisi, « Non merci ») ; né·e un 29 février : le 28 les années sans 29 ; « 1er janvier » au lieu de « 1 janvier ». Ce jour-là, les autres cartes attendent (la lettre du mois revient dès le 2).
+- Testé : 10 suites Node OK ; WebKit avec l'horloge au 01/01/2027 et au 14/05/2027 (écrire, sceller, refuser, relancer), clair 390 et sombre 375 ; audit 0 problème (36 écrans × 12 passes), 107 journées intactes.
+- Pas testé : vrai iPhone.
+- Audit complet : `docs/AUDIT.md`, 20 propositions en 4 lots, choix de Jérémy attendu.

@@ -47,6 +47,30 @@ for (const adresse of ['vous', 'tu']) for (const accord of ['f', 'm', 'n']) {
 App.tabs.profil.page = null;
 ok(/12 mars/.test(App.tabs.profil.html()) && /Aucune/.test(App.tabs.profil.html()), 'la liste montre les valeurs actuelles');
 
+// Invitation à écrire : 1er janvier et anniversaire, le jour même seulement
+{
+  const garde = { data: App.db.data, today: App.ui.today }, M = App.mots, jour = (d) => { App.ui.today = () => d; };
+  App.db.data = App.db.normalize({ profile: { name: 'A', anniv: '05-14' } });
+  const avantI = JSON.stringify(App.db.data);
+  const vu = (d) => { jour(d); return M.invite(d); };
+  ok(vu('2027-01-01') === 'an' && vu('2027-05-14') === 'anniv' && vu('2027-01-02') === null && vu('2026-12-31') === null, 'invitation aux bons jours');
+  jour('2027-05-15'); ok(M.inviteCard('2027-05-14') === '', 'pas sur un jour passé');
+  App.db.data.profile.anniv = '01-01'; ok(vu('2027-01-01') === 'anniv', 'anniversaire le 1er janvier : une seule carte');
+  App.db.data.profile.anniv = '02-29'; ok(vu('2027-02-28') === 'anniv' && vu('2028-02-28') === null && vu('2028-02-29') === 'anniv', '29 février');
+  App.db.data.profile.anniv = ''; ok(vu('2027-05-14') === null && vu('2027-01-01') === 'an', 'sans anniversaire');
+  for (const adresse of ['vous', 'tu']) for (const accord of ['f', 'm', 'n']) for (const anniv of ['', '01-01']) {
+    Object.assign(App.db.data.profile, { adresse, accord, anniv }); ok(propre(M.inviteCard('2027-01-01')) && /data-arg="an"/.test(M.inviteCard('2027-01-01')), 'carte ' + adresse + '/' + accord);
+  }
+  App.db.data = JSON.parse(avantI);
+  ok(/Premier jour/.test(App.tabs.journal.cartes('2027-01-01')), 'carte dans le Journal');
+  App.actions['mots.inviteNon'](); ok(M.invite('2027-01-01') === null && vu('2028-01-01') === 'an', 'refus : pour ce jour seulement');
+  ok(JSON.stringify(App.db.data) === avantI, 'l\'invitation ne modifie aucune donnée');
+  App.db.data.lettres.push({ id: 'l1', txt: 'x', ecrit: new Date('2028-01-01T10:00:00').getTime(), ouvre: '2029-01-01', lue: 0, maj: 1 });
+  ok(M.invite('2028-01-01') === null, 'lettre écrite ce jour-là : plus d\'invitation');
+  ok(M.dateCourte('2028-02-01') === '1er février' && M.dateCourte('2030-01-01') === '1er janvier 2030' && !/1er/.test(M.dateCourte('2028-02-21')), '1er du mois');
+  App.db.data = garde.data; App.ui.today = garde.today;
+}
+
 // Lettres : état en une ligne
 const auj = App.ui.today(), M = App.mots;
 ok(/Un mot pour plus tard/.test(M.etat(auj)), 'aucune lettre');

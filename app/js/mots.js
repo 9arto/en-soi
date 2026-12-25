@@ -7,11 +7,14 @@
 window.App = window.App || {};
 (() => {
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const premier = (s) => s.replace(/^1 /, '1er '); // « 1er janvier », pas « 1 janvier »
+  const fmtDate = (s) => premier(new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
   const nid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const DELAIS = { 1: 'Dans 1 mois', 3: 'Dans 3 mois', 6: 'Dans 6 mois', 12: 'Dans 1 an' };
+  let delai = 3; // délai choisi dans la fenêtre de lettre
   const vivants = (l) => l.filter((x) => !x.sup);
   const D = () => App.db.data;
+  const INVITE = 'en-soi_invite'; // jour où l'invitation a été refusée (repère hors des données de la personne)
 
   App.mots = {
     DELAIS,
@@ -104,6 +107,26 @@ window.App = window.App || {};
         + '<p class="mt-8">' + App.ui.esc(t('Écrite le ' + fmtDate(iso(new Date(l.ecrit))) + ', elle {t\'|vous }attendait jusqu\'à aujourd\'hui.')) + '</p>'
         + '<button type="button" class="btn-primary btn-block mt-14" data-act="mots.lire" data-arg="' + l.id + '">' + App.icon('mail') + 'L\'ouvrir</button></section>';
     },
+    /* ---------- Invitation à écrire une lettre : le 1er janvier et le jour de l'anniversaire (v0.13.0) ---------- */
+    occasion(day) {
+      if (App.accueil.estAnniv(App.voix.profile(), new Date(day + 'T12:00:00'))) return 'anniv';
+      return day.slice(5) === '01-01' ? 'an' : null;
+    },
+    /* Montrée le jour même seulement, tant qu'aucune lettre n'a été écrite ce jour-là et qu'elle n'est pas refusée. */
+    invite(day) {
+      const o = day === App.ui.today() && this.occasion(day);
+      if (!o || D().lettres.some((l) => iso(new Date(l.ecrit)) === day)) return null;
+      let refus = null; try { refus = localStorage.getItem(INVITE); } catch (e) {}
+      return refus === day ? null : o;
+    },
+    inviteCard(day) {
+      const o = this.invite(day), t = (s) => App.voix.t(s);
+      if (!o) return '';
+      return '<section class="card invite"><div class="kicker">' + App.ui.esc(o === 'anniv' ? t('{Ton|Votre} anniversaire') : 'Premier jour de l\'année') + '</div>'
+        + '<p class="mt-8">' + App.ui.esc(t((o === 'anniv' ? 'Et si {tu écrivais|vous écriviez} à [celle|celui|la personne] que {tu seras|vous serez} dans un an ?' : 'Et si {tu écrivais|vous écriviez} une lettre à ouvrir au prochain Nouvel An ?'))) + '</p>'
+        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="mots.lettres" data-arg="an">' + App.icon('feather') + 'Écrire ma lettre</button>'
+        + '<button type="button" class="btn-link" data-act="mots.inviteNon">Non merci</button></div></section>';
+    },
     /* Où en sont les lettres, en une ligne (onglet Pour moi). */
     etat(day) {
       const L = this.lettres(), S = L.filter((l) => !this.ouvrable(l, day)).sort((a, b) => (a.ouvre < b.ouvre ? -1 : 1));
@@ -116,7 +139,7 @@ window.App = window.App || {};
     /* « 25 mars », avec l'année seulement si ce n'est pas dans les 12 mois. */
     dateCourte(s) {
       const loin = s >= this.dateOuverture(12);
-      return new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', loin ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
+      return premier(new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', loin ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' }));
     },
     /* Enveloppe dessinée (dessin original). */
     enveloppe() {
@@ -140,14 +163,16 @@ window.App = window.App || {};
     },
     brouillon: '', // lettre en cours : gardée si la fenêtre se ferme par erreur (tant que l'appli reste ouverte)
     libelleSceller(mois) { return 'Sceller jusqu\'au ' + this.dateCourte(this.dateOuverture(mois)); },
-    lettresSheet(liste) {
+    /* mois = délai choisi à l'ouverture (12 depuis l'invitation). */
+    lettresSheet(liste, mois) {
+      delai = mois || 3;
       const esc = App.ui.esc, t = (s) => App.voix.t(s), L = this.lettres().slice().sort((a, b) => (a.ouvre < b.ouvre ? -1 : 1)), today = App.ui.today();
       App.ui.openSheet(App.ui.sheetHead('Lettre à moi-même')
         + '<div class="env-g">' + this.enveloppe() + '</div><p class="muted center">' + esc(t('Scellée jusqu\'à sa date : même {toi, tu ne pourras|vous, vous ne pourrez} pas la relire avant.')) + '</p>'
         + '<textarea id="lettreTxt" class="mt-14" rows="6" maxlength="4000" aria-label="Ma lettre" placeholder="' + esc(t('[Chère|Cher|Cher·e] moi de plus tard…')) + '">' + esc(this.brouillon) + '</textarea>'
-        + '<div class="sheet-sec"><h3>À ouvrir dans</h3><div class="segmented" role="group" aria-label="À ouvrir dans">' + Object.keys(DELAIS).map((k) => '<button type="button" class="' + (k === '3' ? 'active' : '')
-          + '" aria-pressed="' + (k === '3') + '" data-act="mots.delai" data-arg="' + k + '">' + DELAIS[k].replace('Dans ', '') + '</button>').join('') + '</div></div>'
-        + '<button type="button" class="btn-primary btn-block mt-14" id="lettreGo" data-act="mots.sceller">' + esc(this.libelleSceller(3)) + '</button>'
+        + '<div class="sheet-sec"><h3>À ouvrir dans</h3><div class="segmented" role="group" aria-label="À ouvrir dans">' + Object.keys(DELAIS).map((k) => '<button type="button" class="' + (+k === delai ? 'active' : '')
+          + '" aria-pressed="' + (+k === delai) + '" data-act="mots.delai" data-arg="' + k + '">' + DELAIS[k].replace('Dans ', '') + '</button>').join('') + '</div></div>'
+        + '<button type="button" class="btn-primary btn-block mt-14" id="lettreGo" data-act="mots.sceller">' + esc(this.libelleSceller(delai)) + '</button>'
         + '<p class="muted center mt-8">Elle reste lisible dans le fichier de sauvegarde.</p>'
         + (L.length ? '<div class="sheet-sec" id="mesLettres"><h3>Mes lettres</h3>' + L.map((l) => {
           const ok = this.ouvrable(l, today);
@@ -161,7 +186,6 @@ window.App = window.App || {};
     }
   };
 
-  let delai = 3;
   App.actions['mots.fav'] = (day, el) => {
     const a = App.mots.duJour(day, App.tabs.journal.douce(day)), on = App.mots.basculer(a.cle);
     el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', on ? 'Retirer des favorites' : 'Ajouter aux favorites');
@@ -169,7 +193,8 @@ window.App = window.App || {};
     App.ui.toast(on ? 'Gardée dans Pour moi' : 'Retirée des favorites');
   };
   App.actions['mots.liste'] = () => App.mots.liste();
-  App.actions['mots.lettres'] = (arg) => { delai = 3; App.mots.lettresSheet(arg === 'liste'); };
+  App.actions['mots.lettres'] = (arg) => App.mots.lettresSheet(arg === 'liste', arg === 'an' ? 12 : 3);
+  App.actions['mots.inviteNon'] = () => { try { localStorage.setItem(INVITE, App.ui.today()); } catch (e) {} App.render(); };
   if (typeof document !== 'undefined') document.addEventListener('input', (e) => { if (e.target && e.target.id === 'lettreTxt') App.mots.brouillon = e.target.value; });
   App.actions['mots.ajouter'] = () => {
     const el = document.getElementById('motTxt');
@@ -214,6 +239,6 @@ window.App = window.App || {};
   };
   App.actions['mots.jeter'] = (id) => {
     if (!confirm('Supprimer cette lettre ? Elle ne pourra pas être récupérée.')) return;
-    App.mots.jeter(id); delai = 3; App.mots.lettresSheet(true); App.render();
+    App.mots.jeter(id); App.mots.lettresSheet(true); App.render();
   };
 })();

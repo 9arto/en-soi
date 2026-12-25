@@ -44,11 +44,16 @@ window.App = window.App || {};
 
   App.accueil = {
     FETES, SEMAINE, METEO, famille,
+    /* Anniversaire aujourd'hui ? Né·e un 29 février : le 28 les années sans 29. */
+    estAnniv(p, d) {
+      const md = pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      return !!(p && p.anniv) && (p.anniv === md || (p.anniv === '02-29' && md === '02-28' && new Date(d.getFullYear(), 1, 29).getMonth() !== 1));
+    },
     /* Liste des phrases possibles, la plus prioritaire en premier. */
     candidates(now, meteo, p) {
       const h = now.getHours(), md = pad(now.getMonth() + 1) + '-' + pad(now.getDate());
       const out = [];
-      if (p && p.anniv && p.anniv === md) out.push('Joyeux anniversaire' + (p.name ? ' ' + p.name : '') + ' ! Que cette journée {te|vous} ressemble.');
+      if (p && p.anniv && App.accueil.estAnniv(p, now)) out.push('Joyeux anniversaire' + (p.name ? ' ' + p.name : '') + ' ! Que cette journée {te|vous} ressemble.');
       if (FETES[md]) out.push(FETES[md]);
       if (meteo && typeof meteo.code === 'number') {
         const f = famille(meteo.code), t = meteo.temp;
@@ -66,7 +71,7 @@ window.App = window.App || {};
       now = now || new Date(); p = p || App.voix.profile();
       const iso = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
       const c = this.candidates(now, meteo, p);
-      const special = (p.anniv && p.anniv === iso.slice(5)) || FETES[iso.slice(5)];
+      const special = this.estAnniv(p, now) || FETES[iso.slice(5)];
       if (special) return App.voix.t(c[0], p);
       // Un jour sur trois, la phrase du ton choisi ; sinon la phrase de contexte.
       if (!c.length || App.voix.dayNum(iso) % 3 === 0) return App.voix.phrase('lead', iso, p);

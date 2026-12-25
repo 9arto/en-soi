@@ -580,3 +580,5 @@ input[type=search] { -webkit-appearance: none; appearance: none; }
   .onb-body { padding: 8px 0; } .onb-logo { width: 88px; height: 88px; border-radius: 22px; margin-bottom: 10px; }
   .onb-list { margin-bottom: 10px; } .onb-list li { padding: 9px 0; } .onb-l { margin-bottom: 10px; }
 }
+/* v0.13.0 : une carte du jour ne colle pas à la phrase d'accueil */
+.lead + .card { margin-top: 14px; }
