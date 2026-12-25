@@ -34,6 +34,7 @@ ok(S.emotions.agreable === 3 && S.aspects.some((a) => a.id === 'p2'), 'stats com
 // Rendu Humeur : chips perso échappés, « Ajouter », pas de marqueur mangé
 App.tabs.journal.date = '2026-12-03';
 db.data.perso.emotions.push({ id: 'p3', label: '<img src=x>', famille: 'neutre' });
+App.tabs.humeur.tout = { emotions: true, aspects: true }; // listes dépliées (v0.14.0)
 let h = App.tabs.humeur.render();
 ok(/Apaisé \{vous\} \[f\|m\]/.test(h) && !/<img src=x>/.test(h) && /&lt;img/.test(h), 'chip perso échappé et non transformé');
 ok((h.match(/data-act="humeur.ajout"/g) || []).length === 4 && /humeur.gerer/.test(h), '3 boutons Ajouter émotion + 1 sujet, lien Gérer');

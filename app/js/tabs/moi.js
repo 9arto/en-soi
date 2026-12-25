@@ -22,7 +22,7 @@ App.tabs = App.tabs || {};
         + M.arriveeCard(day)
         + (a ? '<button type="button" class="card env-t mt-14" data-act="mots.lettres" data-arg="liste">' + M.enveloppe() + hero + App.icon('chevron-right') + '</button>'
           : '<section class="card env-t mt-14">' + M.enveloppe() + hero + '</section>')
-        + '<button type="button" class="btn-primary btn-block" data-act="mots.lettres">' + App.icon('feather') + 'Écrire une lettre</button>'
+        + '<button type="button" class="btn-primary btn-block" data-act="mots.lettres">' + App.icon('feather') + (M.brouillon ? 'Continuer ma lettre' : 'Écrire une lettre') + '</button>'
         + App.pots.tuiles()
         + '<div class="rangees">' + row('sparkles', 'Mes affirmations', nA || '', 'mots.liste') + row('wind', 'Respirer une minute', '', 'soin.respirer')
         + (nL ? row('mail', 'Lettres du mois', nL, 'moi.lettresMois') : '') + '</div>';

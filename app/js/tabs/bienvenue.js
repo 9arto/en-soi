@@ -17,7 +17,8 @@ window.App = window.App || {};
       let h = '<div class="onb"><div class="onb-top">' + retour + dots + '<span class="onb-pad"></span></div><div class="onb-body">';
       if (e === 0) h += '<img class="onb-logo" src="icons/icon.svg" alt=""><h1 class="hello onb-t">En soi</h1>'
         + '<p class="lead onb-l">Un journal de gratitude et d\'humeur, pour prendre soin de soi un soir après l\'autre.</p>'
-        + '<p class="muted onb-l">Tout ce que vous écrivez reste sur ce téléphone.</p></div>' + suite('Commencer');
+        + '<p class="muted onb-l">Tout ce que vous écrivez reste sur ce téléphone.</p></div>' + suite('Commencer')
+        + '<label class="btn-link btn-block mt-8">J\'ai déjà une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>';
       else if (e === 1) h += '<h1 class="hello onb-t">Comment vous appelez-vous ?</h1><p class="lead onb-l">Votre prénom apparaîtra dans l\'accueil.</p>'
         + '<input type="text" id="onbName" class="onb-input" maxlength="40" autocomplete="given-name" enterkeyhint="next" aria-label="Prénom" placeholder="Votre prénom" value="' + esc(p.name) + '"></div>'
         + suite('Continuer');
@@ -25,7 +26,7 @@ window.App = window.App || {};
         + '<p class="lead onb-l">Les questions et les phrases s\'accordent pour vous.</p>' + seg('Accords', 'accord', V.ACCORDS)
         + '<div class="card onb-ex"><div class="kicker">Exemple</div><p class="aff-txt">« ' + esc(t('Je suis [fière|fier|fier·e] de ce que j\'ai fait aujourd\'hui.')) + ' »</p></div></div>'
         + suite('Continuer');
-      else if (e === 3) h += '<h1 class="hello onb-t">Tu ou vous ?</h1><p class="lead onb-l">Choisissez comment l\'appli vous parle, et sur quel ton.</p>'
+      else if (e === 3) h += '<h1 class="hello onb-t">Tu ou vous ?</h1><p class="lead onb-l">' + esc(t('{Choisis|Choisissez} comment l\'appli {te|vous} parle, et sur quel ton.')) + '</p>'
         + seg('Tutoiement ou vouvoiement', 'adresse', { vous: 'Vous', tu: 'Tu' }) + '<div class="mt-14"></div>' + seg('Ton', 'ton', V.TONS)
         + '<div class="card onb-ex"><div class="kicker">Exemple</div><p class="aff-txt">' + esc(V.phrase('lead', App.ui.today(), p)) + '</p></div></div>'
         + suite('Continuer');

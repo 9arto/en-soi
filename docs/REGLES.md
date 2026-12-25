@@ -7,3 +7,6 @@ Règles générales : skill `appli-iphone` (`regles.md`). Ici, seulement ce qui 
 - Un écran = `app/js/tabs/<nom>.js` qui expose `App.tabs.<nom>.render()` ; ajouté à `App.TABS` (barre) et à `AUDIT_SCREENS` (audit).
 - Boutons : `data-act` + `App.actions[...]` (jamais `onclick`, la CSP le bloque). Pas de `style="…"` : classe CSS. Nouveau service extérieur = l'ajouter à la CSP dans `index.html`.
 - Icônes : `App.icon('<nom>')`, seulement les noms de `js/icons.js`.
+- Jour courant : `App.ui.today()` / `App.ui.jour()`, jamais `new Date()` (la journée finit à 4 h).
+- `App.db.save()` renvoie false si rien n'est écrit : ne jamais afficher « gardé » sans l'avoir vérifié.
+- Tout texte qui s'adresse à la personne passe par `App.voix.t('{tu|vous}')` (contrôlé par `tests/fiabilite_test.js`).

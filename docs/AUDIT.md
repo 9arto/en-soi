@@ -1,6 +1,6 @@
 # Audit complet du 25/12/2026 (v0.13.0)
 
-Propositions, rien n'est fait tant que Jérémy n'a pas validé. « Reproduit » = défaut provoqué dans WebKit ; « lu » = constaté dans le code ou à l'écran.
+**Lots 1 et 2 : faits en v0.14.0. Lots 3 et 4 : à valider par Jérémy.** « Reproduit » = défaut provoqué dans WebKit ; « lu » = constaté dans le code ou à l'écran.
 
 ## Lot 1 : corriger (défauts)
 1. Minuit (reproduit) : journal commencé à 23 h 57 et gardé à 0 h 03 → rangé au lendemain, brouillon orphelin la veille. Proposé : garder le jour où la saisie a commencé, et la journée dure jusqu'à 4 h du matin.

@@ -11,7 +11,7 @@ App.tabs = App.tabs || {};
 
   /* Pages des réglages : la liste (null), puis une page par ligne. */
   const PAGES = {
-    vous: ['Prénom et accords', (p, esc, V) => '<label for="pName">Prénom</label><input type="text" id="pName" maxlength="40" autocomplete="given-name" value="' + esc(p.name) + '" placeholder="Votre prénom">'
+    vous: ['Prénom et accords', (p, esc, V) => '<label for="pName">Prénom</label><input type="text" id="pName" maxlength="40" autocomplete="given-name" value="' + esc(p.name) + '" placeholder="' + V.t('{Ton|Votre} prénom') + '">'
       + '<div class="sheet-sec"><h3>Accords</h3>' + seg('Accords', 'accord', V.ACCORDS, p.accord) + '<p class="muted mt-8">Exemple : « ' + esc(V.t('Je suis [fière|fier|fier·e] de moi.', p)) + ' »</p></div>'],
     voix: ['L\'appli me parle', (p, esc, V) => '<div class="sheet-sec"><h3>On me dit</h3>' + seg('Tutoiement ou vouvoiement', 'adresse', { vous: 'Vous', tu: 'Tu' }, p.adresse) + '</div>'
       + '<div class="sheet-sec"><h3>Ton</h3>' + seg('Ton', 'ton', V.TONS, p.ton) + '<p class="muted mt-8">Exemple : « ' + esc(V.phrase('lead', App.ui.today(), p)) + ' »</p></div>'],
@@ -24,14 +24,17 @@ App.tabs = App.tabs || {};
     couleurs: ['Couleurs et thème', (p) => '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
       + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
       + '<div class="sheet-sec"><h3>Thème</h3>' + seg('Thème', 'theme', App.theme.LABELS, App.theme.get()) + '<p class="muted mt-8">Auto suit le réglage de l\'iPhone.</p></div>'],
-    meteo: ['Météo de l\'accueil', (p, esc) => (p.ville
+    meteo: ['Météo de l\'accueil', (p, esc, V) => (p.ville
       ? '<div class="pair-row">' + App.icon('map-pin') + '<span class="grow">' + esc(p.ville.name) + '</span><button type="button" class="btn-link" data-act="profil.villeOff">Retirer</button></div>'
-      : '<div class="pair"><input type="text" id="pVille" placeholder="Votre ville" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>')
-      + '<p class="muted mt-8">Seule la ville est envoyée au service météo, jamais votre journal.<br>Source : Open-Meteo.com (CC BY 4.0)</p>'],
-    sante: ['Rappel et Santé', (p) => '<p class="muted">Un Raccourci iPhone vous rappelle votre journal le soir et prépare votre sommeil et vos pas.</p>'
-      + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">Installer le Raccourci</button>'
+      : '<div class="pair"><input type="text" id="pVille" placeholder="' + V.t('{Ta|Votre} ville') + '" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>')
+      + '<p class="muted mt-8">Seule la ville est envoyée au service météo, jamais ' + V.t('{ton|votre}') + ' journal.<br>Source : Open-Meteo.com (CC BY 4.0)</p>'],
+    sante: ['Rappel et Santé', (p, esc, V) => '<div class="sheet-sec"><h3>Rappel du soir</h3><div class="pair"><input type="time" id="rapH" aria-label="Heure du rappel" value="' + App.rappel.HEURE + '">'
+      + '<button type="button" class="btn-secondary" data-act="rappel.creer">' + App.icon('calendar') + 'Au calendrier</button></div>'
+      + '<p class="muted mt-8">' + esc(V.t('{Ouvre|Ouvrez} le fichier, puis « Ajouter » : {ton|votre} iPhone préviendra chaque soir. Pour changer d\'heure, {supprime|supprimez} d\'abord l\'ancien événement « Un moment pour moi ».')) + '</p></div>'
+      + '<div class="sheet-sec"><h3>Sommeil et pas</h3><p class="muted">' + esc(V.t('Facultatif : un Raccourci iPhone prépare {ton|votre} sommeil et {tes|vos} pas, à coller dans Humeur.')) + '</p>'
+      + '<button type="button" class="btn-secondary btn-block mt-8" data-act="sante.guide">Installer le Raccourci</button></div>'
       + '<div class="sheet-sec"><h3>Bouton Santé dans Humeur</h3>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'],
-    sauvegarde: ['Sauvegarde', (p, esc) => '<p class="muted">Vos données ne sont que sur ce téléphone. Exportez-les de temps en temps.</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
+    sauvegarde: ['Sauvegarde', (p, esc, V) => '<p class="muted">' + V.t('{Tes|Vos} données ne sont que sur ce téléphone. {Exporte|Exportez}-les de temps en temps.') + '</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
       + '<button type="button" class="btn-primary btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
       + '<label class="btn-secondary btn-block mt-14">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
       + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'],
@@ -50,7 +53,7 @@ App.tabs = App.tabs || {};
         + '<h3 class="rangees-t">' + esc(V.t('{Toi|Vous}')) + '</h3><div class="rangees">' + r('user', 'vous', p.name || 'À remplir') + r('message', 'voix', (p.adresse === 'tu' ? 'Tu' : 'Vous') + ', ' + V.TONS[p.ton].toLowerCase())
         + r('gift', 'anniv', p.anniv ? ad + ' ' + MOIS[am - 1] : 'À remplir') + '</div>'
         + '<h3 class="rangees-t">L\'appli</h3><div class="rangees">' + r('palette', 'couleurs', App.ambiance.LABELS[p.ambiance] + ', ' + App.theme.LABELS[App.theme.get()].toLowerCase())
-        + r('map-pin', 'meteo', p.ville ? p.ville.name : 'Sans') + r('moon', 'sante', p.sante ? 'Activé' : 'À installer') + '</div>'
+        + r('map-pin', 'meteo', p.ville ? p.ville.name : 'Sans') + r('moon', 'sante', '') + '</div>'
         + '<h3 class="rangees-t">' + esc(V.t('{Tes|Vos} données')) + '</h3><div class="rangees">' + r('download', 'sauvegarde', j < 0 ? 'Aucune' : j < 1 ? 'Aujourd\'hui' : j === 1 ? 'Hier' : 'Il y a ' + j + ' jours') + '</div>'
         + '<div class="rangees mt-14">' + r('phone', 'aide', '3114') + '</div>'
         + '<p class="muted center mt-14">En soi, version ' + App.VERSION + '</p></div>';
@@ -78,7 +81,7 @@ App.tabs = App.tabs || {};
         App.db.data.profile.ville = v; App.db.save(); App.meteo.oublier();
         App.meteo.refresh(() => App.render());
         this.refresh();
-      }).catch(() => App.ui.toast('Pas de connexion : réessayez plus tard.'));
+      }).catch(() => App.ui.toast(App.voix.t('Pas de connexion : {réessaie|réessayez} plus tard.')));
     },
     derniere() {
       const t = App.db.data.lastExport;
@@ -104,10 +107,14 @@ App.tabs = App.tabs || {};
       r.onload = () => {
         let raw = null; try { raw = JSON.parse(r.result); } catch (e) {}
         const n = App.db.fusion(raw);
-        if (n < 0) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
+        if (n === -1) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
+        if (n === -2) { App.ui.toast(App.voix.t('Mémoire pleine : rien n\'a été changé.'), 6000); return; }
         App.ambiance.apply(App.db.data.profile.ambiance);
         App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ce fichier.');
-        this.refresh();
+        const B = App.bienvenue;
+        if (B && B.actif) { // restauré depuis l'accueil : on entre directement dans l'appli (ou on demande juste le prénom)
+          if (App.db.data.profile.name) App.actions['bienvenue.fin'](); else { B.etape = 1; App.render(); }
+        } else this.refresh();
       };
       r.readAsText(file);
     }

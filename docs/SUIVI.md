@@ -79,3 +79,9 @@
 - Testé : 10 suites Node OK ; WebKit avec l'horloge au 01/01/2027 et au 14/05/2027 (écrire, sceller, refuser, relancer), clair 390 et sombre 375 ; audit 0 problème (36 écrans × 12 passes), 107 journées intactes.
 - Pas testé : vrai iPhone.
 - Audit complet : `docs/AUDIT.md`, 20 propositions en 4 lots, choix de Jérémy attendu.
+
+## 25/12/2026 — v0.14.0 : lots 1 et 2 de l'audit
+- Corrigé : journée jusqu'à 4 h et saisie attachée à son jour ; restauration complète sur un téléphone neuf (+ « J'ai déjà une sauvegarde » à l'accueil) ; mémoire pleine annoncée, rien n'est perdu ; la météo ne ferme plus le clavier ; tutoiement partout ; `sw.js` ne supprime que les caches d'En soi ; identifiants échappés.
+- Ajouté : Humeur courte (note, sommeil, énergie, puis 8 émotions et 8 sujets, « Voir tout ») ; lignes du Journal qui grandissent ; Humeur → Journal ; rappel du soir par le calendrier (`js/rappel.js`) ; lettre en cours gardée (`lettreBrouillon`).
+- Testé : 11 suites Node OK (nouvelle `tests/fiabilite_test.js`) ; WebKit : chaque défaut rejoué et corrigé, serveur coupé = appli utilisable, audit 0 problème (37 écrans × 12 passes), 107 journées intactes.
+- Pas testé : vrai iPhone (ajout du fichier au Calendrier, clavier, choix du fichier à restaurer).

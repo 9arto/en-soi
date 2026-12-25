@@ -40,31 +40,30 @@ window.App = window.App || {};
       const v = this.lire(txt);
       if (v) { this.appliquer(v); return; }
       App.ui.openSheet(App.ui.sheetHead('Coller depuis Santé')
-        + '<p class="muted">' + (txt == null ? 'Touchez le champ, puis « Coller ».' : 'Le texte copié ne vient pas du Raccourci « En soi ». Lancez-le, puis collez ici.') + '</p>'
+        + '<p class="muted">' + (txt == null ? App.voix.t('{Touche|Touchez} le champ, puis « Coller ».') : App.voix.t('Le texte copié ne vient pas du Raccourci « En soi ». {Lance-le, puis colle|Lancez-le, puis collez} ici.')) + '</p>'
         + '<label for="santeTxt">Texte du Raccourci</label><textarea id="santeTxt" rows="2" placeholder="EN SOI;sommeil=7,4;pas=8123"></textarea>'
         + '<button type="button" class="btn-primary btn-block mt-14" data-act="sante.valider">' + App.icon('check') + 'Utiliser</button>', { tall: true });
     },
     /* Guide du Raccourci (aussi dans docs/RACCOURCI.md). */
     guide() {
       const li = (a) => '<li>' + a + '</li>';
-      App.ui.openSheet(App.ui.sheetHead('Installer le Raccourci', 'profil.page', 'sante')
-        + '<p class="muted">Un Raccourci iPhone, une fois pour toutes : chaque soir il vous rappelle votre journal et prépare votre sommeil et vos pas. Comptez 10 minutes.</p>'
-        + '<div class="sheet-sec"><h3>1. Créer le Raccourci</h3><p class="muted">App Raccourcis › onglet Raccourcis › « + ». Nommez-le <b>En soi</b>. Ajoutez dans l\'ordre :</p><ol class="guide">'
+      App.ui.openSheet(App.ui.sheetHead('Installer le Raccourci', 'profil.page', 'sante') + App.voix.t('<p class="muted">Un Raccourci iPhone, une fois pour toutes : chaque soir il {te rappelle ton|vous rappelle votre} journal et prépare {ton|votre} sommeil et {tes|vos} pas. {Compte|Comptez} 10 minutes.</p>'
+        + '<div class="sheet-sec"><h3>1. Créer le Raccourci</h3><p class="muted">App Raccourcis › onglet Raccourcis › « + ». {Nomme|Nommez}-le <b>En soi</b>. {Ajoute|Ajoutez} dans l\'ordre :</p><ol class="guide">'
         + li('<b>Rechercher des échantillons de santé</b> : type <b>Nombre de pas</b>, date de début <b>est aujourd\'hui</b>.')
-        + li('<b>Calculer des statistiques</b> : <b>Somme</b> des échantillons. Touchez le résultat › Renommer : <b>Pas</b>.')
+        + li('<b>Calculer des statistiques</b> : <b>Somme</b> des échantillons. {Touche|Touchez} le résultat › Renommer : <b>Pas</b>.')
         + li('<b>Rechercher des échantillons de santé</b> : type <b>Analyse du sommeil</b>, date de début <b>est dans les dernières 18 heures</b>, et filtre <b>Valeur n\'est pas Au lit</b>, <b>Valeur n\'est pas Éveillé</b>.')
         + li('<b>Obtenir les détails des échantillons de santé</b> : <b>Durée</b>.')
         + li('<b>Calculer des statistiques</b> : <b>Somme</b>. Renommer : <b>Sommeil</b>.')
-        + li('<b>Texte</b> : écrivez <code>EN SOI;sommeil=</code> puis la variable <b>Sommeil</b>, puis <code>;pas=</code> puis la variable <b>Pas</b>.')
+        + li('<b>Texte</b> : {écris|écrivez} <code>EN SOI;sommeil=</code> puis la variable <b>Sommeil</b>, puis <code>;pas=</code> puis la variable <b>Pas</b>.')
         + li('<b>Copier dans le presse-papiers</b> : le Texte.')
-        + li('<b>Afficher une notification</b> : « Votre journal vous attend ».') + '</ol>'
-        + '<p class="muted">Au premier lancement, autorisez l\'accès à Santé (pas et sommeil).</p></div>'
+        + li('<b>Afficher une notification</b> : « Mon journal m\'attend ».') + '</ol>'
+        + '<p class="muted">Au premier lancement, {autorise|autorisez} l\'accès à Santé (pas et sommeil).</p></div>'
         + '<div class="sheet-sec"><h3>2. Le lancer chaque soir</h3><ol class="guide">'
         + li('Raccourcis › onglet <b>Automatisation</b> › « + » › <b>Heure de la journée</b> : 21 h, chaque jour.')
-        + li('Choisissez <b>Exécuter immédiatement</b>, puis le Raccourci <b>En soi</b>.') + '</ol></div>'
-        + '<div class="sheet-sec"><h3>3. Dans En soi</h3><p class="muted">Après la notification, ouvrez En soi depuis son icône. Onglet Humeur › <b>Coller depuis Santé</b> : '
+        + li('{Choisis|Choisissez} <b>Exécuter immédiatement</b>, puis le Raccourci <b>En soi</b>.') + '</ol></div>'
+        + '<div class="sheet-sec"><h3>3. Dans En soi</h3><p class="muted">Après la notification, {ouvre|ouvrez} En soi depuis son icône. Onglet Humeur › <b>Coller depuis Santé</b> : '
         + 'le sommeil et les pas se remplissent (la note de sommeil reste modifiable).</p></div>'
-        + '<p class="muted mt-14">Si un intitulé diffère sur votre iPhone, prenez l\'action qui s\'en rapproche le plus.</p>', { tall: true });
+        + '<p class="muted mt-14">Si un intitulé diffère sur {ton|votre} iPhone, {prends|prenez} l\'action qui s\'en rapproche le plus.</p>'), { tall: true });
     }
   };
 

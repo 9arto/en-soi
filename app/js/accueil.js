@@ -51,9 +51,9 @@ window.App = window.App || {};
     },
     /* Liste des phrases possibles, la plus prioritaire en premier. */
     candidates(now, meteo, p) {
-      const h = now.getHours(), md = pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      const h = now.getHours(), iso = App.ui.jourDe(now), j = new Date(iso + 'T12:00:00'), md = iso.slice(5); // jour « En soi » : jusqu'à 4 h
       const out = [];
-      if (p && p.anniv && App.accueil.estAnniv(p, now)) out.push('Joyeux anniversaire' + (p.name ? ' ' + p.name : '') + ' ! Que cette journée {te|vous} ressemble.');
+      if (p && p.anniv && App.accueil.estAnniv(p, j)) out.push('Joyeux anniversaire' + (p.name ? ' ' + p.name : '') + ' ! Que cette journée {te|vous} ressemble.');
       if (FETES[md]) out.push(FETES[md]);
       if (meteo && typeof meteo.code === 'number') {
         const f = famille(meteo.code), t = meteo.temp;
@@ -62,16 +62,16 @@ window.App = window.App || {};
         else if (f !== 'nuages' || out.length === 0) out.push(METEO[f][meteo.jour === false || h >= 20 || h < 6 ? 'nuit' : 'jour']);
       }
       if (h >= 23 || h < 5) out.push('Il se fait tard : quelques mots, puis au lit.');
-      const s = SEMAINE[now.getDay()];
-      if (s) out.push(s[h < 14 ? 'matin' : 'soir']);
+      const s = SEMAINE[j.getDay()];
+      if (s) out.push(s[h >= App.ui.FIN_JOUR && h < 14 ? 'matin' : 'soir']);
       return out;
     },
     /* Phrase affichée sous la salutation. Jour particulier : toujours. Sinon on alterne avec la phrase du ton. */
     lead(now, meteo, p) {
       now = now || new Date(); p = p || App.voix.profile();
-      const iso = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      const iso = App.ui.jourDe(now);
       const c = this.candidates(now, meteo, p);
-      const special = this.estAnniv(p, now) || FETES[iso.slice(5)];
+      const special = this.estAnniv(p, new Date(iso + 'T12:00:00')) || FETES[iso.slice(5)];
       if (special) return App.voix.t(c[0], p);
       // Un jour sur trois, la phrase du ton choisi ; sinon la phrase de contexte.
       if (!c.length || App.voix.dayNum(iso) % 3 === 0) return App.voix.phrase('lead', iso, p);

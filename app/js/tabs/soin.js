@@ -73,8 +73,8 @@ window.App = window.App || {};
       return '<section class="card bienfait"><div class="kicker">' + esc(t('Ce qui {te|vous} fait du bien')) + '</div>'
         + '<p class="mt-8">' + esc(t('Les jours avec')) + ' <b>' + esc(App.HUMEUR.label(b.id)) + '</b>, ' + esc(t('{ton|votre} humeur est en moyenne de ')) + f(b.avec)
         + ' (' + f(b.sans) + ' les autres jours). ' + esc(t('Et si {tu en gardais|vous en gardiez} un peu pour aujourd\'hui ?')) + '</p>'
-        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="soin.bienfait" data-arg="oui:' + b.id + '">Pourquoi pas</button>'
-        + '<button type="button" class="btn-link" data-act="soin.bienfait" data-arg="non:' + b.id + '">Non merci</button></div></section>';
+        + '<div class="bienfait-btns"><button type="button" class="btn-secondary" data-act="soin.bienfait" data-arg="oui:' + esc(b.id) + '">Pourquoi pas</button>'
+        + '<button type="button" class="btn-link" data-act="soin.bienfait" data-arg="non:' + esc(b.id) + '">Non merci</button></div></section>';
     },
 
     /* ---------- Rappel de sauvegarde : plus de 14 jours sans export (au moins 3 journées écrites) ---------- */
@@ -98,7 +98,7 @@ window.App = window.App || {};
       const t = (s) => App.voix.t(s);
       App.ui.openSheet(App.ui.sheetHead('Respirer une minute')
         + '<div class="br-zone"><div class="br-halo"><div class="sph s150 lv-6 br-sph" id="brSph" aria-hidden="true"></div></div>'
-        + '<p class="br-t" id="brT" aria-live="polite">' + App.ui.esc(t('Suivez la sphère : elle grandit, {tu inspires|vous inspirez} ; elle diminue, {tu expires|vous expirez}.')) + '</p>'
+        + '<p class="br-t" id="brT" aria-live="polite">' + App.ui.esc(t('{Suis|Suivez} la sphère : elle grandit, {tu inspires|vous inspirez} ; elle diminue, {tu expires|vous expirez}.')) + '</p>'
         + '<p class="muted center" id="brN"></p></div>'
         + '<button type="button" class="btn-primary btn-block" id="brGo" data-act="soin.go">Commencer</button>', { fit: true });
     },
