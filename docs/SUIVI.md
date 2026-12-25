@@ -86,3 +86,11 @@
 - Testé : 11 suites Node OK (nouvelle `tests/fiabilite_test.js`) ; WebKit : chaque défaut rejoué et corrigé, serveur coupé = appli utilisable, audit 0 problème (37 écrans × 12 passes), 107 journées intactes.
 - Pas testé : vrai iPhone (ajout du fichier au Calendrier, clavier, choix du fichier à restaurer).
 - **Publié le 25/12/2026** (v0.11 à v0.14 d'un coup, avant : 0.10.0). Contrôlé en ligne : version 0.14.0, ouverture sans erreur, maquettes et docs absentes du site.
+
+## 25/12/2026 — v0.15.0 : barre en verre, lots 3 et 4 (pas encore publiée)
+- Barre d'onglets : vrai verre (fond opaque sous la barre retiré, transparence de Kinetiks), pastille qui glisse, s'étire et rebondit. Barre construite une seule fois (`App.barre`).
+- Lot 3 : sauvegarde protégée par mot de passe (`js/donnees.js`), effacer une journée ou tout, taille du texte (Normal / Grand / Très grand), fenêtres lisibles par VoiceOver (nom, curseur, fond caché, Échap).
+- Lot 4 : légende et notes dans le mois, engrenage pour les Réglages, titre en double retiré, anniversaire expliqué et confirmé, « Pour moi » 0,4 s → 0,03 s avec 5 ans de données.
+- Testé : 12 suites Node (nouvelle `tests/donnees_test.js`) ; audit 0 problème sur 42 écrans (3 ambiances, 3 tailles de texte, clair/sombre, 390/375) ; 107 journées intactes ; aller-retour chiffré, mauvais mot de passe, partage refusé puis repris, effacement (autres applis intactes) rejoués dans WebKit ; verre regardé dans Chromium.
+- Pas testé : vrai iPhone (verre, rebond, partage du fichier protégé, VoiceOver). Le WebKit de test n'affiche pas les flous : regarder le verre dans un vrai navigateur.
+- Animations : propositions faites à Jérémy, à choisir.

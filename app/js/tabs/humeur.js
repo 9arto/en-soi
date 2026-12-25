@@ -24,9 +24,9 @@ App.tabs = App.tabs || {};
       const saved = App.db.day(day) && App.db.day(day).humeur;
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div><div class="head-btns">'
         + '<button type="button" class="btn-round" aria-label="Respirer une minute" data-act="soin.respirer">' + App.icon('wind') + '</button>'
-        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div></div>';
+        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('settings') + '</button></div></div>';
       if (!isToday) h += '<button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
-      if (saved && saved.niveau && !this.editing) return h + this.card(saved) + this.soutien(day, saved) + this.versJournal(day);
+      if (saved && saved.niveau && !this.editing) return h + this.card(saved) + this.soutien(day, saved) + this.versJournal(day) + App.donnees.lien(day);
 
       const p = App.voix.profile(), m = this.draft();
       h += '<h1 class="hello hello-q">' + esc(t(isToday ? 'Comment {te sens-tu|vous sentez-vous}' + (p.name ? ', ' + p.name : '') + ' ?' : (day === yday() ? 'Comment était hier ?' : 'Comment était cette journée ?'))) + '</h1>';

@@ -20,7 +20,7 @@ App.tabs = App.tabs || {};
       const estCeMois = A === now.getFullYear() && M === now.getMonth(), vueAn = this.vue === 'annee';
       let h = '<div class="screen-head"><div class="kicker">' + (vueAn ? 'Mon année' : 'Mon mois') + '</div><div class="head-btns">'
         + '<button type="button" class="btn-round" aria-label="Chercher dans mon journal" data-act="recul.chercher">' + App.icon('search') + '</button>'
-        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div></div>'
+        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('settings') + '</button></div></div>'
         + '<div class="segmented vue-seg" role="group" aria-label="Vue">' + [['mois', 'Mois'], ['annee', 'Année']].map(([k, l]) => '<button type="button" class="' + (this.vue === k ? 'active' : '')
           + '" aria-pressed="' + (this.vue === k) + '" data-act="mois.vue" data-arg="' + k + '">' + l + '</button>').join('') + '</div>';
       if (vueAn) return h + App.recul.vueAnnee(this.an);
@@ -28,17 +28,19 @@ App.tabs = App.tabs || {};
         + '<h1 class="month-t">' + MOIS[M] + ' ' + A + '</h1>'
         + '<button type="button" class="btn-round" aria-label="Mois suivant" data-act="mois.nav" data-arg="1"' + (estCeMois ? ' disabled' : '') + '>' + App.icon('chevron-right') + '</button></div>';
 
+      const notes = App.db.data.profile.notes;
       // Calendrier (semaine du lundi au dimanche)
       const nb = new Date(A, M + 1, 0).getDate(), decal = (new Date(A, M, 1).getDay() + 6) % 7;
       let cal = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((w) => '<div class="cal-w" aria-hidden="true">' + w + '</div>').join('') + '<div></div>'.repeat(decal);
       for (let d = 1; d <= nb; d++) {
         const iso = A + '-' + pad(M + 1) + '-' + pad(d), j = days[iso], nv = j && j.humeur && j.humeur.niveau, ecrit = j && j.journal;
-        const lbl = d + ' ' + MOIS[M] + ' : ' + (nv ? App.HUMEUR.NIVEAUX[nv][0] : ecrit ? 'journal écrit' : 'rien de noté');
-        const sph = nv ? '<span class="sph s30 lv-' + nv + '"></span>' : '<span class="cal-empty' + (ecrit ? ' ecrit' : '') + '"></span>';
+        const lbl = d + ' ' + MOIS[M] + ' : ' + (nv ? App.HUMEUR.NIVEAUX[nv][0] + ', ' + nv + ' sur 10' : ecrit ? 'journal écrit' : 'rien de noté');
+        const sph = nv ? '<span class="sph s30 lv-' + nv + (notes ? ' nt' : '') + '">' + (notes ? nv : '') + '</span>' : '<span class="cal-empty' + (ecrit ? ' ecrit' : '') + '"></span>';
         cal += iso > today ? '<div class="cal-d futur"><span class="cal-n">' + d + '</span></div>'
           : '<button type="button" class="cal-d' + (iso === today ? ' auj' : '') + '" aria-label="' + esc(lbl) + '" data-act="mois.day" data-arg="' + iso + '"><span class="cal-n">' + d + '</span>' + sph + '</button>';
       }
-      h += '<section class="card cal">' + cal + '</section>';
+      h += '<section class="card cal">' + cal + '</section><div class="cal-leg">' + App.recul.legende()
+        + '<button type="button" class="btn-link" aria-label="' + (notes ? 'Masquer' : 'Voir') + ' les notes" data-act="mois.notes">' + (notes ? 'Masquer' : 'Voir les notes') + '</button></div>';
 
       // Statistiques
       const S = App.stats.month(days, A, M);
@@ -82,6 +84,7 @@ App.tabs = App.tabs || {};
     if (x > now) return;
     m.annee = x.getFullYear(); m.mois = x.getMonth(); m.an = m.annee; App._entree = true; App.render();
   };
+  App.actions['mois.notes'] = () => { const p = App.db.data.profile; p.notes = !p.notes; App.db.save(); App.render(); };
   App.actions['mois.day'] = (iso) => {
     App.tabs.journal.date = iso === App.ui.today() ? null : iso;
     App.tabs.journal.editing = false; App.tabs.humeur.editing = false;

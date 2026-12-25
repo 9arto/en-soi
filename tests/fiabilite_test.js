@@ -1,7 +1,7 @@
 // Tests de la v0.14 : minuit, mémoire pleine, restauration sur un téléphone neuf, tutoiement, listes courtes, rappel, lettre en cours.
 // Lancer : node tests/fiabilite_test.js
 const path = require('path'), fs = require('fs');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const db = App.db, LS = App._bac.localStorage;

@@ -20,8 +20,8 @@ window.App = window.App || {};
     },
     aideCard(court) {
       const esc = App.ui.esc, t = (s) => App.voix.t(s);
-      return '<section class="card aide"><div class="kicker">' + esc(t(court ? 'Besoin de parler ?' : '{Tu n\'es|Vous n\'êtes} pas [seule|seul|seul·e]')) + '</div>'
-        + (court ? '' : '<p class="aide-t">' + esc(t('Ces derniers jours ont l\'air lourds. En parler peut aider, même un peu.')) + '</p>')
+      return '<section class="card aide">'
+        + (court ? '' : '<div class="kicker">' + esc(t('{Tu n\'es|Vous n\'êtes} pas [seule|seul|seul·e]')) + '</div><p class="aide-t">' + esc(t('Ces derniers jours ont l\'air lourds. En parler peut aider, même un peu.')) + '</p>')
         + '<p class="muted">' + esc(t('3114 : numéro national de prévention du suicide. Gratuit, 24 h/24 et 7 j/7, des professionnels à l\'écoute, pour {toi|vous} ou pour un proche.')) + '</p>'
         + '<a class="btn-primary btn-block mt-14" href="tel:3114">Appeler le 3114</a>'
         + '<p class="muted center mt-8">Danger immédiat : 15 ou 112.</p></section>';

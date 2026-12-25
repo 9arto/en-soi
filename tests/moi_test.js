@@ -1,6 +1,6 @@
 // Tests de la v0.12 : pots (bonheurs, fun facts), onglet Pour moi, réglages en liste. Lancer : node tests/moi_test.js
 const path = require('path');
-const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
+const App = require(path.join(__dirname, 'load.js'))(['js/icons.js', 'js/storage.js', 'js/ui.js', 'js/donnees.js', 'js/voix.js', 'js/accueil.js', 'js/data/affirmations.js', 'js/data/humeur.js', 'js/stats.js', 'js/tabs/journal.js', 'js/tabs/humeur.js', 'js/tabs/mois.js', 'js/tabs/soin.js', 'js/sante.js', 'js/rappel.js', 'js/mots.js', 'js/recul.js', 'js/pots.js', 'js/tabs/moi.js', 'js/tabs/profil.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const propre = (h) => !/[{}[\]|]|NaN|undefined/.test(h.replace(/<[^>]*>/g, ''));
@@ -8,7 +8,7 @@ const P = App.pots;
 App.db.load(); App.render = () => {};
 // theme.js touche la page (document) : remplacé ici par ses libellés.
 App.VERSION = 'test'; // défini dans app.js, non chargé ici
-App.theme = { LABELS: { auto: 'Auto', dark: 'Sombre', light: 'Clair' }, get: () => 'auto' };
+App.texte = { LABELS: { normal: 'Normal', grand: 'Grand', tresgrand: 'Très grand' } }; App.theme = { LABELS: { auto: 'Auto', dark: 'Sombre', light: 'Clair' }, get: () => 'auto' };
 App.ambiance = { LABELS: { rose: 'Rose', peche: 'Pêche', lavande: 'Lavande' }, apply() {} };
 
 // Pots vides

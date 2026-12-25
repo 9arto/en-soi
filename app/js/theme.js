@@ -50,4 +50,13 @@ window.App = window.App || {};
     }
   };
   App.ambiance.apply();
+  /* Taille du texte (Normal / Grand / Très grand), lue dans le profil enregistré. */
+  App.texte = {
+    LABELS: { normal: 'Normal', grand: 'Grand', tresgrand: 'Très grand' },
+    apply(v) {
+      if (!v) { try { v = (JSON.parse(localStorage.getItem('en-soi_data') || '{}').profile || {}).texte; } catch (e) {} }
+      document.documentElement.dataset.texte = ['grand', 'tresgrand'].includes(v) ? v : 'normal';
+    }
+  };
+  App.texte.apply();
 })();

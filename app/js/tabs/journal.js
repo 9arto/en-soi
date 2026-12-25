@@ -24,7 +24,7 @@ App.tabs = App.tabs || {};
       const entry = App.db.day(day) && App.db.day(day).journal;
       this.jour = day; // le jour affiché : la saisie lui reste attachée, même si l'heure tourne
       let h = '<div class="screen-head"><div class="kicker">' + esc(fmtDate(day)) + '</div>'
-        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('user') + '</button></div>';
+        + '<button type="button" class="btn-round" aria-label="Réglages" data-act="profil.open">' + App.icon('settings') + '</button></div>';
       if (isToday) h += '<h1 class="hello">' + esc(App.voix.hello()) + '</h1><p class="lead" id="lead">' + esc(App.accueil.lead(new Date(), App.meteo.cached())) + '</p>' + App.mots.arriveeCard(day) + this.cartes(day);
       else h += '<h1 class="hello">' + esc(entry ? 'Ce jour-là' : day === yesterday() ? 'Rattraper hier' : 'Rattraper ce jour') + '</h1><button type="button" class="btn-link" data-act="journal.today">' + App.icon('chevron-left') + 'Revenir à aujourd\'hui</button>';
 
@@ -74,7 +74,7 @@ App.tabs = App.tabs || {};
         + (nv ? '' : '<button type="button" class="btn-secondary btn-block" data-act="go" data-arg="humeur">' + App.icon('sun') + 'Noter mon humeur</button>')
         + (day === App.ui.today() ? App.soin.rappelCard() : '')
         + (day === App.ui.today() ? this.souvenirs(day).map((s) => '<section class="card souvenir"><div class="kicker">' + s.titre + '</div>'
-          + '<p class="souv-txt">' + esc(s.extrait) + '</p><button type="button" class="btn-link" data-act="mois.day" data-arg="' + s.iso + '">Relire ce jour' + App.icon('arrow-right') + '</button></section>').join('') : '');
+          + '<p class="souv-txt">' + esc(s.extrait) + '</p><button type="button" class="btn-link" data-act="mois.day" data-arg="' + s.iso + '">Relire ce jour' + App.icon('arrow-right') + '</button></section>').join('') : '') + App.donnees.lien(day);
     },
     /* Souvenirs : le même jour il y a un mois et il y a un an, s'il y a un journal écrit ce jour-là. */
     souvenirs(day) {

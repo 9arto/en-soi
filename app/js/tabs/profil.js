@@ -19,11 +19,12 @@ App.tabs = App.tabs || {};
       const [am, ad] = p.anniv ? p.anniv.split('-').map(Number) : [0, 0];
       return '<div class="pair">'
         + '<select id="pAnnivJ" aria-label="Jour d\'anniversaire"><option value="0">Jour</option>' + Array.from({ length: 31 }, (_, i) => '<option value="' + (i + 1) + '"' + (ad === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>'
-        + '<select id="pAnnivM" aria-label="Mois d\'anniversaire"><option value="0">Mois</option>' + MOIS.map((m, i) => '<option value="' + (i + 1) + '"' + (am === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></div>';
+        + '<select id="pAnnivM" aria-label="Mois d\'anniversaire"><option value="0">Mois</option>' + MOIS.map((m, i) => '<option value="' + (i + 1) + '"' + (am === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></div><p class="muted mt-8">' + App.voix.t('Ce jour-là, l\'accueil {te|vous} le souhaite et {te|vous} propose d\'écrire une lettre à {toi|vous}-même.') + '</p>';
     }],
     couleurs: ['Couleurs et thème', (p) => '<div class="sheet-sec"><h3>Ambiance</h3><div class="amb" role="group" aria-label="Ambiance de couleur">' + Object.keys(App.ambiance.LABELS).map((k) => '<button type="button" class="'
       + (p.ambiance === k ? 'active' : '') + '" aria-pressed="' + (p.ambiance === k) + '" data-act="profil.set" data-arg="ambiance:' + k + '"><span class="amb-dot amb-' + k + '" aria-hidden="true"></span>' + App.ambiance.LABELS[k] + '</button>').join('') + '</div></div>'
-      + '<div class="sheet-sec"><h3>Thème</h3>' + seg('Thème', 'theme', App.theme.LABELS, App.theme.get()) + '<p class="muted mt-8">Auto suit le réglage de l\'iPhone.</p></div>'],
+      + '<div class="sheet-sec"><h3>Thème</h3>' + seg('Thème', 'theme', App.theme.LABELS, App.theme.get()) + '<p class="muted mt-8">Auto suit le réglage de l\'iPhone.</p></div>'
+      + '<div class="sheet-sec"><h3>Taille du texte</h3>' + seg('Taille du texte', 'texte', App.texte.LABELS, p.texte) + '</div>'],
     meteo: ['Météo de l\'accueil', (p, esc, V) => (p.ville
       ? '<div class="pair-row">' + App.icon('map-pin') + '<span class="grow">' + esc(p.ville.name) + '</span><button type="button" class="btn-link" data-act="profil.villeOff">Retirer</button></div>'
       : '<div class="pair"><input type="text" id="pVille" placeholder="' + V.t('{Ta|Votre} ville') + '" aria-label="Ville pour la météo"><button type="button" class="btn-secondary" data-act="profil.ville">Valider</button></div>')
@@ -36,18 +37,34 @@ App.tabs = App.tabs || {};
       + '<div class="sheet-sec"><h3>Bouton Santé dans Humeur</h3>' + seg('Bouton Santé dans Humeur', 'sante', { oui: 'Affiché', non: 'Masqué' }, p.sante ? 'oui' : 'non') + '</div>'],
     sauvegarde: ['Sauvegarde', (p, esc, V) => '<p class="muted">' + V.t('{Tes|Vos} données ne sont que sur ce téléphone. {Exporte|Exportez}-les de temps en temps.') + '</p><p class="mt-8">' + esc(App.tabs.profil.derniere()) + '</p>'
       + '<button type="button" class="btn-primary btn-block mt-14" data-act="profil.export">' + App.icon('download') + 'Exporter mes données</button>'
+      + (App.donnees.possible() ? '<button type="button" class="btn-secondary btn-block mt-14" data-act="profil.page" data-arg="chiffrer">' + App.icon('lock') + 'Exporter avec un mot de passe</button>' : '')
       + '<label class="btn-secondary btn-block mt-14">' + App.icon('upload') + 'Restaurer une sauvegarde<input type="file" id="pImport" class="file-in" accept=".json,application/json"></label>'
-      + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'],
+      + '<p class="muted mt-8">La restauration ajoute les journées du fichier sans rien effacer.</p>'
+      + '<button type="button" class="btn-link btn-block effacer mt-14" data-act="profil.page" data-arg="effacer">' + App.icon('trash') + 'Effacer toutes mes données</button>'],
+    chiffrer: ['Avec un mot de passe', (p, esc, V) => (App.tabs.profil.pret
+      ? '<p>Le fichier protégé est prêt.</p><button type="button" class="btn-primary btn-block mt-14" data-act="profil.pret">' + App.icon('download') + 'Enregistrer le fichier</button>'
+      : '<p class="muted">Sans ce mot de passe, personne ne peut lire le fichier.</p>'
+        + '<label for="mdp1">Mot de passe (' + App.donnees.MIN + ' caractères au moins)</label><input type="password" id="mdp1" autocomplete="new-password">'
+        + '<label for="mdp2">Le même, encore une fois</label><input type="password" id="mdp2" autocomplete="new-password">'
+        + '<p class="err" id="mdpErr" role="alert"></p>'
+        + '<p>' + esc(V.t('{Garde|Gardez}-le bien : s\'il est oublié, le fichier est perdu et personne ne peut le retrouver.')) + '</p>'
+        + '<button type="button" class="btn-primary btn-block mt-14" data-act="profil.chiffrer">' + App.icon('lock') + 'Exporter</button>')],
+    effacer: ['Tout effacer', (p, esc, V) => '<p>' + esc(V.t('{Tes|Vos} journées, {tes|vos} humeurs, {tes|vos} lettres et {tes|vos} réglages seront effacés de ce téléphone. C\'est définitif.')) + '</p>'
+      + '<p class="muted">' + esc(App.tabs.profil.derniere()) + ' Les fichiers déjà exportés ne sont pas touchés.</p>'
+      + '<button type="button" class="btn-secondary btn-block" data-act="profil.export">' + App.icon('download') + 'Exporter d\'abord</button>'
+      + '<label for="effTxt">' + esc(V.t('Pour confirmer, {écris|écrivez} : effacer')) + '</label><input type="text" id="effTxt" autocomplete="off" autocapitalize="none" autocorrect="off">'
+      + '<button type="button" class="btn-secondary btn-danger btn-block mt-14" id="effGo" data-act="donnees.toutOui" disabled>' + App.icon('trash') + 'Effacer définitivement</button>'],
     aide: ['Besoin de parler ?', () => App.soin.aideCard(true)]
   };
 
+  const PARENT = { chiffrer: 'sauvegarde', effacer: 'sauvegarde' };
   App.tabs.profil = {
-    page: null, PAGES,
+    page: null, pret: null, PAGES,
     /* La liste : chaque ligne montre son réglage actuel. */
     html() {
       const esc = App.ui.esc, p = App.db.data.profile, V = App.voix, row = App.ui.row;
       const r = (ico, k, v, titre) => row(ico, titre || PAGES[k][0], v, 'profil.page', k);
-      if (this.page) return App.ui.sheetHead(PAGES[this.page][0], 'profil.page', '') + '<div id="reglages">' + PAGES[this.page][1](p, esc, V) + '</div>';
+      if (this.page) return App.ui.sheetHead(PAGES[this.page][0], 'profil.page', PARENT[this.page]) + '<div id="reglages">' + PAGES[this.page][1](p, esc, V) + '</div>';
       const [am, ad] = p.anniv ? p.anniv.split('-').map(Number) : [0, 0], j = App.db.data.lastExport ? Math.floor((Date.now() - App.db.data.lastExport) / 864e5) : -1;
       return App.ui.sheetHead('Réglages') + '<div id="reglages">'
         + '<h3 class="rangees-t">' + esc(V.t('{Toi|Vous}')) + '</h3><div class="rangees">' + r('user', 'vous', p.name || 'À remplir') + r('message', 'voix', (p.adresse === 'tu' ? 'Tu' : 'Vous') + ', ' + V.TONS[p.ton].toLowerCase())
@@ -58,19 +75,21 @@ App.tabs = App.tabs || {};
         + '<div class="rangees mt-14">' + r('phone', 'aide', '3114') + '</div>'
         + '<p class="muted center mt-14">En soi, version ' + App.VERSION + '</p></div>';
     },
-    open(page) { this.page = PAGES[page] ? page : null; App.ui.openSheet(this.html(), { tall: true }); },
+    open(page) { this.pret = null; this.page = PAGES[page] ? page : null; App.ui.openSheet(this.html(), { tall: true }); },
     /* Redessine la fenêtre sans la refermer ni perdre la position. */
     refresh() {
       const panel = document.querySelector('.sheet-panel'), top = panel.scrollTop;
       panel.innerHTML = '<div class="sheet-grip" aria-hidden="true"></div>' + this.html();
       panel.scrollTop = top;
+      App.ui._nommer(panel);
+      if (!App.ui._viser(panel, App.ui._dernier)) panel.focus({ preventScroll: true });
       App.render();
     },
     set(arg) {
       const [k, v] = String(arg).split(':');
       if (k === 'theme') App.theme.set(v);
       else if (k === 'sante') { App.db.data.profile.sante = v === 'oui'; App.db.save(); }
-      else { App.db.data.profile[k] = v; App.db.save(); if (k === 'ambiance') App.ambiance.apply(v); }
+      else { App.db.data.profile[k] = v; App.db.save(); if (k === 'ambiance') App.ambiance.apply(v); if (k === 'texte') App.texte.apply(v); }
       this.refresh();
     },
     ville() {
@@ -90,33 +109,66 @@ App.tabs = App.tabs || {};
       return 'Dernière sauvegarde : ' + (j < 1 ? 'aujourd\'hui' : j === 1 ? 'hier' : 'il y a ' + j + ' jours') + '.';
     },
     /* iPhone : feuille de partage (« Enregistrer dans Fichiers ») ; sinon téléchargement. */
-    async exportData() {
-      const nom = 'en-soi-' + App.ui.today() + '.json', json = App.db.exportJSON();
+    exportData() { return this.partager(App.db.exportJSON(), 'en-soi-' + App.ui.today() + '.json'); },
+    async exporterChiffre() {
+      const a = document.getElementById('mdp1').value, b = document.getElementById('mdp2').value, err = document.getElementById('mdpErr'), btn = document.querySelector('[data-act="profil.chiffrer"]');
+      err.textContent = a.length < App.donnees.MIN ? 'Il faut au moins ' + App.donnees.MIN + ' caractères.' : a !== b ? 'Les deux mots de passe sont différents.' : '';
+      if (err.textContent) return;
+      btn.disabled = true;
+      let json;
+      try { json = await App.donnees.chiffrer(App.db.exportJSON(), a); } catch (e) { btn.disabled = false; err.textContent = 'La protection a échoué. Rien n\'a été exporté.'; return; }
+      if (!btn.isConnected) return; // fenêtre fermée entre-temps
+      btn.disabled = false;
+      await this.partager(json, 'en-soi-' + App.ui.today() + '-protege.json');
+    },
+    async partager(json, nom) {
       const fait = () => { App.db.data.lastExport = Date.now(); App.db.save(); App.ui.toast('Sauvegarde prête.'); if (document.querySelector('.sheet-backdrop.open #reglages')) this.refresh(); else App.render(); };
       try {
         const file = new File([json], nom, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde En soi' }); fait(); return; }
-      } catch (e) { if (e && e.name === 'AbortError') return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde En soi' }); this.pret = null; fait(); return; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        // L'iPhone exige un toucher tout frais pour partager : on garde le fichier prêt et on redemande un toucher.
+        if (e && e.name === 'NotAllowedError' && this.page === 'chiffrer' && !this.pret) { this.pret = [json, nom]; this.refresh(); return; }
+      }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = nom; a.click();
-      fait();
+      this.pret = null; fait();
     },
     importer(file) {
       if (!file) return;
       const r = new FileReader();
       r.onload = () => {
         let raw = null; try { raw = JSON.parse(r.result); } catch (e) {}
-        const n = App.db.fusion(raw);
-        if (n === -1) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
-        if (n === -2) { App.ui.toast(App.voix.t('Mémoire pleine : rien n\'a été changé.'), 6000); return; }
-        App.ambiance.apply(App.db.data.profile.ambiance);
-        App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ce fichier.');
-        const B = App.bienvenue;
-        if (B && B.actif) { // restauré depuis l'accueil : on entre directement dans l'appli (ou on demande juste le prénom)
-          if (App.db.data.profile.name) App.actions['bienvenue.fin'](); else { B.etape = 1; App.render(); }
-        } else this.refresh();
+        if (App.donnees.estChiffre(raw)) this.demanderMdp(raw); else this.fusionner(raw);
       };
       r.readAsText(file);
+    },
+    demanderMdp(raw) {
+      if (!App.donnees.possible()) { App.ui.toast('Ce fichier est protégé et ce navigateur ne sait pas l\'ouvrir.'); return; }
+      this._raw = raw; this.page = 'sauvegarde';
+      App.ui.openSheet(App.ui.sheetHead('Sauvegarde protégée') + '<label for="mdpO">Mot de passe du fichier</label><input type="password" id="mdpO" autocomplete="current-password">'
+        + '<p class="err" id="mdpErr" role="alert"></p><button type="button" class="btn-primary btn-block" data-act="profil.dechiffrer">' + App.icon('lock') + 'Ouvrir</button>', { tall: true });
+    },
+    async ouvrirChiffre() {
+      const btn = document.querySelector('[data-act="profil.dechiffrer"]'), err = document.getElementById('mdpErr');
+      err.textContent = ''; btn.disabled = true;
+      const d = await App.donnees.dechiffrer(this._raw, document.getElementById('mdpO').value);
+      if (!btn.isConnected) return;
+      btn.disabled = false;
+      if (!d) { err.textContent = 'Mot de passe incorrect, ou fichier abîmé.'; return; }
+      this._raw = null; this.fusionner(d);
+    },
+    fusionner(raw) {
+        const B = App.bienvenue, n = App.db.fusion(raw);
+        if (n === -1) { App.ui.toast('Ce fichier n\'est pas une sauvegarde En soi.'); return; }
+        if (n === -2) { App.ui.toast(App.voix.t('Mémoire pleine : rien n\'a été changé.'), 6000); return; }
+        App.ambiance.apply(App.db.data.profile.ambiance); App.texte.apply(App.db.data.profile.texte);
+        App.ui.toast(n ? n + (n > 1 ? ' journées ajoutées ou mises à jour.' : ' journée ajoutée ou mise à jour.') : 'Rien de nouveau dans ce fichier.');
+        if (B && B.actif) { // restauré depuis l'accueil : on entre directement dans l'appli (ou on demande juste le prénom)
+          App.ui.closeSheet();
+          if (App.db.data.profile.name) App.actions['bienvenue.fin'](); else { B.etape = 1; App.render(); }
+        } else this.refresh();
     }
   };
 
@@ -125,6 +177,9 @@ App.tabs = App.tabs || {};
   App.actions['profil.set'] = (arg) => App.tabs.profil.set(arg);
   App.actions['profil.ville'] = () => App.tabs.profil.ville();
   App.actions['profil.villeOff'] = () => { App.db.data.profile.ville = null; App.db.save(); App.meteo.oublier(); App.tabs.profil.refresh(); };
+  App.actions['profil.chiffrer'] = () => App.tabs.profil.exporterChiffre();
+  App.actions['profil.dechiffrer'] = () => App.tabs.profil.ouvrirChiffre();
+  App.actions['profil.pret'] = () => App.tabs.profil.partager(...App.tabs.profil.pret);
   App.actions['profil.export'] = () => App.tabs.profil.exportData();
 
   if (typeof document !== 'undefined') document.addEventListener('change', (e) => {
@@ -133,8 +188,11 @@ App.tabs = App.tabs || {};
     if (id === 'pName') { p.name = e.target.value.trim().slice(0, 40); App.db.save(); App.render(); }
     if (id === 'pAnnivJ' || id === 'pAnnivM') {
       const j = +document.getElementById('pAnnivJ').value, m = +document.getElementById('pAnnivM').value;
+      if (j && m && j > new Date(2028, m, 0).getDate()) { App.ui.toast('Cette date n\'existe pas.'); return; }
+      const avant = p.anniv;
       p.anniv = j && m ? String(m).padStart(2, '0') + '-' + String(j).padStart(2, '0') : '';
-      App.db.save(); App.render();
+      const ok = App.db.save(); App.render();
+      if (ok && p.anniv !== avant) App.ui.toast(p.anniv ? 'Anniversaire gardé : ' + j + ' ' + MOIS[m - 1] + '.' : 'Anniversaire retiré.');
     }
   });
 })();

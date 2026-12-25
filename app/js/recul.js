@@ -30,6 +30,8 @@ window.App = window.App || {};
       const best = notes.length >= 2 ? notes.reduce((a, b) => (b.moyenne > a.moyenne ? b : a)) : null;
       return { mois: R, n: tous.length, moyenne: App.stats.moy(tous), meilleur: best };
     },
+    legende() { return '<div class="legende" role="img" aria-label="Couleurs : de lourde à lumineuse"><span>Lourde</span>' + [1, 3, 5, 7, 9, 10].map((n) => '<i class="t v lv-' + n + '"></i>').join('') + '<span>Lumineuse</span></div>'; },
+    titre(M) { return 'Lettre ' + de(M); },
     vueAnnee(A) {
       const esc = App.ui.esc, Y = this.annee(A), now = App.ui.jour(), t = (s) => App.voix.t(s);
       let h = '<div class="month-nav"><button type="button" class="btn-round" aria-label="Année précédente" data-act="mois.an" data-arg="-1">' + App.icon('chevron-left') + '</button>'
@@ -46,7 +48,7 @@ window.App = window.App || {};
         }).join('');
         const inner = '<span class="mos-h"><span>' + COURT[r.m] + '</span><b>' + (r.n ? r.moyenne.toFixed(1).replace('.', ',') : '') + '</b></span><span class="mos-m" aria-hidden="true">' + cases + '</span>';
         return futur ? '<div class="an-l futur">' + inner + '</div>' : '<button type="button" class="an-l" aria-label="' + esc(lbl) + '" data-act="mois.ouvrir" data-arg="' + A + '-' + r.m + '">' + inner + '</button>';
-      }).join('') + '</div><div class="legende" aria-hidden="true"><span>Lourde</span>' + [1, 3, 5, 7, 9, 10].map((n) => '<i class="t v lv-' + n + '"></i>').join('') + '<span>Lumineuse</span></div></section>';
+      }).join('') + '</div>' + this.legende() + '</section>';
       if (!Y.n) return h + '<section class="card center"><p class="muted">' + esc(t('Aucune humeur notée en ' + A + '.')) + '</p></section>';
       h += '<section class="card stat-moy"><div><div class="kicker">Humeur de l\'année</div><div class="big"><span class="big-n" data-v="' + Y.moyenne.toFixed(3) + '">' + f1(Y.moyenne) + '</span><span class="sur"> / 10</span></div>'
         + '<div class="muted">' + Y.n + (Y.n > 1 ? ' jours notés' : ' jour noté') + (Y.meilleur ? ' · le plus lumineux : ' + MOIS[Y.meilleur.m] : '') + '</div></div>'
@@ -80,7 +82,7 @@ window.App = window.App || {};
       for (const j of J) { const jr = days[j.iso].journal; if (!jr) continue; const v = (jr.victoires || []).map((x) => String(x || '').trim()).filter(Boolean)[0]; if (v) { vic = { iso: j.iso, v, g: false }; break; } }
       if (!vic) for (const j of J) { const jr = days[j.iso].journal; const g = jr && (jr.gratitude || []).map((x) => String(x || '').trim()).filter(Boolean)[0]; if (g) { vic = { iso: j.iso, v: g, g: true }; break; } }
       const victoire = vic ? { titre: vic.g ? t('{Ta|Votre} gratitude du ' + (+vic.iso.slice(8)) + ' ' + MOIS[M]) : t('{Ta|Votre} plus belle victoire, le ' + (+vic.iso.slice(8)) + ' ' + MOIS[M]), txt: vic.v } : null;
-      return { titre: 'Lettre ' + de(M), cle: A + '-' + pad(M + 1), paragraphes: P, victoire, fin: t('Merci d\'avoir pris soin de {toi|vous} ce mois-ci.') };
+      return { titre: this.titre(M), cle: A + '-' + pad(M + 1), paragraphes: P, victoire, fin: t('Merci d\'avoir pris soin de {toi|vous} ce mois-ci.') };
     },
     /* Le mois dont la lettre est à montrer dans le Journal (du 1er au 7), ou null. */
     lettreDuJour(day) {

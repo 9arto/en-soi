@@ -39,3 +39,7 @@
 - **25/12/2026 — Restauration et réglages** : téléphone sans aucune journée = tous les réglages du fichier sont repris (le prénom déjà tapé est gardé) ; sinon seuls anniversaire et ville vides sont complétés. Remplace « profil repris seulement si pas de prénom ».
 - **25/12/2026 — Émotions en vue courte : toujours 3 agréables, 3 désagréables, 2 neutres** (les plus utilisées de chaque famille), pour ne pas orienter la réponse.
 - **25/12/2026 — Rappel du soir par le calendrier** (.ics quotidien, titre neutre « Un moment pour moi » car visible sur l'écran verrouillé). Le Raccourci reste pour le sommeil et les pas.
+- **25/12/2026 — Barre d'onglets : la page passe derrière, floutée**, sans fondu opaque (demande de Jérémy : comme Kinetiks). Remplace « la page s'efface sous la barre ».
+- **25/12/2026 — Mot de passe de sauvegarde facultatif**, jamais enregistré, irrécupérable si oublié (dit dans l'appli) ; 8 caractères au moins, tapé deux fois. AES-256-GCM, PBKDF2 600 000 tours.
+- **25/12/2026 — Effacer** : une journée = une confirmation ; tout = écrire « effacer ». L'effacement d'un jour nettoie aussi la copie d'avant restauration. Un fichier déjà exporté peut faire revenir la journée (dit dans l'appli).
+- **25/12/2026 — Taille du texte réglée dans l'appli**, gardée dans le profil ; ne suit pas le réglage de l'iPhone, pour que rien ne change chez les personnes déjà installées.

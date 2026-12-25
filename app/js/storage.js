@@ -15,6 +15,7 @@
      lettreBrouillon { txt, mois, maj } (ajouté v0.14.0, absent si aucune lettre en cours),
      lettresMois { 'AAAA-MM': date de lecture } (ajouté v0.10.0, voir js/recul.js),
      profile.onboarded, profile.ambiance rose|peche|lavande (ajoutés v0.5.0 / v0.6.0),
+     profile.texte normal|grand|tresgrand, profile.notes true|false = notes affichées dans le mois (ajoutés v0.15.0),
      lastExport, schemaVersion } */
 window.App = window.App || {};
 (() => {
@@ -59,6 +60,8 @@ window.App = window.App || {};
       p.anniv = /^\d{2}-\d{2}$/.test(p.anniv) ? p.anniv : '';
       p.ville = p.ville && typeof p.ville.lat === 'number' && typeof p.ville.lon === 'number' ? p.ville : null;
       p.ambiance = ['rose', 'peche', 'lavande'].includes(p.ambiance) ? p.ambiance : 'rose';
+      p.texte = ['normal', 'grand', 'tresgrand'].includes(p.texte) ? p.texte : 'normal';
+      p.notes = p.notes === true;
       d.profile = p;
       const days = {};
       if (d.days && typeof d.days === 'object') for (const k of Object.keys(d.days)) {
@@ -142,6 +145,21 @@ window.App = window.App || {};
       h = humeur(h);
       if (!h.niveau) return false;
       return this._garder(iso, 'humeur', Object.assign(h, { savedAt: Date.now() }), 'moodDrafts');
+    },
+    /* Efface une journée entière (demandé et confirmé par la personne). La copie d'avant restauration est nettoyée aussi.
+       false si l'écriture échoue : rien n'est alors changé. */
+    effacerJour(iso) {
+      const D = this.data, P = ['days', 'drafts', 'moodDrafts', 'bienfait'], avant = P.map((k) => D[k][iso]);
+      P.forEach((k) => { delete D[k][iso]; });
+      if (!this.save(true)) { P.forEach((k, i) => { if (avant[i] !== undefined) D[k][iso] = avant[i]; }); return false; }
+      const copie = this.KEY + '_avant_import';
+      try { const c = JSON.parse(localStorage.getItem(copie) || 'null'); if (c) { P.forEach((k) => { if (c[k]) delete c[k][iso]; }); localStorage.setItem(copie, JSON.stringify(c)); } } catch (e) {}
+      return true;
+    },
+    /* Efface tout ce qu'En soi garde sur ce téléphone, et rien d'autre : les autres applis du site ont leurs propres clés. */
+    toutEffacer() {
+      Object.keys(localStorage).filter((k) => k.startsWith('en-soi_')).forEach((k) => localStorage.removeItem(k));
+      this.data = this.normalize(null);
     },
     /* Une saisie compte si au moins un champ est rempli. */
     filled(j) { j = journal(j); return [...j.victoires, ...j.gratitude, j.moi, j.fun, j.demain].some((v) => v.trim()); },

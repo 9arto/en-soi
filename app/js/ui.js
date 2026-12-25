@@ -28,14 +28,25 @@ App.ui = {
     panel.className = 'sheet-panel' + (opts.fit ? ' sheet-fit' : '') + (opts.tall ? ' sheet-tall' : '');
     panel.innerHTML = '<div class="sheet-grip" aria-hidden="true"></div>' + html;
     panel.style.transform = '';
+    // Pour VoiceOver et le clavier : retenir le bouton d'où l'on vient, cacher le fond, entrer dans la fenêtre.
+    if (!bd.classList.contains('open')) this._retour = this._dernier;
     bd.classList.add('open');
     document.body.style.overflow = 'hidden';
+    this._fond(true); this._nommer(panel);
+    if (panel.focus) panel.focus({ preventScroll: true });
   },
+  _fond(cache) { ['main', 'tabbar', 'updateBar'].forEach((id) => { const e = document.getElementById(id); if (e) e.inert = cache; }); },
+  /* Le titre de la fenêtre devient son nom, lu à l'ouverture. */
+  _nommer(panel) { const h = panel.querySelector && panel.querySelector('h2'); if (h) { h.id = 'sheetTitre'; panel.setAttribute('aria-labelledby', 'sheetTitre'); } else if (panel.removeAttribute) panel.removeAttribute('aria-labelledby'); },
+  /* Remet le curseur sur le même bouton après un redessin ([act, arg]). */
+  _viser(zone, r) { const b = r && Array.from(zone.querySelectorAll('[data-act]')).find((e) => e.dataset.act === r[0] && (e.dataset.arg || '') === r[1]); if (b) b.focus({ preventScroll: true }); return !!b; },
   closeSheet() {
     const bd = typeof document !== 'undefined' && document.getElementById('sheetBackdrop');
     if (!bd || !bd.classList.contains('open')) return;
     bd.classList.remove('open');
     document.body.style.overflow = '';
+    this._fond(false);
+    this._viser(document.getElementById('main'), this._retour);
   },
   /* En-tête de fenêtre : titre + bouton fermer, et flèche de retour si « retour » (nom d'action) est donné (aria-label obligatoire sur un bouton à icône seule). */
   sheetHead(title, retour, arg) {
@@ -67,10 +78,16 @@ if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
   if (e.target === bd) { App.ui.closeSheet(); return; } // toucher à côté de la fenêtre = fermer
   const el = e.target.closest && e.target.closest('[data-act]');
   if (!el || el.disabled) return;
+  App.ui._dernier = [el.dataset.act, el.dataset.arg || ''];
   const fn = App.actions[el.dataset.act];
   if (fn) fn(el.dataset.arg, el, e);
   else console.error('Action inconnue : ' + el.dataset.act); // repéré par les tests (erreur de console)
 });
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') App.ui.closeSheet(); if (e.key === 'Tab') document.documentElement.classList.remove('doigt'); });
+  document.addEventListener('pointerdown', () => document.documentElement.classList.add('doigt'), { passive: true });
+}
 
 /* Glisser la fenêtre du bas vers le bas pour la fermer (quand son contenu est tout en haut).
    Ajouter la classe no-swipe à une zone qui doit garder le geste (curseur, carte…). */
