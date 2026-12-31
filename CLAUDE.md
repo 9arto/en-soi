@@ -15,6 +15,7 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - `app/` : l'appli (ouvrir `app/index.html`). Version 0.18.0 (en ligne : 0.18.0). `js/historique.js` : reprise des humeurs de Santé.
 - `app/_apercu/` : maquettes et `audit.js` (jamais publiés).
 - `tests/` : `node tests/base_test.js` (données, nombres, échappement) ; `nuage_test.js` : sauvegarde en ligne, avec faux serveur ; `historique_test.js` : reprise et retrait des humeurs de Santé. Toute suite `tests/*_test.js` est lancée avant publication.
+- `tools/audit/run.js` : audit d'interface, 4 passes en 1 min (écrans : `AUDIT_SCREENS`, données : `tools/gestes/config.js`). Jamais publié.
 - `tools/gestes/` : contrôle automatique des gestes, des animations et du verre (`gestes.js`, réglages dans `config.js`). Jamais publié.
 - `tools/nuage/essai.js` : faux serveur + parcours complet de la sauvegarde en ligne (38 contrôles) ; `tools/nuage/vrai.js` : essai court sur le vrai serveur, casier supprimé ensuite ; `attaque.js` (règles du serveur), `lisible.js` (trafic illisible), `piege.js` (journal piégé). Jamais publiés.
 - `tools/import/` : fabrique le fichier d'historique de Jérémy à partir de sa vidéo de Santé (`video.js`), convertisseur et essai. Jamais publié.
@@ -28,6 +29,6 @@ Appli web pour iPhone (installée sur l'écran d'accueil). Suivre le skill `appl
 - `docs/PLAN_SAUVEGARDE.md` : plan de la sauvegarde chiffrée en ligne et de l'import de l'humeur depuis Santé (validé).
 - `docs/FIREBASE.md` : guide pour créer le serveur ; `serveur/regles.json` : ses règles d'accès.
 - `docs/SECURITE.md` : relecture de sécurité de la sauvegarde en ligne, limites connues.
-- `docs/SUIVI.md` : avancement daté.
+- `docs/SUIVI.md` : avancement daté, le plus récent en haut. Avant la v0.14 : `docs/archives/`.
 - `docs/DECISIONS.md` : décisions prises.
 - `docs/QUESTIONS.md` : questions ouvertes.

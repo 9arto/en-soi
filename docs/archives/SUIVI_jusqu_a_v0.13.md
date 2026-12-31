@@ -1,0 +1,83 @@
+# Suivi archivé : du début à la v0.13.0
+
+Pour mémoire. La suite est dans `docs/SUIVI.md`.
+
+## 06/12/2026 — v0.1.0
+- Fait : cadrage complet (`docs/CAHIER.md`), squelette depuis le modèle, captures rangées dans `docs/references/`.
+- Fait : maquettes 2 directions (A Poudre, B Nacre) × 7 écrans + 3 logos, `app/_apercu/maquettes.html` + captures PNG. Rendu vérifié sous WebKit, aucune erreur.
+- À corriger au codage : en B, texte blanc sur pastilles en dégradé pâle = contraste trop faible (foncer le dégradé).
+- Choisi : direction B, vouvoiement, logo spirale.
+- À faire : lots 1 à 6 (voir `docs/CAHIER.md` › Étapes).
+
+## 06/12/2026 — v0.2.0 (lot 1, publié)
+- Fait : thème Nacre clair/sombre, barre d'onglets flottante, icône spirale ; Journal (5 questions, brouillon gardé à chaque lettre, mémo + affirmation du jour, Modifier, rattraper hier) ; Profil (prénom, accords, tu/vous, ton, anniversaire, ville météo, apparence, export) ; phrases d'accueil selon date/heure/météo/ton ; 288 + 70 affirmations écrites pour l'appli. Humeur et Mois : écran « bientôt ».
+- Testé : `tests/base_test.js` + `tests/journal_test.js` OK ; parcours WebKit (saisie, rechargement, brouillon, mémo, modifier, profil, tu/vous, météo Strasbourg) sans erreur ; audit 0 problème en clair/sombre × 390/375.
+- Pas testé : vrai iPhone (bande floue iOS 26, clavier « Suivant », texte agrandi, mode avion), export vers Fichiers.
+- À noter : 288 affirmations générales → une répétition après 288 jours (en ajouter ~80 pour couvrir l'année).
+- Publié le 06/12/2026 : https://9arto.github.io/en-soi/ (dépôt public 9arto/en-soi, action verte, sw.js en ligne = v0.2.0). `docs/references/` gardé hors du dépôt.
+
+## 06/12/2026 — v0.3.0 (lot 2 Humeur, publié avec la v0.4.0)
+- Fait : onglet Humeur (20 émotions accordées, 18 sujets, sommeil 1–5, énergie 1–5, jauge 10 niveaux en 2 rangées de 5 pour des zones ≥ 44 px, brouillon gardé), carte « spectre lumineux » (halo + sphère de la couleur du niveau, allumage animé), Modifier. Journal : sphère du jour sur le mémo (touchable), bouton « Noter mon humeur », affirmation douce si le jour ou la veille ≤ 3.
+- Testé : 3 suites Node OK ; WebKit avec données d'un utilisateur v0.2.0 (journal conservé), sélection, brouillon après rechargement, carte, affirmation douce, clair + sombre, audit 0 problème × 4 passes, aucune erreur de console.
+- Pas testé : vrai iPhone.
+
+## 06/12/2026 — v0.4.0 (lot 3 Mois, publié)
+- Fait : onglet Mois (calendrier lundi → dimanche, sphère du niveau par jour, cercle plein = journal écrit sans humeur, mois précédents, pas de mois futur ; toucher un jour ouvre son mémo ou permet de le rattraper). Statistiques : humeur moyenne + sphère, jours notés, courbe du mois, top 3 des sujets en % des jours notés, répartition des émotions + les plus fréquentes, « les jours avec X » (≥ 3 jours, écart ≥ 0,5), sommeil bonne / mauvaise nuit (≥ 2 jours de chaque). Journal : souvenirs « il y a un mois / un an » sous le mémo du jour, titres « Ce jour-là » / « Rattraper ce jour » pour les jours passés.
+- Testé : 4 suites Node OK (dont `tests/mois_test.js` : calculs, 31 mars → 28 février, échappement, pas de mois futur) ; WebKit avec 6 semaines de données, clair + sombre, audit 0 problème × 4 passes (après correction : cases du calendrier 44 px à 375 de large, contraste des jours futurs), aucune erreur de console.
+- Pas testé : vrai iPhone.
+- Publié le 06/12/2026 : action verte, sw.js en ligne = v0.4.0, onglet Mois ouvert sur le site en ligne sans erreur de console.
+
+## 06/12/2026 — v0.5.0 (lot 4 + accueil guidé, publié avec v0.7.0)
+- Corrigé : glisser le Profil vers le bas laissait un grand vide en haut de la fenêtre (rebond iOS du contenu en plus du glissement). Correction aussi reportée dans le modèle du skill.
+- Fait : accueil guidé à la 1re ouverture (avancé du lot 5) : présentation, prénom, accords avec exemple, tu/vous + ton avec exemple, récapitulatif des 3 onglets. Affiché si pas de prénom et accueil jamais terminé ; ne touche qu'au profil.
+- Fait (lot 4) : respiration guidée 1 min (sphère 5 s / 5 s, « Inspirez / Expirez », compte à rebours), bouton dans l'en-tête de l'onglet Humeur + proposée les jours ≤ 4 ; pot à bonheurs (victoires et gratitudes des autres jours, même tirage dans la journée, « Un autre ») sur la carte Humeur des jours ≤ 4 et dans l'onglet Mois (« Piocher ») ; message 3114 (lien d'appel direct, 15/112) si les 2 dernières journées notées sur 7 jours sont ≤ 2, et toujours présent en bas du Profil.
+- Testé : 5 suites Node OK (nouvelle `tests/soin_test.js`) ; WebKit avec des données sans prénom (cas de Jérémy) : accueil complet, données conservées, plus d'accueil après relance, 3114 + pot, respiration jusqu'au bout (horloge accélérée), glisser du Profil (la fenêtre suit le doigt, le contenu ne rebondit pas, fermeture) ; audit 0 problème × 4 passes ; aucune erreur de console.
+- Pas testé : vrai iPhone (geste de glisser réel, appel tel:3114).
+
+## 06/12/2026 — v0.6.0 (lot 5, publié avec v0.7.0)
+- Fait : émotions et sujets personnels (« + Ajouter » dans chaque famille et pour les sujets, doublon = réaffiché et coché), « Masquer ou retrouver des choix » (rien n'est effacé), tri par fréquence d'usage ; 3 ambiances (Rose, Pêche, Lavande) dans le Profil, appliquées dès l'ouverture, en clair et en sombre ; « Ce qui me fait du bien » (un jour sur deux sur le Journal, sujet lié à +1 point d'humeur sur 60 jours, « Pourquoi pas » / « Non merci » = écarté 14 jours) ; rappel de sauvegarde après 14 jours (« Plus tard » = 3 jours) ; export par la feuille de partage d'iPhone ; restauration d'une sauvegarde (ajoute sans rien effacer, copie des données d'avant gardée).
+- Testé : 6 suites Node OK (nouvelle `tests/perso_test.js` : données v0.5.0 gardées, tri, masques, libellés perso non transformés et échappés, suggestion, rappel, restauration) ; WebKit : ajout, doublon, masque, carte, ambiance gardée après relance, export → restauration sur une appli vide (31 journées, profil, ambiance, choix perso) ; suggestion + rappel affichés et masqués après réponse ; audit 0 problème × 3 ambiances × 2 thèmes × 2 tailles ; parcours des lots 3 et 4 relancés sans régression ; aucune erreur de console.
+- Pas testé : vrai iPhone (feuille de partage « Enregistrer dans Fichiers », choix du fichier à restaurer).
+- Reste du cahier : affirmations favorites (non fait), ~80 affirmations à ajouter, lot 6 (Raccourci iOS : rappel + Santé).
+
+## 06/12/2026 — v0.7.0 (lot 6 Raccourci + Santé) — publié avec v0.5.0 et v0.6.0
+- Vérifié sur le web : un Raccourci ne peut pas ouvrir l'appli installée avec des données (il ouvre Safari, données séparées). Choix : le Raccourci copie « EN SOI;sommeil=…;pas=… », l'appli le colle.
+- Fait : `js/sante.js` (lecture du texte, heures / h:mm / minutes / secondes, note de sommeil proposée), bouton « Coller depuis Santé » dans Humeur (affiché après réglage ou 1er collage), champ à coller si iOS refuse le presse-papiers, heures + pas sur la carte, ligne « jours les plus actifs » dans Mois, guide pas à pas dans Profil › Rappel et Santé et `docs/RACCOURCI.md`.
+- Testé : 7 suites Node OK (nouvelle `tests/sante_test.js`) ; WebKit : guide, collage direct, collage à la main, mauvais texte refusé, carte, clair + sombre, audit 0 problème × 4 ; parcours des lots 3, 4, 5 relancés sans régression.
+- Pas testé : le Raccourci lui-même sur l'iPhone (intitulés, unité du sommeil), la bulle « Coller » d'iOS.
+- Publié le 06/12/2026 : action verte, sw.js en ligne = v0.7.0, site en ligne ouvert sans erreur (accueil guidé, Profil › Rappel et Santé).
+
+## 07/12/2026 — v0.8.0 : animations (niveau B), en local, pas publié
+- Fait : arrivée sur un écran en cascade, rebond de l'onglet, boutons qui s'enfoncent, « pop » des choix, puces du journal qui s'allument, paillettes + affirmation mot à mot après « Garder ma journée », reflet qui tourne sur les grandes sphères, jauge qui change de couleur en douceur, halo de la carte qui respire, calendrier en vague, courbe qui se dessine, barres qui se remplissent, moyenne qui compte.
+- Testé : 7 suites Node OK ; WebKit : parcours lots 3 à 6 sans régression, audit 0 problème (clair/sombre, 390/375, 3 ambiances) ; test animations (entrée seulement au changement d'écran, jauge mise à jour sur place, état final visible) avec et sans « Réduire les animations ».
+- Pas testé : fluidité réelle sur l'iPhone (batterie, saccades).
+- Publié le 07/12/2026 : action verte, sw.js en ligne = v0.8.0, site en ligne ouvert sans erreur.
+
+## 07/12/2026 — v0.9.0 : lot 7 (favorites, mes affirmations, lettres), en local, pas publié
+- Fait : `js/mots.js`. Cœur sur l'affirmation du mémo ; Profil › « Mes affirmations et lettres » (liste : écrire / modifier / supprimer ses affirmations, favorites) ; vos affirmations un jour sur trois (titre « Votre affirmation ») ; lettres à soi-même scellées 1 / 3 / 6 mois ou 1 an, carte « Une lettre de vous » dans le Journal le jour venu, relisibles ensuite.
+- Données : `perso.affirmations`, `perso.favoris`, `lettres` ajoutés vides aux anciennes données ; suppression = marque « sup » ; restauration fusionne (plus récent gagne, lettre lue reste lue).
+- Testé : 8 suites Node (nouvelle `tests/mots_test.js` : anciennes données intactes, rotation, favorites, échappement, lettres scellées, fusion) ; WebKit clair + sombre (cœur, lettre, liste, persistance), audit 0 problème × 4 (écrans ajoutés à l'audit).
+- Parcours des lots 3 à 6 et des animations relancés : aucune régression, audits vides.
+- Publié le 07/12/2026 (1er envoi en échec côté GitHub « artifact introuvable », relancé : vert). sw.js en ligne = v0.9.0, site ouvert sans erreur.
+
+## 07/12/2026 — v0.10.0 : lot 8 (Mon année, lettre du mois, recherche), publiée
+- Fait : `js/recul.js`. Onglet Mois : bouton « Mois | Année » ; année = mosaïque de 12 petits calendriers serrés (cases carrées colorées, moyenne de chaque mois), toucher un mois l'ouvre ; choisie le 07/12 parmi 3 maquettes (`app/_apercu/annee.html`) ; carte « Humeur de l'année » (mois le plus lumineux à partir de 5 jours notés). Lettre du mois (≥ 5 jours notés) : moyenne + comparaison au mois d'avant, points communs des plus belles journées, émotion la plus fréquente, sommeil, plus belle victoire (sinon gratitude) ; carte dans le Journal du 1er au 7 tant qu'elle n'est pas lue, puis « Lire » dans chaque mois passé. Recherche (loupe en haut de Mois) : sans accents ni majuscules, du plus récent au plus ancien, mot surligné, toucher = ouvrir le jour.
+- Données : `lettresMois` (date de lecture) ajouté, fusionné à la restauration.
+- Testé : 9 suites Node (nouvelle `tests/recul_test.js`) ; WebKit clair + sombre sur une année de données (carte, lettre, vue année, ouverture d'un mois, recherche → jour), audit 0 problème × 4, pas de débordement à 375. Mosaïque resserrée (mois quasi collés) à la demande de Jérémy. Non-régression : parcours des lots 3 à 8 relancés, 0 erreur, audits vides. À vérifier sur l'iPhone : animations, cœurs, lettres, lettre du mois, recherche, vue année.
+
+## 25/12/2026 — v0.11.0 : style « Nacre épurée », en local, pas publiée
+- Fait : barre d'onglets en icônes seules, onglet actif visible, page qui s'efface dessous ; capsules partout, hauteurs 56/48/40, couleurs en aplat, petits titres en minuscules, cartes à plat, questions du journal en cartes, vide sous le calendrier retiré, note d'humeur en premier dans Humeur.
+- Testé : 9 suites Node OK ; WebKit : 107 journées existantes intactes, saisie d'humeur gardée après rechargement, audit 0 problème (24 écrans × clair/sombre × 390/375 × 3 ambiances).
+- Pas testé : vrai iPhone (barre du bas, flou, texte agrandi, fluidité).
+
+## 25/12/2026 — v0.12.0 : onglet « Pour moi » et réglages en liste, en local, pas publiée
+- Fait : 4e onglet « Pour moi » (lettre à soi-même en premier avec sa date d'ouverture, pot à bonheurs, pot à fun facts, affirmations, respiration, lettres du mois) ; écran de lettre refait (brouillon gardé tant que l'appli reste ouverte, bouton qui dit la date) ; Réglages = liste courte avec la valeur actuelle à droite, une page par sujet ; pot retiré de l'onglet Mois ; accueil guidé à 4 lignes.
+- Données : rien de modifié ; les pots lisent le journal existant.
+- Testé : 10 suites Node OK (nouvelle `tests/moi_test.js`) ; WebKit : audit 0 problème (36 écrans × clair/sombre × 390/375 × 3 ambiances), 107 journées existantes intactes, parcours lettre + réglages au toucher et après relance, aucune erreur de console ; Réglages et accueil sans défilement à 375 × 667.
+- Pas testé : vrai iPhone (toucher, clavier de la lettre, texte agrandi, fluidité des pots, mode avion).
+
+## 25/12/2026 — v0.13.0 : invitation à écrire une lettre + audit complet, en local, pas publiée
+- Fait : carte dans le Journal le 1er janvier et le jour de l'anniversaire (« Écrire ma lettre » ouvre la lettre avec 1 an déjà choisi, « Non merci ») ; né·e un 29 février : le 28 les années sans 29 ; « 1er janvier » au lieu de « 1 janvier ». Ce jour-là, les autres cartes attendent (la lettre du mois revient dès le 2).
+- Testé : 10 suites Node OK ; WebKit avec l'horloge au 01/01/2027 et au 14/05/2027 (écrire, sceller, refuser, relancer), clair 390 et sombre 375 ; audit 0 problème (36 écrans × 12 passes), 107 journées intactes.
+- Pas testé : vrai iPhone.
+- Audit complet : `docs/AUDIT.md`, 20 propositions en 4 lots, choix de Jérémy attendu.

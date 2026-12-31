@@ -7,17 +7,21 @@
    Propre à chaque appli : config.js, à côté. Sortie : 0 = rien à signaler, 1 = défauts, 2 = l'outil n'a pas pu finir. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const C = require('./config.js');
-const pw = [path.join(__dirname, '../audit/node_modules/playwright'), path.join(process.env.HOME, 'Documents/CLAUDE/Kinetiks/tools/audit/node_modules/playwright')].find((p) => fs.existsSync(p));
+const pw = [path.join(__dirname, '../audit/node_modules/playwright'), path.join(__dirname, '../../node_modules/playwright'), path.join(process.env.HOME, 'Documents/CLAUDE/Kinetiks/tools/audit/node_modules/playwright')].find((p) => fs.existsSync(p));
 if (!pw) { console.error('Playwright introuvable (voir LISEZMOI du skill appli-iphone, outils/audit_rapide).'); process.exit(2); }
 const { webkit } = require(pw);
 const args = process.argv.slice(2), EPREUVE = args.includes('--epreuve');
-const ROOT = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(__dirname, '../../app'));
+const ROOT = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(__dirname, C.racine || '../../app'));
+/* Réglages propres à l'appli (config.js), avec les valeurs d'En soi et du modèle par défaut. */
+const REG = { fenetre: C.fenetre || '.sheet-backdrop.open',               // fenêtre ouverte
+  contenu: C.contenu || '.sheet-backdrop.open .sheet-panel > *',          // ce qu'elle contient
+  actif: C.actif || '[aria-current="page"]' };                            // marque de l'onglet affiché
 const MAX = C.maxMs || 700;                 // durée totale d'une animation après un toucher
 const LOURD = /^(width|height|min-?height|max-?height|top|left|right|bottom|margin|padding|inset|font-?size|line-?height|grid|flex|filter|backdrop|box-?shadow|clip)/i; // recalcule toute la page
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function serveur() {
-  const M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  const M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
   return new Promise((ok) => { const s = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(ROOT, p);
@@ -37,9 +41,10 @@ function serveur() {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', bypassCSP: true }, o));
     const p = await ctx.newPage(); p.err = [];
     p.on('pageerror', (e) => p.err.push(e.message)); p.on('dialog', (d) => d.dismiss().catch(() => {}));
-    await p.addInitScript((d) => { for (const k in d) if (!localStorage.getItem(k)) localStorage.setItem(k, d[k]); }, C.donnees());
-    await p.addInitScript(outilsPage);
+    await p.addInitScript((d) => { for (const k in d) if (!localStorage.getItem(k)) localStorage.setItem(k, d[k]); }, C.donnees ? C.donnees() : {});
+    await p.addInitScript(outilsPage, REG);
     await p.goto(url); await p.waitForFunction(C.pret);
+    if (C.preparer) await p.evaluate(C.preparer); // données d'essai, liste des écrans
     if (faute && faute.css) await p.addStyleTag({ content: faute.css });
     if (faute && faute.js) await p.evaluate(faute.js);
     await attendre(C.ouvertureMs || 1500);
@@ -67,7 +72,7 @@ function serveur() {
 
   /* 2. Gestes : toucher, suivre l'objet image par image, vérifier départ, trajet, dépassement et arrivée. */
   async function gestes(A, faute, seuls) {
-    const p = await ouvrir({}, faute);
+    const p = await ouvrir({ deviceScaleFactor: C.echelle || 3 }, faute); // comme l'iPhone : à 1x, WebKit arrondit les déplacements au pixel (1,6 px d'écart imaginaire)
     for (const g of C.gestes.filter((x) => !x.puis && (!seuls || seuls.includes(x.nom)))) {
       if (g.avant) await p.evaluate(g.avant); await attendre(g.pause || 700);
       const r = await p.evaluate(kSuivre, { g, barre: C.barre, page: C.page, max: g.max || MAX });
@@ -83,9 +88,10 @@ function serveur() {
         if (r.ecart > 1.5) dit('arrivee', 'l\'objet s\'arrête à ' + r.ecart + ' px de sa place');
       }
       [...new Map(r.anims.sort((x, y) => x.fin - y.fin).map((a) => [a.nom, a])).values()].forEach((a) => { // la plus longue de chaque sorte
-        const ex = (C.exceptions || []).find((e) => e.nom.test(a.nom));
-        if (a.fin > (ex ? ex.max : g.max || MAX)) dit('long', '« ' + a.nom + ' » dure ' + Math.round(a.fin) + ' ms (maximum ' + (ex ? ex.max : g.max || MAX) + ')');
-        const l = a.props.filter((x) => LOURD.test(x)); if (l.length) dit('lourd', '« ' + a.nom + ' » anime ' + l.join(', ') + ' : saccades probables sur iPhone');
+        const ex = (C.exceptions || []).find((e) => e.nom.test(a.nom) && (!e.geste || e.geste.test(g.nom)));
+        if (a.fin > (ex && ex.max || g.max || MAX)) dit('long', '« ' + a.nom + ' » dure ' + Math.round(a.fin) + ' ms (maximum ' + (ex && ex.max || g.max || MAX) + ')');
+        const l = a.props.filter((x) => LOURD.test(x)); if (l.length && ex && ex.lourd) A.info.push('ACCEPTÉ : « ' + a.nom + ' » anime ' + l.join(', ') + ' — ' + ex.lourd);
+        else if (l.length) dit('lourd', '« ' + a.nom + ' » anime ' + l.join(', ') + ' : saccades probables sur iPhone');
       });
       if (!r.anims.length) dit('muet', 'aucune animation, l\'écran change d\'un coup');
       if (r.caches.length) dit('invisible', 'reste invisible après l\'animation : ' + r.caches.join(', '));
@@ -160,7 +166,8 @@ function serveur() {
       if (g.avant) await p.evaluate(g.avant); await attendre(60);
       const r = await p.evaluate(kSuivre, { g, barre: C.barre, page: C.page, max: 100 });
       if (r.err) { A.push(['calme', '(animations réduites) ' + g.nom + ' : ' + r.err]); continue; }
-      if (r.anims.length) A.push(['calme', '(animations réduites) ' + g.nom + ' : « ' + r.anims[0].nom + ' » bouge encore']);
+      const b = r.anims.find((a) => a.fin > 1); // certaines applis ramènent les durées à .001 ms
+      if (b) A.push(['calme', '(animations réduites) ' + g.nom + ' : « ' + b.nom + ' » bouge encore']);
       if (r.caches.length) A.push(['invisible', '(animations réduites) ' + g.nom + ' : invisible : ' + r.caches.join(', ')]);
     }
     await p.context().close();
@@ -172,8 +179,8 @@ function serveur() {
     const n = await p.evaluate((s) => document.querySelectorAll(s).length, C.onglets), base = await p.evaluate(() => document.body.childElementCount);
     for (let i = 0; i < 12; i++) { await p.evaluate(([s, k]) => document.querySelectorAll(s)[k].click(), [C.onglets, (i * 3 + 1) % n]); await attendre(45); }
     await attendre(900);
-    const r = await p.evaluate(([s, page, k]) => ({ bon: document.querySelectorAll(s)[k].getAttribute('aria-current') === 'page', enfants: document.body.childElementCount, caches: kCaches(page),
-      x: Math.round(document.querySelector(page).getBoundingClientRect().left + document.querySelector(page).getBoundingClientRect().width / 2 - innerWidth / 2), inerte: document.querySelector(page).inert }), [C.onglets, C.page, (11 * 3 + 1) % n]);
+    const r = await p.evaluate(([s, page, k]) => ({ bon: document.querySelectorAll(s)[k].matches(kReg.actif), enfants: document.body.childElementCount, caches: kCaches(page),
+      x: Math.round(document.querySelector(page).getBoundingClientRect().left + document.querySelector(page).getBoundingClientRect().width / 2 - document.documentElement.clientWidth / 2), inerte: document.querySelector(page).inert }), [C.onglets, C.page, (11 * 3 + 1) % n]);
     if (!r.bon) A.push(['presse', 'touchers rapides : le mauvais onglet est affiché']);
     if (r.enfants > base) A.push(['presse', 'touchers rapides : ' + (r.enfants - base) + ' ancien(s) écran(s) restent dans la page']);
     if (r.x || r.inerte || r.caches.length) A.push(['presse', 'touchers rapides : l\'écran reste décalé, bloqué ou invisible']);
@@ -212,8 +219,9 @@ function serveur() {
   try {
     if (args.includes('--film')) { const A = neuf(), N = C.gestes.map((g) => g.nom); await Promise.all([0, 1, 2].map((i) => film(A, null, N.filter((_, k) => k % 3 === i)))); A.forEach((x) => console.log(' - [' + x[0] + '] ' + x[1])); if (A.length) code = 1; }
     else if (EPREUVE) {
+      const LOT = Math.min(4, C.paralleles || 4);
       const L = { verre: (A, f) => verre('light', A, f), gestes: (A, f) => gestes(A, f, f.seuls), film: (A, f) => film(A, f, f.seuls), calme, presse, appuis: (A, f) => appuis(A, f, 0, 1, 3) };
-      for (let i = 0; i < C.epreuves.length; i += 4) await Promise.all(C.epreuves.slice(i, i + 4).map(async (e) => {
+      for (let i = 0; i < C.epreuves.length; i += LOT) await Promise.all(C.epreuves.slice(i, i + LOT).map(async (e) => {
         const A = neuf(); await L[e.controle](A, e); const ok = A.some((x) => x[0] === e.attendu);
         console.log((ok ? 'VU      ' : 'MANQUÉ  ') + e.nom + (ok ? ' → ' + A.find((x) => x[0] === e.attendu)[1] : ' (signalé : ' + (A.map((x) => x[0]).join(', ') || 'rien') + ')')); if (!ok) code = 1;
       }));
@@ -221,9 +229,19 @@ function serveur() {
       const A = neuf();
       // Les mesures de mouvement passent d'abord, à deux : tous les contrôles, en parallèle, feraient sauter des images.
       const N = C.gestes.map((g) => g.nom), k = Math.ceil(N.length / 2);
-      await Promise.all([gestes(A, null, N.slice(0, k)), gestes(A, null, N.slice(k))]);
-      await Promise.all([...[0, 1, 2].map((i) => film(A, null, N.filter((_, j) => j % 3 === i))), verre('light', A), verre('dark', A), calme(A), presse(A), ...[0, 1, 2].map((i) => appuis(A, null, i, 3))]);
-      A.info.forEach((x) => console.log('  · ' + x));
+      if (C.paralleles) await gestes(A, null); // appli lourde : seule, sinon ses temps de réponse sont faux
+      else await Promise.all([gestes(A, null, N.slice(0, k)), gestes(A, null, N.slice(k))]);
+      const reste = [...[0, 1, 2].map((i) => () => film(A, null, N.filter((_, j) => j % 3 === i))), () => verre('light', A), () => verre('dark', A), () => calme(A), () => presse(A), ...[0, 1, 2].map((i) => () => appuis(A, null, i, 3))];
+      // Appli lourde (beaucoup de photos) : « paralleles » dans config.js limite les pages ouvertes ensemble, sinon WebKit plante.
+      await Promise.all(Array.from({ length: Math.min(C.paralleles || reste.length, reste.length) }, async () => { while (reste.length) await reste.shift()(); }));
+      // Lenteur et saccade dépendent de la charge du Mac : remesurées seules, 2 fois. Un vrai défaut revient à chaque fois.
+      const TEMPS = ['lent', 'glisse'], flou = N.filter((n) => A.some((x) => TEMPS.includes(x[0]) && x[1].startsWith(n + ' : ')));
+      for (let i = 0; i < 2 && flou.length; i++) {
+        const B = neuf(); await gestes(B, null, flou);
+        for (let j = A.length - 1; j >= 0; j--) { const [t, m] = A[j], n = flou.find((f) => m.startsWith(f + ' : '));
+          if (TEMPS.includes(t) && n && !B.some((x) => x[0] === t && x[1].startsWith(n + ' : '))) { A.info.push('non confirmé (Mac chargé, ' + Math.round(require('os').loadavg()[0]) + ') : ' + m); A.splice(j, 1); } }
+      }
+      [...new Set(A.info)].forEach((x) => console.log('  · ' + x));
       const uniques = [...new Set(A.map((x) => '[' + x[0] + '] ' + x[1]))];
       console.log(uniques.length ? '\n' + uniques.length + ' DÉFAUT(S)\n' + uniques.map((x) => ' - ' + x).join('\n') : '\n0 défaut'); if (uniques.length) code = 1;
     }
@@ -233,16 +251,18 @@ function serveur() {
 })();
 
 /* ---- Fonctions exécutées dans la page ---- */
-function outilsPage() {
+function outilsPage(reg) {
+  window.kReg = reg;
+  window.kPlie = (e) => { const d = e.closest('details:not([open])'); return !!d && !e.closest('summary'); }; // contenu d'un volet fermé : absent de l'écran
   const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  window.kCaches = (page) => [...document.querySelectorAll(page + ' > *, .sheet-backdrop.open .sheet-panel > *')].filter((e) => visible(e) && +getComputedStyle(e).opacity < .05).map((e) => e.className || e.tagName).slice(0, 3);
+  window.kCaches = (page) => [...document.querySelectorAll(page + ' > *, ' + reg.contenu)].filter((e) => visible(e) && +getComputedStyle(e).opacity < .05).map((e) => e.className || e.tagName).slice(0, 3);
   const nomAnim = (a) => a.id || a.animationName || (a.transitionProperty ? 'transition ' + a.transitionProperty : 'animation');
   window.kSuivreDansPage = async ({ g, barre, page, max }) => {
     const q = (s) => document.querySelector(s), t = q(g.toucher); if (!t) return { err: 'bouton introuvable (' + g.toucher + ')' };
-    const nav = q(barre); [nav, ...nav.children].forEach((e) => { e.kVu = 1; });
+    const nav = q(barre), m0 = g.barre && g.mobile && q(g.mobile); [nav, ...nav.children].forEach((e) => { e.kVu = 1; });
     const A = new Map(), pos = []; let vus = 0;
     const noter = () => document.getAnimations().forEach((a) => {
-      const ti = a.effect.getComputedTiming(); if (ti.iterations === Infinity || A.has(a)) return;
+      const ti = a.effect.getComputedTiming(); if (ti.iterations === Infinity || typeof ti.endTime !== 'number' || A.has(a)) return; // sans fin, ou liée au défilement
       const props = a.transitionProperty ? [a.transitionProperty] : [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k));
       A.set(a, { nom: nomAnim(a), props, fin: ti.endTime });
     });
@@ -258,7 +278,7 @@ function outilsPage() {
     const c = g.cible && q(g.cible), fin = c ? centre(c.getBoundingClientRect()) : pos[pos.length - 1];
     const dif = pos.map((x) => x - fin), etapes = new Set(dif.filter((x) => Math.abs(x) > .5).map((x) => Math.round(x))).size;
     return { vus, etapes, debut: dif[0] || 0, trajet: Math.round(Math.max(0, ...dif.map(Math.abs))), sortie: Math.round(sortie), ecart: pos.length ? Math.round(Math.abs(dif[dif.length - 1]) * 10) / 10 : 0,
-      recree: !!g.barre && (!nav.isConnected || ![...nav.children].every((e) => e.kVu)), anims: [...A.values()].filter(Boolean), caches: kCaches(page), bloque, large: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
+      recree: !!g.barre && (!nav.isConnected || (m0 && !m0.isConnected) || ![...nav.children].every((e) => e.kVu)), anims: [...A.values()].filter(Boolean), caches: kCaches(page), bloque, large: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
   };
 }
 function kSuivre(o) { return kSuivreDansPage(o); }
@@ -271,16 +291,16 @@ async function kFiger(g) {
   a.currentTime = t || d * .7; return best;
 }
 function kBas([barre, page]) {
-  const nav = document.querySelector(barre); if (!nav.offsetHeight || !nav.childElementCount || document.querySelector('.sheet-backdrop.open')) return null;
+  const nav = document.querySelector(barre); if (!nav.offsetHeight || !nav.childElementCount || document.querySelector(kReg.fenetre)) return null;
   const y = scrollY; window.scrollTo(0, 1e6); const h = nav.getBoundingClientRect().top;
-  const e = [...document.querySelectorAll(page + ' button, ' + page + ' p, ' + page + ' textarea')].find((x) => { const r = x.getBoundingClientRect(); return r.height && r.bottom > h; });
+  const e = [...document.querySelectorAll(page + ' button, ' + page + ' p, ' + page + ' textarea')].find((x) => { const r = x.getBoundingClientRect(); return r.height && r.bottom > h && !kPlie(x); });
   window.scrollTo(0, y); return e ? (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 40) : null;
 }
 function kBoutons(vus) {
-  const zone = document.querySelector('.sheet-backdrop.open') || document.body, out = [], pris = new Set(vus);
+  const zone = document.querySelector(kReg.fenetre) || document.body, out = [], pris = new Set(vus);
   document.querySelectorAll('[data-kn]').forEach((e) => { delete e.dataset.kn; }); // numéros de l'écran précédent
   [...zone.querySelectorAll('button')].forEach((e, n) => {
-    if (e.disabled || !e.offsetWidth) return;
+    if (e.disabled || !e.offsetWidth || kPlie(e)) return;
     const cle = (e.className || 'sans classe').split(' ').filter((c) => !/^(lv-|mt-|on$|active$|bump$)/.test(c)).join('.') + ' dans .' + (e.parentElement.className || e.parentElement.tagName).split(' ')[0];
     if (pris.has(cle)) return;
     e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
